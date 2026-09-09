@@ -1,0 +1,8 @@
+FoamFile { version 2.0; format ascii; class dictionary; object decomposeParDict; }
+
+// 8 ranks. VERIFY this matches PHYSICAL cores on the target machine, not threads:
+//   lscpu -p=Core,Socket | grep -v "^#" | sort -u | wc -l
+// nproc reports HYPERTHREADS. Oversubscribing costs ~1.7x per step.
+numberOfSubdomains  8;
+
+method  scotch;
