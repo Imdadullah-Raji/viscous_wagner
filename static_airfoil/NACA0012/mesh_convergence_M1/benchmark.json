@@ -1,0 +1,28 @@
+{
+  "3": {
+    "pair_seconds": 410.8147284529987,
+    "individual_seconds": [
+      397.1710243389971,
+      410.813974651006
+    ],
+    "aggregate_iterations_per_second": 4.8683746260300405
+  },
+  "6": {
+    "pair_seconds": 315.8985731010034,
+    "individual_seconds": [
+      159.36683620500116,
+      156.53170463199785
+    ],
+    "aggregate_iterations_per_second": 6.331146039588259
+  },
+  "selected_ranks": 6,
+  "physical_cpu_ids": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10
+  ],
+  "note": "Both schedules run the same cold-start 4\u00b0 and 6\u00b0 cases for 1,000 iterations each; wall times include solver startup and final write. Decomposition excluded."
+}

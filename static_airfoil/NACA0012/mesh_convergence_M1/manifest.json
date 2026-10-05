@@ -1,0 +1,89 @@
+{
+  "mesh_file": "../meshes/M1_ns200_nr250_b025.msh",
+  "mesh_sha256": "f79979a7443dbb47aac5ed5677298af494ac2adf8bfc809fdbbed48a77ab17f7",
+  "physical_cpus": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10
+  ],
+  "cases": {
+    "4": {
+      "fine_cells": 110000,
+      "baseline_cells": 63360,
+      "baseline": {
+        "status": "CONVERGED",
+        "iteration": 6000.0,
+        "cd": 0.1794853,
+        "cl": 0.2186696,
+        "cd_range": 0.0,
+        "cl_range": 0.0,
+        "cd_drift": 0.0,
+        "cl_drift": 3.680000085215518e-08
+      },
+      "mesh_owner_sha256": "77df7c659bc3fc5ea8da87f2f00e6e6ce0d20dc2b473885158e4bedd656b88c5"
+    },
+    "6": {
+      "fine_cells": 110000,
+      "baseline_cells": 63360,
+      "baseline": {
+        "status": "CONVERGED",
+        "iteration": 6000.0,
+        "cd": 0.1863028,
+        "cl": 0.3097054,
+        "cd_range": 0.0,
+        "cl_range": 0.0,
+        "cd_drift": 0.0,
+        "cl_drift": 1.4100000111927358e-08
+      },
+      "mesh_owner_sha256": "77df7c659bc3fc5ea8da87f2f00e6e6ce0d20dc2b473885158e4bedd656b88c5"
+    },
+    "8": {
+      "fine_cells": 110000,
+      "baseline_cells": 63360,
+      "baseline": {
+        "status": "CONVERGED",
+        "iteration": 6000.0,
+        "cd": 0.1959624,
+        "cl": 0.3796988,
+        "cd_range": 0.0,
+        "cl_range": 0.0,
+        "cd_drift": 2.7755575615628914e-17,
+        "cl_drift": 0.0
+      },
+      "mesh_owner_sha256": "77df7c659bc3fc5ea8da87f2f00e6e6ce0d20dc2b473885158e4bedd656b88c5"
+    },
+    "10": {
+      "fine_cells": 110000,
+      "baseline_cells": 63360,
+      "baseline": {
+        "status": "CONVERGED",
+        "iteration": 6000.0,
+        "cd": 0.2083067,
+        "cl": 0.4260719,
+        "cd_range": 0.0,
+        "cl_range": 0.0,
+        "cd_drift": 2.7755575615628914e-17,
+        "cl_drift": 0.0
+      },
+      "mesh_owner_sha256": "77df7c659bc3fc5ea8da87f2f00e6e6ce0d20dc2b473885158e4bedd656b88c5"
+    },
+    "12": {
+      "fine_cells": 110000,
+      "baseline_cells": 63360,
+      "baseline": {
+        "status": "CONVERGED",
+        "iteration": 6000.0,
+        "cd": 0.2228761,
+        "cl": 0.4522936,
+        "cd_range": 0.0,
+        "cl_range": 0.0,
+        "cd_drift": 0.0,
+        "cl_drift": 4.2899999497247876e-08
+      },
+      "mesh_owner_sha256": "77df7c659bc3fc5ea8da87f2f00e6e6ce0d20dc2b473885158e4bedd656b88c5"
+    }
+  }
+}

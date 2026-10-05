@@ -1,0 +1,9 @@
+OLS: CL = b0 + b1*theta + b3*theta^3; theta in radians
+n = 23; angle range = 0 to 12 degrees
+b0 = 0.00263282874951
+b1 = 3.18421988076
+b3 = -24.279871653
+R^2 = 0.99975471867
+Training RMSE = 0.00218016308169
+Residual standard error (n-3 dof) = 0.00233796443989
+Max absolute residual = 0.00581959099893

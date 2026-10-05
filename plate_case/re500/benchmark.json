@@ -1,0 +1,40 @@
+{
+  "2+2+2": {
+    "ranks": 2,
+    "wall_seconds": 235.98785039599898,
+    "job_seconds": [
+      234.89242126699537,
+      234.75729122100165,
+      235.98699390799447
+    ],
+    "aggregate_iterations_per_second": 12.712518864703652
+  },
+  "3+3": {
+    "ranks": 3,
+    "wall_seconds": 134.62723803800327,
+    "job_seconds": [
+      134.62650938099978,
+      134.56739449199813
+    ],
+    "aggregate_iterations_per_second": 14.8558347415211
+  },
+  "6": {
+    "ranks": 6,
+    "wall_seconds": 58.51890945500054,
+    "job_seconds": [
+      58.51849891400343
+    ],
+    "aggregate_iterations_per_second": 17.088493434228692
+  },
+  "selected": "6",
+  "selected_ranks": 6,
+  "physical_cpu_ids": [
+    0,
+    2,
+    4,
+    6,
+    8,
+    10
+  ],
+  "note": "Cold-start AoA 4 copies, 1000 SIMPLE iterations per job; metric = total iterations / wall time with all jobs concurrent. Decomposition excluded, solver startup and final write included."
+}
