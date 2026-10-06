@@ -1,0 +1,79 @@
+=== Re = 100  (n = 13, 0-6 deg) ===
+Lasso lambda = 0.0001: intercept +0.00107044158, train RMSE 4.825e-04
+  theta^1: std +1.004638e-01  raw +3.076792e+00  bootstrap 1.000
+  theta^3: std -0.000000e+00  raw -0.000000e+00  bootstrap 0.000
+  theta^5: std -1.840023e-03  raw -4.879558e+02  bootstrap 0.548
+  theta^7: std -1.299212e-04  raw -3.274976e+03  bootstrap 0.734
+  theta^9: std -0.000000e+00  raw -0.000000e+00  bootstrap 0.202
+  active at lambda 1e-02: theta^1
+  active at lambda 3e-03: theta^1
+  active at lambda 1e-03: theta^1
+  active at lambda 3e-04: theta^1, theta^9
+  active at lambda 1e-04: theta^1, theta^5, theta^7
+  active at lambda 3e-05: theta^1, theta^3, theta^5
+  active at lambda 1e-05: theta^1, theta^3, theta^5
+  active at lambda 1e-06: theta^1, theta^3
+LOO-CV lambda = 1.145e-08 (LOO RMSE 2.494e-06); active: ['theta^1', 'theta^3', 'theta^5', 'theta^7']
+OLS odd cubic: b0=+8.533e-06 b1=+3.13214 b3=-9.98551  R2=1.00000000  RMSE=6.648e-06  max|res|=1.201e-05
+OLS odd quintic: b0=-1.115e-07 b1=+3.13282 b3=-10.1787 b5=+13.6528  R2=1.00000000  RMSE=1.114e-07  max|res|=2.154e-07
+  b1/(2 pi) = 0.4985;  b3/b1 = -3.1881
+
+=== Re = 500  (n = 13, 0-6 deg) ===
+Lasso lambda = 0.0001: intercept +0.00161992744, train RMSE 7.722e-04
+  theta^1: std +1.036993e-01  raw +3.175883e+00  bootstrap 1.000
+  theta^3: std -2.825263e-03  raw -7.773017e+00  bootstrap 0.492
+  theta^5: std -4.757289e-03  raw -1.261586e+03  bootstrap 0.964
+  theta^7: std -0.000000e+00  raw -0.000000e+00  bootstrap 0.066
+  theta^9: std -0.000000e+00  raw -0.000000e+00  bootstrap 0.018
+  active at lambda 1e-02: theta^1
+  active at lambda 3e-03: theta^1
+  active at lambda 1e-03: theta^1, theta^9
+  active at lambda 3e-04: theta^1, theta^5, theta^7
+  active at lambda 1e-04: theta^1, theta^3, theta^5
+  active at lambda 3e-05: theta^1, theta^3, theta^5
+  active at lambda 1e-05: theta^1, theta^3, theta^5
+  active at lambda 1e-06: theta^1, theta^3, theta^5
+LOO-CV lambda = 1.501e-08 (LOO RMSE 1.985e-06); active: ['theta^1', 'theta^3', 'theta^5', 'theta^9']
+OLS odd cubic: b0=-8.835e-06 b1=+3.27198 b3=-28.674  R2=1.00000000  RMSE=5.516e-06  max|res|=8.836e-06
+OLS odd quintic: b0=-5.774e-06 b1=+3.27174 b3=-28.6056 b5=-4.83474  R2=1.00000000  RMSE=4.989e-06  max|res|=8.394e-06
+  b1/(2 pi) = 0.5208;  b3/b1 = -8.7635
+
+=== Re = 1000  (n = 13, 0-6 deg) ===
+Lasso lambda = 0.0001: intercept +0.001597165, train RMSE 7.726e-04
+  theta^1: std +1.014780e-01  raw +3.107852e+00  bootstrap 1.000
+  theta^3: std -9.859112e-03  raw -2.712493e+01  bootstrap 0.840
+  theta^5: std -4.447966e-03  raw -1.179557e+03  bootstrap 0.986
+  theta^7: std -0.000000e+00  raw -0.000000e+00  bootstrap 0.024
+  theta^9: std -0.000000e+00  raw -0.000000e+00  bootstrap 0.006
+  active at lambda 1e-02: theta^1
+  active at lambda 3e-03: theta^1
+  active at lambda 1e-03: theta^1, theta^7, theta^9
+  active at lambda 3e-04: theta^1, theta^5
+  active at lambda 1e-04: theta^1, theta^3, theta^5
+  active at lambda 3e-05: theta^1, theta^3, theta^5
+  active at lambda 1e-05: theta^1, theta^3, theta^5
+  active at lambda 1e-06: theta^1, theta^3, theta^9
+LOO-CV lambda = 5.817e-08 (LOO RMSE 5.714e-06); active: ['theta^1', 'theta^3', 'theta^5', 'theta^9']
+OLS odd cubic: b0=+2.034e-05 b1=+3.19991 b3=-46.8655  R2=0.99999975  RMSE=4.489e-05  max|res|=9.714e-05
+OLS odd quintic: b0=-2.854e-05 b1=+3.20371 b3=-47.9576 b5=+77.1947  R2=0.99999992  RMSE=2.455e-05  max|res|=4.106e-05
+  b1/(2 pi) = 0.5093;  b3/b1 = -14.6459
+
+=== Re = 2000  (n = 13, 0-6 deg) ===
+Lasso lambda = 0.0001: intercept +0.00152783209, train RMSE 7.761e-04
+  theta^1: std +9.427273e-02  raw +2.887186e+00  bootstrap 1.000
+  theta^3: std -2.296336e-02  raw -6.317806e+01  bootstrap 0.956
+  theta^5: std -1.196457e-03  raw -3.172886e+02  bootstrap 0.968
+  theta^7: std -0.000000e+00  raw -0.000000e+00  bootstrap 0.012
+  theta^9: std -0.000000e+00  raw -0.000000e+00  bootstrap 0.002
+  active at lambda 1e-02: theta^1
+  active at lambda 3e-03: theta^1, theta^9
+  active at lambda 1e-03: theta^1, theta^5, theta^7
+  active at lambda 3e-04: theta^1, theta^3, theta^5
+  active at lambda 1e-04: theta^1, theta^3, theta^5
+  active at lambda 3e-05: theta^1, theta^3, theta^9
+  active at lambda 1e-05: theta^1, theta^3, theta^9
+  active at lambda 1e-06: theta^1, theta^3, theta^7, theta^9
+LOO-CV lambda = 1.000e-08 (LOO RMSE 4.432e-05); active: ['theta^1', 'theta^3', 'theta^5', 'theta^7', 'theta^9']
+OLS odd cubic: b0=+4.970e-04 b1=+2.93679 b3=-70.72  R2=0.99995992  RMSE=4.639e-04  max|res|=9.066e-04
+OLS odd quintic: b0=-9.787e-05 b1=+2.98305 b3=-84.0107 b5=+939.463  R2=0.99999887  RMSE=7.783e-05  max|res|=1.162e-04
+  b1/(2 pi) = 0.4674;  b3/b1 = -24.0807
