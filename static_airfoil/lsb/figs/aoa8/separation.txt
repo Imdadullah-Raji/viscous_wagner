@@ -1,0 +1,3 @@
+plate: min upper-surface C_f (x > 0.02) = -0.00083;  zero crossings (x/c): separation at 0.1366, reattachment at 0.4242
+NACA0006: min upper-surface C_f (x > 0.02) = -0.00088;  zero crossings (x/c): separation at 0.8322, reattachment at 0.9716
+NACA0012: min upper-surface C_f (x > 0.02) = -0.00497;  zero crossings (x/c): separation at 0.5988, reattachment at 0.9910
