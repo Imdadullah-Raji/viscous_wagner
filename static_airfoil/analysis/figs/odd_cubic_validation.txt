@@ -1,0 +1,13 @@
+training: n=23, RMSE=0.0021801631, max abs error=0.005819591
+interpolation: n=20, RMSE=0.0019461787, max abs error=0.0033406697
+extrapolation: n=4, RMSE=0.23756781, max abs error=0.400627
+Polynomial maximum at 11.979545 degrees
+ angle_deg  observed  predicted  residual         group      status  tail_min  tail_max
+      11.5  0.447250   0.445423  0.001826 interpolation   CONVERGED  0.447250  0.447250
+      12.0  0.452294   0.446474  0.005820      training   CONVERGED  0.452294  0.452294
+      14.0  0.465639   0.426473  0.039166 extrapolation   CONVERGED  0.465639  0.465639
+      16.0  0.472710   0.363099  0.109610 extrapolation   CONVERGED  0.472710  0.472710
+      18.0  0.477540   0.250157  0.227384 extrapolation   CONVERGED  0.477540  0.477540
+      20.0  0.482076   0.081449  0.400627 extrapolation   CONVERGED  0.482076  0.482076
+      22.0  0.494523  -0.149220  0.643743 extrapolation LIMIT-CYCLE  0.489146  0.495192
+      24.0  0.505358  -0.448046  0.953404 extrapolation LIMIT-CYCLE  0.503465  0.516041

@@ -1,0 +1,6 @@
+x_flat (end of flat upper surface, start of rounded TE) = 0.9892
+alpha_f  = 7.9087 deg   (fine mesh, C_f,min = 0)
+alpha_TE = 8.40 deg  [DEFINITION: reattachment of the LE bubble reaches the trailing edge -- NOT a TE-initiated separation, NOT an open/burst bubble]
+    x_reat linear on 8.0-8.3 deg: slope 1.466 c/deg; reaches x_flat at 8.405 deg; bracket (8.3, 8.4]
+    x_reat above: 8.4: 0.9666, 8.5: 0.9785, 8.6: 0.9827, 8.7: 0.9851, 8.8: 0.9867, 8.9: 0.9877, 9: 0.9885
+plate shedding onset ~11.33 deg (unsteady runs); steady branch used above it

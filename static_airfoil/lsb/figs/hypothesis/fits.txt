@@ -1,0 +1,15 @@
+(A) post-TE, base mesh: [8.500, 12.000] deg, n=15, degree 1: c0=+0.621410 c1=+0.007979
+    linear-LSQ slope 0.00456/deg = 0.2612/rad;  mid-interval slope 0.00456/deg = 0.2612/rad;  curvature +0.00000/deg^2;  RMSE 5.6e-03, max|res| 1.2e-02
+(A) post-TE, base mesh: [8.500, 12.000] deg, n=15, degree 2: c0=+0.622185 c1=+0.007979 c2=-0.010855
+    linear-LSQ slope 0.00456/deg = 0.2612/rad;  mid-interval slope 0.00456/deg = 0.2612/rad;  curvature -0.01063/deg^2;  RMSE 9.7e-04, max|res| 1.7e-03
+(A) post-TE, base mesh: [8.500, 12.000] deg, n=15, degree 3: c0=+0.622185 c1=+0.007541 c2=-0.010855 c3=+0.002143
+    linear-LSQ slope 0.00456/deg = 0.2612/rad;  mid-interval slope 0.00247/deg = 0.1417/rad;  curvature -0.01063/deg^2;  RMSE 2.5e-05, max|res| 3.7e-05
+(A') post-TE below shedding onset, base mesh: [8.500, 11.250] deg, n=12, degree 2: c0=+0.621824 c1=+0.011281 c2=-0.008127
+    linear-LSQ slope 0.00820/deg = 0.4701/rad;  mid-interval slope 0.00820/deg = 0.4701/rad;  curvature -0.01290/deg^2;  RMSE 4.9e-04, max|res| 7.9e-04
+(B) alpha_f..alpha_TE, fine mesh: [7.909, 8.400] deg, n=14, degree 1: c0=+0.590382 c1=+0.009031
+    linear-LSQ slope 0.03677/deg = 2.1065/rad;  mid-interval slope 0.03677/deg = 2.1065/rad;  curvature +0.00000/deg^2;  RMSE 1.6e-04, max|res| 3.3e-04
+(B) alpha_f..alpha_TE, fine mesh: [7.909, 8.400] deg, n=14, degree 2: c0=+0.590486 c1=+0.008960 c2=-0.000366
+    linear-LSQ slope 0.03677/deg = 2.1065/rad;  mid-interval slope 0.03648/deg = 2.0900/rad;  curvature -0.01819/deg^2;  RMSE 6.7e-07, max|res| 1.3e-06
+(B) alpha_f..alpha_TE, fine mesh: [7.909, 8.400] deg, n=14, degree 3: c0=+0.590487 c1=+0.008961 c2=-0.000366 c3=-0.000002
+    linear-LSQ slope 0.03677/deg = 2.1065/rad;  mid-interval slope 0.03649/deg = 2.0908/rad;  curvature -0.01820/deg^2;  RMSE 1.0e-07, max|res| 1.9e-07
+global P1+P3 on 0-8.25: a1=4.9128/rad, a3=-36.033/rad^3 -> at mid-(B) slope 0.04753/deg, curvature -0.00937/deg^2

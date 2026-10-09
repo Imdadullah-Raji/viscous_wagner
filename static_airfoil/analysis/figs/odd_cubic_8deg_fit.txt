@@ -1,0 +1,23 @@
+OLS trained on original CSV, 0–8 degrees; theta in radians
+Intercept = 8.65959339525e-05
+theta coefficient = 3.26739552852
+theta^3 coefficient = -28.2358875458
+Training R^2 = 0.999999248155
+Training: n=17, RMSE=0.0001027385833, max abs error=0.0002582780073
+Interpolation: n=14, RMSE=8.268628376e-05, max abs error=0.0001720586733
+Extrapolation: n=12, RMSE=0.01177074609, max abs error=0.02728965268
+Polynomial maximum at 11.25284 degrees
+ angle_deg  observed         group  predicted  residual
+      8.00  0.379699      Training   0.379441  0.000258
+      8.50  0.393478 Extrapolation   0.392623  0.000855
+      9.00  0.405762 Extrapolation   0.403892  0.001871
+      9.25  0.411360 Extrapolation   0.408773  0.002587
+      9.50  0.416606 Extrapolation   0.413134  0.003472
+      9.75  0.421505 Extrapolation   0.416959  0.004546
+     10.00  0.426072 Extrapolation   0.420236  0.005835
+     10.25  0.430320 Extrapolation   0.422950  0.007369
+     10.50  0.434262 Extrapolation   0.425087  0.009174
+     10.75  0.437910 Extrapolation   0.426633  0.011276
+     11.00  0.441279 Extrapolation   0.427574  0.013704
+     11.50  0.447250 Extrapolation   0.427584  0.019666
+     12.00  0.452294 Extrapolation   0.425004  0.027290

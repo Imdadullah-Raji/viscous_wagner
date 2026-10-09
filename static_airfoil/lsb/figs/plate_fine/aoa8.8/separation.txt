@@ -1,0 +1,1 @@
+plate: min upper-surface C_f (x > 0.02) = -0.00624;  zero crossings (x/c): separation at 0.0669, reattachment at 0.9867

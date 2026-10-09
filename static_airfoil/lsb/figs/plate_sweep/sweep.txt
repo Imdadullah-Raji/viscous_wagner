@@ -1,0 +1,22 @@
+mesh    aoa kind        x_sep  x_reat  length    Cf_min x(Cfmin)       C_L       C_D dCL/1000it iter
+base    7.5 attached      nan     nan     nan   0.00301    0.266  0.562839  0.178292    4.9e-11 6000
+base    8.0 closed      0.137   0.424   0.288  -0.00083    0.213  0.584495  0.182149    1.6e-06 6000
+base    8.5 burst       0.079     nan     nan  -0.00441    0.191  0.601678  0.186294    1.2e-06 6000
+fine    7.5 attached      nan     nan     nan   0.00316    0.266  0.563018  0.178398    2.4e-05 6000
+fine    7.6 attached      nan     nan     nan   0.00237    0.252  0.567715  0.179145    2.9e-05 6000
+fine    7.7 attached      nan     nan     nan   0.00160    0.252  0.572247  0.179905    3.5e-05 6000
+fine    7.8 attached      nan     nan     nan   0.00083    0.238  0.576611  0.180676    4.0e-05 6000
+fine    7.9 attached      nan     nan     nan   0.00007    0.225  0.580803  0.181459    4.5e-05 6000
+fine    8.0 closed      0.143   0.401   0.258  -0.00068    0.225  0.584821  0.182254    2.5e-05 6000
+fine    8.1 closed      0.119   0.536   0.417  -0.00143    0.213  0.588659  0.183061    1.7e-05 6000
+fine    8.2 closed      0.104   0.682   0.578  -0.00215    0.213  0.592316  0.183878    8.3e-06 6000
+fine    8.3 closed      0.094   0.841   0.747  -0.00287    0.202  0.595790  0.184707    2.7e-06 6000
+fine    8.4 burst       0.086     nan     nan  -0.00357    0.202  0.599080  0.185546    1.8e-05 6000
+
+fine: formation bracket (7.9, 8.0]
+fine: burst bracket (8.3, 8.4]
+fine: min C_f = 0 (linear interp.) at 7.909 deg
+
+base: formation bracket (7.5, 8.0]
+base: burst bracket (8.0, 8.5]
+base: min C_f = 0 (linear interp.) at 7.892 deg
