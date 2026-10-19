@@ -1,0 +1,6 @@
+FoamFile { version 2.0; format ascii; class dictionary; object physicalProperties; }
+
+viscosityModel  constant;
+
+// Re = 300 at U = 1, c = 1
+nu  3.333333333e-03 [m^2/s];

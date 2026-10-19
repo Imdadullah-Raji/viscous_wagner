@@ -1,0 +1,7 @@
+Deficit d = a1*th - C_L, Re = 500 (a1 from C_L/th at 0.25, 0.5 deg, theta^2-extrapolated)
+body                         a1 exp 1-4deg  a3_eff = d/th^3 at 0.5, 1, 2, 4, 6 deg
+NACA0012                 3.2710      3.012   27.29   27.93   28.23   28.48   28.59
+NACA0006                 4.2401      3.049   23.76   24.55   25.14   26.40   28.49
+plate t/c=0.023          4.8245      3.093   17.68   18.56   19.32   21.30   25.40
+zero-thickness plate, H grid (T3)   4.9082      3.421    4.46    7.01   10.48   13.01   16.94
+zero-thickness plate, elliptic grid (E800)   4.9349      3.099   12.86   12.93   13.26   14.87   18.55
