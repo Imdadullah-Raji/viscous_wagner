@@ -1,0 +1,15 @@
+Fold test, Re 500: models fitted on tight 0.25-5 deg; square-root branch point 9.50 deg
+Chain cases counted once ended with extrapolated remainder < 1e-5 (production tolerances).
+
+== ascending (this machine): 6, 7, 8, 9, 9.5, 10, 10.5, 11
+      6  C_L 0.4954846  C_D 0.1576633  remainder 9e-07  poly θ⁹: -5.1e-07  poly θ¹¹: -2.6e-06  rational [3/2]: +3.9e-04  √ branch: -1.9e-05
+      7  C_L 0.5631406  C_D 0.1641423  remainder 1e-06  dC_L/dalpha 0.0677 /deg  poly θ⁹: -7.6e-05  poly θ¹¹: -1.1e-04  rational [3/2]: -9.5e-04  √ branch: -4.0e-04
+      8  C_L 0.6173080  C_D 0.1720441  remainder 6e-06  dC_L/dalpha 0.0542 /deg  poly θ⁹: -1.3e-03  poly θ¹¹: -1.5e-03  rational [3/2]: -6.7e-03  √ branch: -4.3e-03
+      9  C_L 0.6520166  C_D 0.1811407  remainder 9e-07  dC_L/dalpha 0.0347 /deg  poly θ⁹: -9.6e-03  poly θ¹¹: -1.1e-02  rational [3/2]: -4.3e-02  √ branch: -3.6e-02
+    9.5  C_L 0.6616288  C_D 0.1860039  remainder 1e-04  dC_L/dalpha 0.0192 /deg  poly θ⁹: -2.2e-02  poly θ¹¹: -2.4e-02  rational [3/2]: -1.1e-01  √ branch: +nan
+     10  C_L 0.6669462  C_D 0.1909945  remainder 1e-04  dC_L/dalpha 0.0106 /deg  poly θ⁹: -4.6e-02  poly θ¹¹: -5.0e-02  rational [3/2]: -3.1e-01  √ branch: +nan
+   10.5  C_L 0.6683381  C_D 0.1959840  remainder 5e-04  dC_L/dalpha 0.0028 /deg  poly θ⁹: -8.8e-02  poly θ¹¹: -9.5e-02  rational [3/2]: -1.4e+00  √ branch: +nan
+     11  C_L 0.6655536  C_D 0.2008289  remainder 1e-02  dC_L/dalpha -0.0056 /deg  poly θ⁹: -1.5e-01  poly θ¹¹: -1.7e-01  rational [3/2]: +2.3e+00  √ branch: +nan
+== descending (cfd-test): none finished yet
+
+== hysteresis (ascending - descending C_L at common angles): no common angle finished yet
