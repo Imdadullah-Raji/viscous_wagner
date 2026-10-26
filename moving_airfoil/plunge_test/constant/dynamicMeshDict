@@ -1,0 +1,48 @@
+FoamFile { format ascii; class dictionary; location "constant"; object dynamicMeshDict; }
+
+// Plunge-velocity ramp (pure incidence change, no rotation) for the viscous indicial response A_alpha.
+// Design: zero_thickness_plate/PITCHUP_DESIGN.md.  Same machinery as Sept/eldredgeramp (sixDoFMotion with a
+// coded Function1), with the roles swapped: rotation fixed, translation coded.
+//   hdot(t) = -U*tan(dA)*s(x),  s = x^3(6x^2 - 15x + 10),  x = (t - t0)/Tp clipped to [0,1]
+//   h(t)    = -U*tan(dA)*Tp*(x^6 - 3x^5 + 2.5x^4)            for x <= 1
+//           = -U*tan(dA)*(Tp/2 + (t - t0 - Tp))               after
+// The plate moves DOWN (-y) so the relative wind comes from below: incidence +dA, nose-up equivalent.
+// VERIFIED 2026-10-22 with moveMesh (v14, E800 mesh, dt 0.01 to t = 0.4): translation (0 -h 0) moves every point
+// by -h in y, matching the formula to 1e-12 relative, rigid to 4e-14 across all 336802 points, no x motion.
+
+mover
+{
+    type            motionSolver;
+    motionSolver    solidBody;
+    libs            ("libpointMeshMovers.so");
+    cellZone        internal;
+
+    solidBodyMotionFunction sixDoFMotion;
+
+    CofG        (0.5 0 0);              // irrelevant for pure translation; mid-chord
+    rotation    constant (0 0 0);
+
+    translation
+    {
+        type    coded;
+        name    smootherstepPlunge;
+
+        code
+        #{
+            const scalar dA = 0.5*3.14159265358979324/180;            // incidence step, rad (literal pi: inside a coded
+                                                                      // Function1, "constant" names the Function1 type)
+            const scalar Tp = 0.1;                                    // ramp time, c/U
+            const scalar t0 = 0.1;                                    // quiet baseline before the ramp
+            const scalar U  = 1;
+            const scalar V  = U*tan(dA);                              // final plunge speed
+
+            const scalar xr = (x - t0)/Tp;
+            scalar h;
+            if (xr <= 0)      h = 0;
+            else if (xr <= 1) h = V*Tp*(pow6(xr) - 3*pow5(xr) + 2.5*pow4(xr));
+            else              h = V*(Tp/2 + (x - t0 - Tp));
+
+            return vector(0, -h, 0);
+        #};
+    }
+}

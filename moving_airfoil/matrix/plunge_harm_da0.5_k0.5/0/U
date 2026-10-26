@@ -1,0 +1,66 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  14
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volVectorField;
+    location    "10000";
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0 0) /* nonuniform in the run; values not kept */
+;
+
+boundaryField
+{
+    farfield
+    {
+        type            freestreamVelocity;
+        freestreamValue
+        {
+            // PLATE FRAME, SINUSOIDAL plunge (make_harmonic.sh): freestream (1, V*s(t)).  Pairs with the acceleration
+            // fvModel in constant/fvModels; see there.
+            type        timeFunction;
+            function
+            {
+                type    coded;
+                name    plungeFreestream;
+                code
+                #{
+            const scalar V  = tan(0.5*3.14159265358979324/180);   // U*tan(dA), dA = 0.5 deg
+            const scalar Tp = 6.28318530717959, t0 = 0.1;   // Tp = ENVELOPE length = one period (k = 0.5)
+            const scalar w  = 1;
+            const scalar xr = min(max((x - t0)/Tp, 0.0), 1.0);
+            const scalar e  = xr*xr*xr*(6*xr*xr - 15*xr + 10);           // smootherstep envelope
+            const scalar s  = (x > t0) ? e*sin(w*(x - t0)) : 0.0;         // enveloped sinusoid
+                    return vector(1, V*s, 0);
+                #};
+            }
+        }
+        value           uniform (0 0 0) /* nonuniform in the run; values not kept */
+;
+    }
+    frontAndBack
+    {
+        type            empty;
+    }
+    plate_upper
+    {
+        type            noSlip;
+    }
+    plate_lower
+    {
+        type            noSlip;
+    }
+}
+
+
+// ************************************************************************* //
