@@ -70,6 +70,13 @@ The commit history follows the research decisions in order.
      zero-thickness plate keep a3 (within 0.5 %) but change a5 by 3 % to over 50 %, and put the
      radius at about 9.5–10.7° for Re 500–900 (section 7 of the stress test).
 
+5. **Late October–November: the viscous indicial function.** Five plunge ramps of the zero-thickness
+   plate at Re 500 (0.5°, ramp times 0.05–1), simulated in the plate's frame, were deconvolved into
+   one indicial lift function. The response is linear to 0.1–0.2 %, a kernel fitted to four ramps
+   predicts the fifth to 1e-4, and the circulatory lift is 15–41 % below Wagner's while settling
+   faster. Blind predictions for a sinusoidal plunge and for pitch ramps were written before those
+   runs (`moving_airfoil/README.md`, `moving_airfoil/analysis/DECONVOLUTION_REPORT.md`).
+
 Where each idea and hypothesis came from (the user, ChatGPT, Claude) is in
 [`HYPOTHESIS_PROVENANCE.md`](HYPOTHESIS_PROVENANCE.md).
 
@@ -83,6 +90,8 @@ static_airfoil/       NACA sections: drivers (*.sh), meshing/, analysis/, lsb/, 
                       zero_thickness_plate/ (meshers, sweep and tight re-convergence drivers)
 plate_case/           thick flat plate: plate_mesher.py, run_sweep.py, run_batch.sh, analysis/,
                       sample_cases/
+moving_airfoil/       zero-thickness plate in plunge: case drivers, sample_cases/, analysis/
+                      (deconvolution into the viscous indicial function, blind predictions)
 ```
 
 `static_airfoil/CLAUDE.md` is the working reference: commands, the staging contract, why the angle
@@ -93,8 +102,10 @@ C_L histories and spectra, the eigenvalue onset, the LASSO and Legendre fits, th
 the LSB streamlines and skin friction (`static_airfoil/lsb/figs/`). They live next to the notes, mostly
 in `static_airfoil/analysis/figs/`.
 
-**Not included:** fields, force histories, meshes (they regenerate from `mesher.py` and
-`plate_mesher.py`), logs and PDFs. These stay in the working tree at `/home/raji/Research/Thesis`.
+**Not included:** fields, raw force histories, meshes (they regenerate from `mesher.py` and
+`plate_mesher.py`), logs and PDFs. These stay in the working tree at `/home/raji/Research/Thesis`. The exception is
+`moving_airfoil/analysis/`: its small result files (the fitted kernel, the fit's input lift records,
+and the gzipped blind predictions) are included, because they are the results.
 
 ## Machines and OpenFOAM versions
 

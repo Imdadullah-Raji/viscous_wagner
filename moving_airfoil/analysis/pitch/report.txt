@@ -1,0 +1,31 @@
+BLIND pitch-ramp predictions, mid-chord pivot (x_p = 0.5), dTheta = 0.5 deg, t0 = 0.1; written 2026-10-31T16:57:35+06:00
+
+T_p = 0.5:  peak C_L 0.08047 at t = 0.3635   (added mass m*thetadot peak 0.05188)
+  family spread: ramp window max 2.90e-03 (3.6% of peak);  after it 1.2e-04
+  effect under test, (3/4-rule) - (no rate term), and the family spread at the same times:
+    t  0.350:  C_L 0.080094   rate effect +1.73e-02   spread 4.1e-05
+    t  0.600:  C_L 0.028117   rate effect +6.42e-03   spread 4.8e-05
+    t  0.850:  C_L 0.030057   rate effect +3.22e-03   spread 6.8e-06
+    t  1.100:  C_L 0.031133   rate effect +1.93e-03   spread 9.6e-05
+    t  1.600:  C_L 0.034125   rate effect +1.43e-03   spread 1.2e-04
+    t  2.600:  C_L 0.036407   rate effect +5.64e-04   spread 1.3e-05
+    t  5.600:  C_L 0.039799   rate effect +1.72e-04   spread 4.9e-07
+    t 20.000:  C_L 0.042575   rate effect +1.48e-05   spread 3.3e-07
+    t 40.000:  C_L 0.043073   rate effect +7.81e-07   spread 2.5e-06
+  -> /home/raji/Research/Thesis/moving_airfoil/analysis/pitch/prediction_mid_Tp0.5.dat
+     sha256 6f22ddd7e2205dea3aeac4b3e8cfa5f623b76fe69fd9db9fb790ebff89c3452d
+
+T_p = 1.0:  peak C_L 0.04934 at t = 0.6920   (added mass m*thetadot peak 0.02594)
+  family spread: ramp window max 7.16e-04 (1.5% of peak);  after it 6.1e-05
+  effect under test, (3/4-rule) - (no rate term), and the family spread at the same times:
+    t  0.600:  C_L 0.047082   rate effect +1.04e-02   spread 1.2e-05
+    t  1.100:  C_L 0.029992   rate effect +3.75e-03   spread 1.1e-05
+    t  1.350:  C_L 0.031267   rate effect +2.17e-03   spread 5.3e-05
+    t  1.600:  C_L 0.032747   rate effect +1.74e-03   spread 8.7e-06
+    t  2.100:  C_L 0.034730   rate effect +9.69e-04   spread 1.0e-05
+    t  3.100:  C_L 0.036860   rate effect +5.00e-04   spread 5.0e-06
+    t  6.100:  C_L 0.039950   rate effect +1.60e-04   spread 3.9e-07
+    t 20.000:  C_L 0.042561   rate effect +1.52e-05   spread 3.5e-07
+    t 40.000:  C_L 0.043072   rate effect +7.84e-07   spread 2.3e-06
+  -> /home/raji/Research/Thesis/moving_airfoil/analysis/pitch/prediction_mid_Tp1.0.dat
+     sha256 7be62ec03d6196f9404846c100b5fec2509ea6d6ee4ad811e10cd42e8a44b0ee

@@ -29,11 +29,25 @@ viscous-wagner/
 │   ├── reports/*/*.tex                  LaTeX sources only
 │   ├── NACA0012/<sweep>/  NACA0006/<sweep>/   only the driver scripts and notes of each sweep
 │   └── sample_cases/           dictionaries of a steady and an unsteady case (exists only in the repo)
-└── plate_case/                 = Thesis/plate_case, code and notes only
-    ├── plate_mesher, run_sweep.py/.sh, run_batch.sh, analysis/, mesh_conv_re500/, unsteady_re500/
-    ├── re<RE>/RESULTS.md, re500/analysis/, re1000/analysis/     notes and scripts inside case folders
-    └── sample_cases/           (exists only in the repo)
+├── plate_case/                 = Thesis/plate_case, code and notes only
+│   ├── plate_mesher, run_sweep.py/.sh, run_batch.sh, analysis/, mesh_conv_re500/, unsteady_re500/
+│   ├── re<RE>/RESULTS.md, re500/analysis/, re1000/analysis/     notes and scripts inside case folders
+│   └── sample_cases/           (exists only in the repo)
+└── moving_airfoil/             = Thesis/moving_airfoil (plunge ramps, deconvolution), since 2026-11-27
+    ├── *.sh, dynamicMeshDict.plunge, matrix/run_local_series.sh, build_remote/run_cfdtest_series.sh
+    ├── analysis/*.py, *.md, figs/, deconv/report_figs/     code, report, figures
+    ├── analysis/ result files  (exception to "no outputs": see below)
+    ├── README.md, sample_cases/plunge_da0.5_Tp0.5/        (exist only in the repo)
+    └── NOT the case folders matrix*/, plunge_*/, pull_*/, recovered_*/, sync_stage/ (force data, logs)
 ```
+
+**`moving_airfoil/analysis/` results are committed (2026-11-27, at the user's request).** These are
+`deconv/A.dat`, `deconv/lift_records.dat` (the fit's input, written by `export_lift.py`), `deconv/report.txt`,
+`deconv/report_figs/{method_numbers.txt,m_fixed.dat}`, `harmonic/{H_viscous.dat,report_k0.5.txt}` and
+`pitch/report.txt`. The blind predictions `harmonic/prediction_k0.5.dat` and `pitch/prediction_mid_Tp*.dat`
+(7 MB each) go in **gzipped** (`gzip -9 -n`, so the output is reproducible). Their sha256 after `gunzip` matches
+PITCHUP_DESIGN §12.8–12.9. The report PDF stays out, because `*.pdf` is ignored. The sample case's `0/U` and `0/p`
+have their nonuniform values replaced by uniform placeholders.
 
 Some files differ from the workspace on purpose. All others are byte-identical copies.
 - `README.md`, `HYPOTHESIS_PROVENANCE.md` and the two `sample_cases/README.md` exist only in the repo.
@@ -44,7 +58,9 @@ Some files differ from the workspace on purpose. All others are byte-identical c
   header line saying so. Affected: `static_airfoil/make_case.sh` (one comment),
   `SESSION_HANDOFF_2026-10-20.md`, and in `zero_thickness_plate/`: `A3_RE500.md`, `phase2.sh`,
   `monitor_rescaling.sh`, `tight/push_and_launch.sh`, `tight/status.sh`, and `progress.py` (its default
-  login becomes `set-CFD_USER`). Grep every new file for the
+  login becomes `set-CFD_USER`). Since 2026-11-27 also `zero_thickness_plate/PITCHUP_DESIGN.md` (one
+  table cell) and `moving_airfoil/sync_hub.sh`. That script additionally gets `$DRIVE_REMOTE` for the
+  rclone remote name, which contains part of the login, and `matrix_B/` for the mirror folder. Grep every new file for the
   login, the host name and its home path before copying.
 
 **OpenFOAM dictionaries without an extension** (`zero_thickness_plate/createBafflesDict`,

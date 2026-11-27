@@ -68,3 +68,17 @@ Paths are under `static_airfoil/`.
 | The singular parts of C_N and C_A cancel in C_D (the critical mode pushes the force nearly perpendicular to the freestream) | an inference written by Claude Code (Claude Opus 5.5); a hypothesis, untested | 2026-10-20 | `CUBIC_STRESS_TEST.md` §9 |
 | Test the cancellation by Padé of both forces and partial fractions | the user | 2026-10-20 | `analysis/residue_test.py`, `CUBIC_STRESS_TEST.md` §10 |
 | Shared denominator for the two forces; calibration on synthetic data; a direct square-root-branch fit as a third route | suggested by Claude Code (Claude Opus 5.5) | 2026-10-20 | `analysis/residue_test.py` |
+
+## The viscous indicial function (October–November 2026)
+
+| idea | source | where it enters | record |
+|---|---|---|---|
+| Deconvolve the ramp responses by dividing Fourier transforms | asked about by the user; Claude Code (Claude Opus 5.5) advised against it (spectral zeros of the input, non-periodic records, the added-mass delta) | 2026-10-26 | `DECONVOLUTION_REPORT.md` §5 |
+| Deconvolve in the time domain instead | chosen by the user | 2026-10-26 | `moving_airfoil/analysis/deconvolve.py` |
+| Joint regularised least squares over all ramps, a log-time curvature penalty, λ from leave-one-run-out with one run held back as a blind test | Claude Code (Claude Opus 5.5) | 2026-10-26 | `deconvolve.py`; report §6 |
+| Test superposition directly by convolution consistency, $L_a * \dot x_b = L_b * \dot x_a$, alongside amplitude scaling | Claude Code (Claude Opus 5.5) | 2026-10-26 | `superposition_check.py`; report §4 |
+| Predict the lift for a different input, a small-amplitude sinusoid, as the next test of the kernel | the user | 2026-10-31 | `predict_harmonic.py`, `make_harmonic.sh` |
+| Blind pitch-ramp prediction from the plunge kernel, using the inviscid effective incidence (¾-chord rule) | the user | 2026-10-31 | `predict_pitch.py` |
+| The added-mass weight should equal the inviscid value | the user's question; Claude Code (Claude Opus 5.5) gave the potential-flow argument and tested it with fixed-m refits | 2026-10-31 | report §10 |
+
+Paths are under `moving_airfoil/analysis/` unless given.

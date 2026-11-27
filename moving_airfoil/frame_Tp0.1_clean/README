@@ -1,0 +1,10 @@
+T_p = 0.1, dA 0.5 plate-frame run (colab, plunge_frame), force history assembled 2026-10-26:
+  0/   genuine phase 1 (dt 5e-4), t 0 -> 0.2635 only  (from pull_frame_phase1_t0-0.2635_ONLYCOPY)
+  0.7/ 2/ 20/  phases 2-4, complete
+GAP t 0.2635 -> 0.7: lost (phase-2 restart-from-0 bug overwrote it, 2026-10-25).
+pull_frame_final/forceCoeffs/0 was the ABORTED dt 1e-3 restart from t = 0 (C_L -> 2.44): moved aside, never use.
+
+UPDATE 2026-10-26: GAP CLOSED. plunge_frame/log.run_0.7 (on Drive) holds the whole of phase 1, t 0 -> 0.7 at dt 5e-4
+(1401 samples).  C_L/C_D parsed from it -> forces_from_log_phase1.dat (t Cd Cl, 6 sig. digits; log copied to logs/).
+Check: agrees with 0/forceCoeffs.dat at all 528 shared times to <= 5e-7 (print rounding), and meets 0.7/ exactly
+(0.0287907 vs 0.02879074).  Loaders stack it first so the full-precision files win wherever both exist.
