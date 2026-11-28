@@ -438,6 +438,29 @@ T_p = 0.05 at ramp dt 2.5e-4 against 1.25e-4:
     dt-dependent ddtCorr flux).  That is numerics, not an overshoot.
   - If it holds at 0.0430567, the plunge tail is a real slow overshoot.  Then T_END must grow.
 
+**Answered 2026-11-28: the transient solver has its own fixed point, 8.05e-4 above SIMPLE.**
+- T_p = 0.5 (local, 6 ranks) and the T_p = 0.05 dt check (machine B, 8 ranks) were continued from t = 40 to 100 at dt
+  2.5e-3 (`run_plunge.sh ... 100`, WI=5; 0.26 and 0.16 s/step).
+- Both level off at **L∞ = 0.0430914**, which is **+3.47e-5 (+8.05e-4 relative)** above SIMPLE's 0.0430567.  That
+  SIMPLE value is converged to 1e-10.
+- The lift approaches monotonically and does not overshoot.  It is flat to 1e-8 from t ≈ 75: dL/dt is 3e-8 per unit
+  time at t = 70 and ≤ 2e-9 per unit time over 80–100.  The late e-fold time is about 6.
+- The two runs agree to 6e-7 after t = 40 and to the print precision (1e-8) from t = 70.  So the limit depends on
+  neither the ramp (T_p differs 10×) nor the ramp dt.
+- So the "+3.9e-4 at t = 40, still rising" was the approach to this plateau.  It is not an overshoot that later
+  returns.
+- Cause: same mesh and same spatial schemes; only ddt and the solver loop differ.
+  - Likely the dt-dependent face-flux (ddtCorr/Rhie–Chow) terms of the transient PISO fixed point.
+  - Or the relaxation-dependent Rhie–Chow term of SIMPLE (U 0.7, p 0.3).
+  - Re differs by 3.8e-5 (|U| = sec 0.5°), which is negligible.
+  - Not yet separated.  The cheapest test is a transient continuation of the SIMPLE state at dt 2.5e-3 and at
+    1.25e-3: does L∞ move with dt?
+- Consequences:
+  - Use **A_c(∞) = L∞/V = 4.9378 per radian** (78.6 % of 2π) for the transient campaign, not the SIMPLE secant
+    4.934.
+  - The fit (to t = 40) is unchanged.  A_c(40) = 4.936 is 0.04 % below the plateau.
+- Script and figure: `moving_airfoil/analysis/tail_limit.py` → `figs/tail_limit.png`.
+
 ### 12.7 Infrastructure lessons
 
 - **The colab Drive-mount rsync froze appended files.**  postProcessing `.dat` files stayed at their first upload;
