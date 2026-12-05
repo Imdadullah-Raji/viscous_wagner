@@ -1,0 +1,25 @@
+rate-step runs found: ['R20', 'R10', 'R5', 'R5dt']   (m_mesh = 1.56727, pi/2 = 1.570796)
+R20: L(t0+tau)/xdot0 = 1.6546  (m + early impulse over ~tau);  A^(0.05)=1.922  A^(0.1)=1.926  A^(0.2)=2.330  A^(0.4)=2.942
+R10: L(t0+tau)/xdot0 = 1.6323  (m + early impulse over ~tau);  A^(0.02)=2.588  A^(0.05)=1.926  A^(0.1)=1.925  A^(0.2)=2.327  A^(0.4)=2.941
+R5: L(t0+tau)/xdot0 = 1.6160  (m + early impulse over ~tau);  A^(0.01)=3.677  A^(0.02)=2.584  A^(0.05)=1.926  A^(0.1)=1.925  A^(0.2)=2.332  A^(0.4)=2.940
+R5dt: L(t0+tau)/xdot0 = 1.6160  (m + early impulse over ~tau);  A^(0.01)=3.678  A^(0.02)=2.583  A^(0.05)=1.926  A^(0.1)=1.925  A^(0.2)=2.333  A^(0.4)=2.942
+
+stacked fit: runs ['ramp0.05', 'ramp0.1', 'ramp0.2', 'ramp0.5', 'ramp1.0', 'R20', 'R10', 'R5', 'R5dt']; nodes 293 (5e-4 below 0.02); penalty in ln(u + 0.002)
+lambda scan (m fixed at m_mesh | m free):  mean rel rms over runs, and leave-T_p=0.05-out blind error on ramp0.05
+    1e-12  fixed: mean 1.07e-03  blind0.05 4.81e-03  I(.02) 1.6876 | free: m 1.5097  I(.02) 1.6871
+    1e-11  fixed: mean 1.06e-03  blind0.05 4.59e-03  I(.02) 1.6887 | free: m 1.5339  I(.02) 1.6870
+    1e-10  fixed: mean 1.04e-03  blind0.05 4.41e-03  I(.02) 1.6890 | free: m 1.5530  I(.02) 1.6883
+    1e-09  fixed: mean 1.06e-03  blind0.05 4.60e-03  I(.02) 1.6887 | free: m 1.5704  I(.02) 1.6887
+    1e-08  fixed: mean 1.19e-03  blind0.05 6.17e-03  I(.02) 1.6879 | free: m 1.5863  I(.02) 1.6876
+    1e-07  fixed: mean 2.06e-03  blind0.05 1.01e-02  I(.02) 1.6824 | free: m 1.6023  I(.02) 1.6854
+    1e-06  fixed: mean 5.17e-03  blind0.05 1.82e-02  I(.02) 1.6662 | free: m 1.6224  I(.02) 1.6834
+    1e-05  fixed: mean 1.28e-02  blind0.05 3.18e-02  I(.02) 1.6361 | free: m 1.6484  I(.02) 1.6832
+chosen lambda 1e-10 (best blind prediction of the T_p = 0.05 ramp, m fixed)
+
+   fit           m      A(0.001) A(0.002) A(0.005)  A(0.01)  A(0.02)  A(0.05)   A(0.1)   A(0.2)   A(0.5)   A(1.0)
+  m = m_mesh   1.5673  12.9272  11.4915   8.3667   5.0048   2.3619   1.9353   1.9219   2.3292   3.1009   3.5587
+  m free       1.5530  17.7116  14.7605   9.1930   4.7312   2.2857   1.9198   1.9215   2.3294   3.1009   3.5587
+  ramps only*  1.5852   8.5458   7.9796   6.5435   4.7834   2.7928   1.8894   1.9178   2.3278   3.0978   3.5590
+  * deconv/A.dat, interpolated (not resolved below ~0.05)
+  m = m_mesh   impulses I(.005) 1.6228  I(.01) 1.6555  I(.02) 1.6890  I(.1) 1.8447;  per-run rel rms ramp0.05:1.6e-03 ramp0.1:1.9e-03 ramp0.2:8.1e-04 ramp0.5:5.2e-04 ramp1.0:7.4e-04 R20:7.9e-04 R10:9.6e-04 R5:1.1e-03 R5dt:1.1e-03
+  m free       impulses I(.005) 1.6239  I(.01) 1.6571  I(.02) 1.6883  I(.1) 1.8445;  per-run rel rms ramp0.05:1.4e-03 ramp0.1:1.7e-03 ramp0.2:7.9e-04 ramp0.5:5.6e-04 ramp1.0:7.6e-04 R20:8.1e-04 R10:1.0e-03 R5:1.2e-03 R5dt:1.2e-03

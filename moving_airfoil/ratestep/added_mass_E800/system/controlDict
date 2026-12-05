@@ -1,0 +1,4 @@
+FoamFile { version 2.0; format ascii; class dictionary; object controlDict; }
+// Potential added mass of the E800 plate (2026-12-05): plate moves at (0 1 0) in still fluid, Phi = 0 at the far field.
+application potentialFoam; startFrom startTime; startTime 0; stopAt endTime; endTime 1; deltaT 1;
+writeControl timeStep; writeInterval 1; writeFormat ascii; writePrecision 15; timeFormat general; timePrecision 6;

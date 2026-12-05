@@ -1,0 +1,3 @@
+FoamFile { version 2.0; format ascii; class dictionary; object fvSolution; }
+solvers { Phi { solver GAMG; smoother GaussSeidel; tolerance 1e-11; relTol 0; maxIter 3000; } }
+potentialFlow { nNonOrthogonalCorrectors 3; }

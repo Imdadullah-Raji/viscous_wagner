@@ -1,0 +1,71 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  14
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volVectorField;
+    location    "10000";
+    object      U;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0 0) /* nonuniform in the run; values not kept */
+;
+
+boundaryField
+{
+    farfield
+    {
+        type            freestreamVelocity;
+        freestreamValue
+        {
+            // PLATE FRAME (PITCHUP_DESIGN.md): the freestream turns, (1, V*s(t)).  Pairs with the acceleration
+            // fvModel in constant/fvModels; see there.
+            type        timeFunction;
+            function
+            {
+                type    coded;
+                name    plungeFreestream;
+                code
+                #{
+            const scalar V  = tan(0.5*3.14159265358979324/180);   // U*tan(dA), dA = 0.5 deg  (RATE STEP)
+            const scalar Tp = 0.52, t0 = 0.1;   // Tp = Tr + tau: duration of the motion
+            const scalar tau = 0.02, Tr = 0.5;
+            auto F = [&](const scalar u) -> scalar
+            {
+                if (u <= 0) return 0;
+                if (u >= tau) return u - 0.5*tau;
+                const scalar X = u/tau;
+                return tau*X*X*X*X*(X*X - 3*X + 2.5);                // integral of smootherstep
+            };
+            const scalar w = V/Tr*(F(x - t0) - F(x - t0 - Tr));
+            return vector(1, w, 0);
+        #};
+            }
+        }
+        value           uniform (0 0 0) /* nonuniform in the run; values not kept */
+;
+    }
+    frontAndBack
+    {
+        type            empty;
+    }
+    plate_upper
+    {
+        type            noSlip;
+    }
+    plate_lower
+    {
+        type            noSlip;
+    }
+}
+
+
+// ************************************************************************* //
