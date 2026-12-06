@@ -1,0 +1,689 @@
+% The early-time indicial lift function of the Re 500 plate, from rate-step plunges.
+%   build:   cd moving_airfoil/reports/early_kernel && latexmk -pdf early_kernel.tex
+%   figures: python3 make_figs.py   (also prints every number quoted here, into make_figs.out)
+% Numbers come from make_figs.out, analysis/early/report.txt, analysis/early/fit_variants.log and the solver logs.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage[expansion=false]{microtype}
+\usepackage{placeins}
+\usepackage{enumitem}
+\usepackage[framemethod=default]{mdframed}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!60!black]{hyperref}
+\raggedbottom
+\graphicspath{{figs/}}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\setlist{itemsep=2pt,topsep=3pt}
+
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\xd}{\dot x}
+\newcommand{\xdd}{\ddot x}
+\newcommand{\Ac}{A_c}
+\newcommand{\mmesh}{m_{\rm mesh}}
+\newmdenv[linecolor=black!40,backgroundcolor=black!3,innerleftmargin=8pt,innerrightmargin=8pt,
+          innertopmargin=6pt,innerbottommargin=6pt]{note}
+
+\title{\textbf{The first instants of the viscous indicial lift function}\\[2mm]
+\large Resolving $A_c(t)$ below $t = 0.05$ for the zero-thickness plate at $Re=500$\\
+with rate-step plunges}
+\author{Raji}
+\date{6 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The indicial function $A(t)$ is the lift that follows a sudden unit step in incidence. Our earlier estimate of it, for a
+flat plate at $Re=500$, was extracted from five smooth plunge ramps and was reliable only after about $0.05$ convective
+times. This report describes four new simulations designed to see earlier than that. In the new runs the plate's
+plunging \emph{speed}, not its incidence, is switched on quickly and then held constant. While the speed is constant, the
+slope of the lift curve is the circulatory part of the indicial function itself, so the function can be read directly
+from the slope of the lift curve. This works independently of the large added-mass force that hid the early times in
+the ramps. The added mass itself was computed separately, from a potential-flow solution on the same mesh. The four runs
+agree with each other, typically to $0.3\%$, are unchanged when the time step is halved, and resolve the function down to
+$t=0.0075$, about seven times earlier than before. Over $0.0075\le t\le0.02$ the function rises steeply as $t$ falls,
+very nearly as $1/\sqrt t$. Two checks are still running or not yet started (linearity and mesh), and the global
+least-squares fit that combines the new runs with the old ramps does not yet reproduce the new data below $t\approx0.03$.
+Both are discussed.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%======================================================================================================================
+\section*{Summary}
+\addcontentsline{toc}{section}{Summary}
+
+\begin{note}
+\textbf{What was done.}
+\begin{enumerate}
+  \item The added-mass coefficient of the plate was computed from a potential-flow (Laplace) solution on the CFD mesh:
+        $\mmesh = 1.56727$, $0.22\%$ below the textbook $\pi/2$ (Section~\ref{sec:addedmass}).
+  \item Four ``rate-step'' plunge simulations were run, with the plunge speed switched on over a time $\tau = 0.02$,
+        $0.01$ and $0.005$, and once more at $\tau=0.005$ with half the time step (Section~\ref{sec:sims}).
+  \item The circulatory indicial function $A_c(u)$ was read from the slope of each lift record
+        (Section~\ref{sec:reading}).
+\end{enumerate}
+\textbf{What was found.}
+\begin{enumerate}
+  \item \textbf{Halving the time step changes the lift by at most $2.5\times10^{-5}$ of its peak} away from the two
+        short rises, and the readings of $A_c$ by less than $0.05\%$ (Section~\ref{sec:dt}).
+  \item \textbf{The three different $\tau$ agree}, typically to $0.1$--$0.3\%$ where they overlap; isolated single
+        points differ by up to $2\%$ because of small step-level blips in the records (Section~\ref{sec:collapse}).
+  \item \textbf{$A_c$ is now resolved from $u=0.0075$}, against $u\approx0.05$ before. Between $0.05$ and $1$ it
+        agrees with the earlier kernel to $2\%$ or better (Section~\ref{sec:result}).
+  \item \textbf{Below $u\approx0.03$ the function rises steeply}: $A_c = 2.58$ at $u=0.02$, $3.68$ at $0.01$, $4.33$ at
+        $0.0075$. Over $0.0075\le u\le0.02$ it follows $A_c\approx0.390/\sqrt u-0.211$ to within $1.5\%$. The earlier
+        ramps-only kernel overestimated these values by $8$--$30\%$ (Section~\ref{sec:result}).
+  \item \textbf{For $u\lesssim0.013$ the viscous circulatory lift exceeds Wagner's inviscid one}; beyond that it falls
+        below, as found before.
+\end{enumerate}
+\textbf{What is not yet settled.}
+\begin{enumerate}
+  \item Linearity at early times (a run at twice the amplitude is in progress) and mesh dependence (not yet run).
+  \item The combined least-squares fit of ramps and rate steps does not follow the direct readings below
+        $u\approx0.03$; until that is fixed, \emph{the direct readings, not the fit, are the result}
+        (Section~\ref{sec:fit}).
+\end{enumerate}
+\end{note}
+
+Units throughout: lengths in chords $c$, speeds in freestream speed $U$, time in convective times $c/U$. ``Lift'' means
+the lift coefficient, measured perpendicular to the flow the plate actually meets at each instant.
+
+%======================================================================================================================
+\section{Background: what we are measuring, and why it was hard}
+
+\subsection{The indicial function, in two parts}
+
+If the angle of attack of the plate jumped instantly from $0$ to a small value $\Delta\alpha$ and then stayed there,
+the lift would follow some history $\Delta\alpha\,A(t)$. The function $A(t)$ is the \emph{indicial function}. Once it
+is known, the lift for any small, smooth incidence history $x(t)$ follows by adding up the responses to a staircase of
+small steps, which in the limit is the Duhamel integral:
+\begin{equation}
+  L(t) = m\,\xd(t) + \int_0^t A_c(u)\,\xd(t-u)\,du .
+  \label{eq:duhamel}
+\end{equation}
+Here $\xd = dx/dt$ is the rate at which the incidence changes and $u$ is the \emph{age} of a step: the time that has
+passed since that bit of incidence change happened. Equation~\eqref{eq:duhamel} splits the lift into two parts that
+behave very differently.
+
+\begin{description}
+  \item[Added mass, $m\,\xd(t)$.] When the plate's motion normal to itself changes, the fluid next to it must be pushed
+        along too. That costs a force proportional to the \emph{current} rate $\xd$, with no memory, like the force you
+        feel when you push a door: it is there while you are accelerating it and gone when you stop. Thin-airfoil
+        theory gives $m=\pi/2$.
+  \item[Circulatory lift, the integral.] This is the lift from circulation around the plate. It builds up gradually as
+        the boundary layers and the wake adjust, so it depends on the whole past history of $\xd$. The weight that a
+        change of age $u$ carries is $A_c(u)$, the \emph{circulatory indicial function}. It is the quantity this report
+        is about.
+\end{description}
+
+\subsection{What was known before}
+
+The earlier work (\file{analysis/DECONVOLUTION\_REPORT.md}) used five plunge \emph{ramps}: the incidence was turned
+smoothly from $0$ to $0.5^\circ$ over a ramp time $T_p = 0.05$, $0.1$, $0.2$, $0.5$ or $1$. A regularised least-squares
+fit of Equation~\eqref{eq:duhamel} to all five gave $A_c(u)$ to about $\pm3\%$ at $u=0.1$ and to four digits beyond
+$u\approx0.5$. Below $u\approx0.05$ it could not separate the added mass from the early circulatory lift. It fixed only
+their combined \emph{impulse}, $I(0.02)=m+\int_0^{0.02}A_c\,du = 1.689\pm0.003$.
+
+\subsection{Why the ramps could not see the first instants}
+
+There were two reasons, and both get \emph{worse}, not better, if the ramps are simply made faster.
+\begin{enumerate}
+  \item \textbf{Blurring.} A ramp of duration $T_p$ is itself spread out in time, so it cannot show features in
+        $A_c$ narrower than a fraction of $T_p$. It is like trying to measure the sharpness of a knife with a thick
+        pencil line.
+  \item \textbf{A large, slightly mistimed signal on top of a small one.} During a ramp both parts of the lift are
+        present at once, and the added mass is the larger by far. In the fastest ramp ($T_p=0.05$) the measured peak lift
+        is $0.545$, of which $m\xd=0.513$ is added mass and only about $0.03$ is circulatory
+        (Figure~\ref{fig:twoinputs}a). The solver also applies the plate's acceleration about half a time step late,
+        an error of about $1.5\times10^{-3}$ of the peak, which is comparable to the circulatory part. The early
+        circulatory lift is therefore a small remainder under a large spike that is itself slightly misplaced. Making
+        the ramp faster narrows the blur but makes the spike taller, since $\xd\propto1/T_p$.
+\end{enumerate}
+
+%======================================================================================================================
+\section{The idea: switch on the \emph{rate}, not the incidence}
+\label{sec:idea}
+
+\subsection{The rate-step input}
+
+Instead of turning the incidence on quickly, we turn the incidence \emph{rate} on quickly and then hold it:
+\begin{equation}
+  \xd(t) = \xd_0\left[\,S\!\left(\frac{t-t_0}{\tau}\right) - S\!\left(\frac{t-t_0-T_r}{\tau}\right)\right],
+  \qquad S(\xi) = \xi^3\,(6\xi^2-15\xi+10)\ \text{for }0\le\xi\le1 ,
+  \label{eq:ratestep}
+\end{equation}
+with $S=0$ for $\xi<0$ and $S=1$ for $\xi>1$. $S$ is the ``smootherstep'' used for the ramps: it rises from $0$ to $1$
+with zero slope and zero curvature at both ends. In words:
+\begin{itemize}
+  \item until $t_0=0.1$ nothing happens;
+  \item over the short time $\tau$ the rate rises smoothly from $0$ to $\xd_0$ (the \emph{rise});
+  \item it then stays at $\xd_0$ for the \emph{hold}, of length $T_r=0.5$;
+  \item at $t_0+T_r=0.6$ it falls back to zero over another time $\tau$.
+\end{itemize}
+The incidence therefore climbs at a steady rate during the hold, from $0$ to $\tan0.5^\circ$, so
+$\xd_0=\tan(0.5^\circ)/T_r = 0.017454$ per unit time. Integrating Equation~\eqref{eq:ratestep} gives the incidence the
+solver needs:
+\begin{equation}
+  x(t) = \xd_0\left[F(t-t_0)-F(t-t_0-T_r)\right],\qquad
+  F(s) = \begin{cases} 0, & s<0,\\ \tau X^4\,(X^2-3X+\tfrac52),\ X=s/\tau, & 0\le s\le\tau,\\ s-\tau/2, & s>\tau.\end{cases}
+\end{equation}
+Figure~\ref{fig:inputs} compares this input with the fastest old ramp. The final incidence is the same ($0.5^\circ$),
+but the rate in the hold is $18.8$ times smaller than the ramp's peak rate. The peak \emph{acceleration} $\xdd$ is
+$1.64$, $3.27$ and $6.55$ for $\tau=0.02$, $0.01$, $0.005$, all well below the $20.2$ of the $T_p=0.05$ ramp.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_inputs.pdf}
+\caption{The two kinds of input. (a) Incidence: the old ramp (black) turns the incidence on in $0.05$; the rate steps
+(colours) climb steadily over $0.5$. (b) Incidence rate, log scale: the ramp is a tall narrow bump; the rate step is a
+low, flat plateau. (c) The rise of the rate at the start of the hold, for the three values of $\tau$.}
+\label{fig:inputs}
+\end{figure}
+
+\subsection{Why the slope of the lift is the kernel}
+
+Put the rate step into Equation~\eqref{eq:duhamel} and look at a time $t$ during the hold, after the rise is over.
+\begin{enumerate}
+  \item \textbf{The added-mass term is a constant.} During the hold $\xd(t)=\xd_0$, so $m\,\xd(t) = m\,\xd_0$ does not
+        change with time.
+  \item \textbf{Differentiate the lift.} The derivative of a constant is zero, so only the integral contributes. With
+        the substitution $s=t-u$ the integral is $\int_0^t A_c(t-s)\,\xd(s)\,ds$, and its time derivative is
+        \begin{equation}
+          \frac{dL}{dt} = \int A_c(t-s)\,\xdd(s)\,ds .
+          \label{eq:slope}
+        \end{equation}
+        (Differentiate the form $\int_0^t A_c(u)\,\xd(t-u)\,du$ of Equation~\eqref{eq:duhamel}: the derivative
+        of the integrand gives $A_c(u)\,\xdd(t-u)$, and the term from the moving upper limit is $A_c(t)\,\xd(0)$,
+        which is zero because nothing moves at $t=0$.)
+  \item \textbf{Read off the kernel.} $\xdd(s)$ is non-zero only during the rise, where it is a smooth bump of area
+        $\xd_0$ centred at $t_0+\tau/2$. If $\tau$ were zero, the bump would be a spike and Equation~\eqref{eq:slope}
+        would give exactly
+        \begin{equation}
+          \boxed{\;\frac{dL}{dt} = \xd_0\,A_c(u),\qquad u = t - t_0 - \tau/2\;}
+          \label{eq:reading}
+        \end{equation}
+        For finite $\tau$ it gives $A_c$ \emph{averaged} over a window of width $\tau$ around $u$
+        (Figure~\ref{fig:blur}a).
+\end{enumerate}
+So during the hold, \emph{the slope of the lift curve, divided by $\xd_0$, is the circulatory indicial function}. The
+age $u$ is measured from the middle of the rise. We write $\hat A_c(u)$ for the value read this way.
+
+\subsection{What the change of input buys}
+
+Figure~\ref{fig:twoinputs} shows the measured lift for the two kinds of input, with the added-mass part $m\xd$ drawn
+separately.
+\begin{itemize}
+  \item In the ramp (a), the added mass is $0.513$ at the peak and the circulatory remainder is about $0.03$. They share
+        the same short time interval, and the remainder must be found by subtracting one large number from another.
+  \item In the rate step (b), the added mass is $m\xd_0=0.0274$, a flat step, and the circulatory part grows from $0$
+        to about $0.023$ over the hold. The two are of the \emph{same size}, and the added mass does not change while
+        the kernel is being read. Its timing error stays inside the two short rises.
+\end{itemize}
+The price is that the rise has a finite width $\tau$, which blurs the reading over $\tau$. Hence three values of $\tau$:
+if the blur matters, the readings will differ; where they agree, the blur is negligible.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_lift_two_inputs.pdf}
+\caption{Measured lift (solid), its added-mass part $m\xd$ with $m=\mmesh$ (dashed), and the remainder, the
+circulatory lift (purple). (a) The $T_p=0.05$ ramp: the circulatory part is a small remainder under a tall spike.
+(b) The $\tau=0.005$ rate step: the added mass is a flat offset during the hold, and the circulatory part is of the
+same size and smoothly growing. Note the different vertical scales.}
+\label{fig:twoinputs}
+\end{figure}
+
+%======================================================================================================================
+\section{The simulations}
+\label{sec:sims}
+
+\subsection{Flow, mesh and solver}
+
+All runs share the set-up of the earlier ramps, which is summarised here.
+\begin{itemize}
+  \item \textbf{Geometry and mesh.} A zero-thickness flat plate of unit chord, meshed with the structured elliptic mesh
+        E800: $168\,000$ cells, a circular far field of radius $30$ chords, maximum non-orthogonality $4.5^\circ$. The
+        plate is a pair of no-slip baffle faces (upper and lower).
+  \item \textbf{Flow.} Two-dimensional, incompressible, laminar; kinematic viscosity $\nu=2\times10^{-3}$, so
+        $Re=Uc/\nu=500$.
+  \item \textbf{Solver.} OpenFOAM v14 (build \texttt{14-a4867fc914c1} on every machine), \texttt{foamRun} with
+        \texttt{incompressibleFluid}. Second-order backward time stepping, linear-upwind convection, PISO with two
+        pressure correctors and one non-orthogonal corrector. The final pressure solve of each step is converged to an
+        absolute residual of $10^{-9}$, because the added-mass force is set by that solve.
+  \item \textbf{Initial state.} The converged flow at zero incidence (identical for every run).
+\end{itemize}
+
+\subsection{Plunging, seen from the plate}
+
+A plate plunging downwards with velocity $-\xd(t)$ (in units of $U$) sees the oncoming flow tilted upwards at the
+angle $\arctan x(t)$. Rather than move the mesh, the simulation works in the plate's own frame:
+\begin{itemize}
+  \item the far-field velocity is set to $(1,\ \xd(t))$, which turns the oncoming flow;
+  \item a uniform body force equal to the frame's acceleration, $(0,\ \xdd(t))$, is added to the momentum equation (the
+        fictitious force of an accelerating frame).
+\end{itemize}
+For the ramps, this plate-frame approach was checked against a genuinely moving mesh; the two agreed to
+$3\times10^{-6}$ in $C_L$.
+
+The function $x(t)$ is written once, as a short piece of C++ code (a ``coded'' function), and appears in two files:
+the far-field boundary condition (\file{0/U}) and the body force (\file{constant/fvModels}). The case generator
+\file{make\_ratestep.sh} writes both from one template and refuses to continue unless the two copies are identical.
+
+The measured force is rotated into the instantaneous wind axes, perpendicular to the flow the plate meets:
+\begin{equation}
+  L = \left(C_L\cos\theta - C_D\sin\theta\right)\cos^2\theta,\qquad \theta=\arctan x(t),
+\end{equation}
+where the factor $\cos^2\theta$ corrects for the relative speed being slightly above $1$.
+
+\subsection{Choices made for the slope measurement}
+
+\begin{itemize}
+  \item \textbf{Time step $\Delta t = \tau/200$}, so every rise is resolved by 200 steps. It is held fixed for the whole
+        run (no adaptive stepping).
+  \item \textbf{Twelve digits in the force output.} During the hold the lift changes by only about $10^{-6}$ per step,
+        out of $0.03$. The default seven digits would have reduced the slope to noise.
+  \item \textbf{Short records.} Each run ends at $t\approx1.1$, half a convective time after the motion ends. The late
+        part of $A_c$ is already known from the ramps, so nothing is gained by running longer.
+\end{itemize}
+
+\subsection{The runs}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcccccccc}
+\toprule
+id & $\tau$ & $\Delta\alpha$ & $\Delta t$ & steps & machine & cores & wall time & max Courant \\
+\midrule
+R20  & 0.02  & $0.5^\circ$ & $1\times10^{-4}$    & 11\,200 & local workstation & 6 & 4.4 h & 0.30 \\
+R10  & 0.01  & $0.5^\circ$ & $5\times10^{-5}$    & 22\,200 & local workstation & 6 & 6.0 h & 0.15 \\
+R5   & 0.005 & $0.5^\circ$ & $2.5\times10^{-5}$  & 44\,200 & cfd-test & 8 & 7.6 h & 0.074 \\
+R5dt & 0.005 & $0.5^\circ$ & $1.25\times10^{-5}$ & 88\,400 & machine B & 8 & 7.2 h & 0.037 \\
+\midrule
+R10L & 0.01  & $1^\circ$   & $5\times10^{-5}$    & 22\,200 & cfd-test & 8 & running & -- \\
+M560 & 0.01  & $0.5^\circ$ & $5\times10^{-5}$    & -- & -- & -- & not started & -- \\
+\bottomrule
+\end{tabular}
+\caption{Run matrix. R5dt repeats R5 with half the time step. R10L repeats R10 at twice the amplitude (linearity
+check); M560 would repeat R10 on a different mesh (mesh check).}
+\label{tab:runs}
+\end{table}
+
+All four completed runs ended normally. The Courant numbers are small because the plate is still near zero incidence
+and the time step is set by the rise, not by stability.
+
+%======================================================================================================================
+\section{The added mass, computed separately}
+\label{sec:addedmass}
+
+The added-mass weight $m$ in Equation~\eqref{eq:duhamel} can be computed without any viscous simulation. When the
+plate's normal velocity changes suddenly, the fluid responds at once everywhere, because it is incompressible, and that
+instantaneous response is a potential flow. Vorticity, by contrast, can only spread by being carried along or by
+diffusing, so it cannot respond instantly. The impulsive force is therefore set by the potential flow alone, at any
+Reynolds number (the argument is in \S10 of the deconvolution report).
+
+To get the value \emph{for this mesh}, including its discretisation of the sharp edges and its finite far field, the
+potential problem was solved on E800 itself (case \file{ratestep/added\_mass\_E800}, solver \texttt{potentialFoam}):
+\begin{itemize}
+  \item the plate moves normal to itself at unit speed through fluid at rest: $\mathbf u=(0,1)$ on both plate faces;
+  \item the potential is zero at the far field;
+  \item the Laplace equation for the potential $\Phi$ is solved to a residual of $10^{-11}$ with three
+        non-orthogonal correction passes (final continuity error $1.4\times10^{-14}$);
+  \item the added mass is the integral of $\Phi$ over the plate, times the normal: $m = -\oint\Phi\,n_y\,ds$ per unit
+        span. The two faces give $\mp0.0391816$ over the span $0.1$, so $m=2\times0.783633$.
+\end{itemize}
+\begin{equation}
+  \mmesh = 1.56727,\qquad \pi/2 = 1.570796,\qquad \text{difference } -0.22\% .
+\end{equation}
+The mesh's added mass is therefore within a quarter of a percent of the textbook value. This number is used in
+Figure~\ref{fig:twoinputs} and as the fixed value of $m$ in the fits of Section~\ref{sec:fit}.
+
+%======================================================================================================================
+\section{Reading the kernel from the lift}
+\label{sec:reading}
+
+\subsection{The records}
+
+Figure~\ref{fig:records} shows the three lift records. Each one jumps at $t=0.1$ by the added mass, climbs through the
+hold as circulation builds up, drops at $t=0.6$ when the rate is switched off, and then relaxes. Zoomed in on the
+start of the hold (b), the curves differ only in how sharply they turn the corner, as expected.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_records.pdf}
+\caption{Lift records of the three rate steps. (a) Whole records. (b) The start of the hold. The dashed line is the
+added-mass step $\mmesh\xd_0$; the lift lies above it by the circulatory lift already built up.}
+\label{fig:records}
+\end{figure}
+
+\subsection{The procedure}
+
+For each run and each age $u$:
+\begin{enumerate}
+  \item go to the time $t = t_0 + \tau/2 + u$;
+  \item take the slope by a central difference over the time step $h$: $\big[L(t+h)-L(t-h)\big]/2h$, with
+        $h=\max(\Delta t,\tau/20)$, i.e.\ $10^{-3}$, $5\times10^{-4}$, $2.5\times10^{-4}$ for R20, R10, R5 (and R5dt);
+  \item divide by $\xd_0$; the result is $\hat A_c(u)$.
+\end{enumerate}
+The difference spans 20 time steps, which averages out single-step noise but is still $20$ times narrower than the
+rise itself.
+
+\subsection{How close to its own rise can a run be read?}
+
+Equation~\eqref{eq:slope} says that a run reports $A_c$ averaged over a window of width $\tau$. Figure~\ref{fig:blur}a
+shows those windows. A reading at age $u$ is safely clean when the window lies well inside the hold, which we take as
+$u\ge1.5\tau$: $u\ge0.03$ for R20, $0.015$ for R10, $0.0075$ for R5. In practice the readings stay close to the finer
+run even below that (Figure~\ref{fig:blur}b; R10 is within about $1\%$ of R5 down to $u=0.008$), because $A_c$ does not
+change much over a window as narrow as $\tau$. The $1.5\tau$ limit is used throughout as a conservative cut.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_blur.pdf}
+\caption{(a) The acceleration bump $\xdd/\xd_0$ of each run, which is the window over which that run averages $A_c$.
+(b) Readings close to each run's own rise; the dotted lines are $u=1.5\tau$ for R10 and R20. The ragged stretch of R20
+near $u\approx0.027$ is a short numerical oscillation in its record (Section~\ref{sec:blemish}), not a property of the
+flow.}
+\label{fig:blur}
+\end{figure}
+
+%======================================================================================================================
+\section{Checks}
+
+\subsection{Halving the time step}
+\label{sec:dt}
+
+R5 and R5dt differ only in the time step. Figure~\ref{fig:checks}a shows their difference over the whole record,
+divided by the peak lift ($0.0504$):
+
+\begin{center}\small
+\begin{tabular}{lc}
+\toprule
+time window & largest $|L_{\rm R5}-L_{\rm R5dt}|$ / peak \\
+\midrule
+first steps of the run, $t<0.001$ & $1.1\times10^{-3}$ \\
+before the motion, $0.001\le t<0.1$ & $6\times10^{-8}$ \\
+during the first rise, $0.1\le t<0.105$ & $1.0\times10^{-3}$ \\
+hold, $0.105\le t<0.4856$ & $2.5\times10^{-5}$ \\
+hold, after the R5 blip (Section~\ref{sec:blemish}) & $5.4\times10^{-5}$ \\
+during the second rise, $0.6\le t<0.605$ & $8.7\times10^{-4}$ \\
+just after it, $0.605\le t<0.62$ & $1.0\times10^{-4}$ \\
+relaxation, $t\ge0.62$ & $1.6\times10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The large differences occur only where the plunge rate is changing, and they vanish as soon as it stops. They are the
+known half-step lag in applying the frame's acceleration; it was the main error in the old ramps, and here it is
+confined to the two rises, where the kernel is not read. The readings $\hat A_c$ of R5 and R5dt agree to better than
+$0.05\%$ at every tabulated age (Table~\ref{tab:readings}). \textbf{The time step is not a factor in the result.}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_checks.pdf}
+\caption{(a) Difference between R5 and R5dt (half the time step), relative to the peak lift. Orange bands: the two
+rises. (b) Relative difference between the readings of R20 and R10 and those of R5. Dotted: $u=1.5\tau$ for each.}
+\label{fig:checks}
+\end{figure}
+
+\subsection{Different rise times give the same kernel}
+\label{sec:collapse}
+
+If the blur were important, R20, R10 and R5 would disagree near their rises. Figure~\ref{fig:checks}b shows the
+differences from R5.
+\begin{itemize}
+  \item \textbf{R10 against R5:} $0.27\%$ at $u=0.015$, $0.16\%$ at $0.02$, under $0.1\%$ beyond $0.03$. Over
+        $0.015\le u\le0.37$, $99\%$ of the points agree to within $0.6\%$; the rest are single-point spikes of up to
+        $2\%$ (Figure~\ref{fig:checks}b) caused by small step-level blips in one record or the other. Even at $u=0.01$,
+        below R10's $1.5\tau$ cut, the difference is only $0.7\%$.
+  \item \textbf{R20 against R5:} $0.9\%$ at $u=0.015$ and $0.3\%$ at $0.02$, so R20 too is good well below its
+        $1.5\tau$ cut. Between $u\approx0.024$ and $0.045$ it is off by up to $8\%$, falling to $0.6\%$ at $0.04$; this
+        is the numerical oscillation described next, not blur.
+\end{itemize}
+
+\subsection{Two numerical blemishes}
+\label{sec:blemish}
+
+Looking at the step-by-step slope of every record exposed two small defects. Neither affects the results, but both are
+visible in the figures.
+\begin{enumerate}
+  \item \textbf{A short odd--even oscillation in R20.} Between $t\approx0.1355$ and $0.138$ the R20 lift alternates up
+        and down from one step to the next, with an amplitude of about $1\times10^{-5}$ (about $4\times10^{-4}$ of the
+        lift). It then dies away. It spoils the R20 reading for $0.024\lesssim u\lesssim0.032$, a range covered cleanly by
+        R10 and R5.
+  \item \textbf{A blip in R5 at $t=0.4857$.} Over three steps the R5 lift shifts by about $3\times10^{-6}$
+        ($7\times10^{-5}$ of the lift), and the pressure-solver iteration counts rise slightly at those steps; the cause
+        is not known. R5dt shows
+        a much weaker blip at almost the same moment. It produces the narrow spike at $u\approx0.384$ in
+        Figures~\ref{fig:kernel} and~\ref{fig:checks}b, and nothing else.
+\end{enumerate}
+
+\subsection{Still to come: linearity and mesh}
+
+\begin{itemize}
+  \item \textbf{Linearity at early times.} R10L repeats R10 at $\Delta\alpha=1^\circ$. If the response is linear, its
+        lift is exactly twice R10's. The ramps passed this test to $0.1$--$0.2\%$, but not at these early times. R10L is
+        running.
+  \item \textbf{Mesh.} The steep rise at small $u$ is exactly the kind of feature a mesh could affect: at $u=0.01$
+        vorticity has diffused only about $\sqrt{\nu u}\approx0.005$ chords from the plate. The planned check repeats
+        R10 on a second mesh (E560). It has not been started.
+\end{itemize}
+
+%======================================================================================================================
+\section{Result: the early kernel}
+\label{sec:result}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.85\textwidth]{fig_kernel.pdf}
+\caption{The circulatory indicial function. Coloured: direct readings from the four rate-step runs, each drawn from its
+own $u=1.5\tau$. They lie on top of each other. Black dashed: the earlier kernel from the ramps alone, with grey showing
+how much it moved between two extreme regularisation strengths. Dotted: Wagner's inviscid circulatory function, for
+reference. The narrow spike at $u\approx0.38$ is the R5 blip of Section~\ref{sec:blemish}.}
+\label{fig:kernel}
+\end{figure}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+$u$ & R20 & R10 & R5 & R5dt & ramps-only kernel & Wagner \\
+\midrule
+0.0075 & -- & -- & 4.329 & 4.331 & 5.58 & 3.15 \\
+0.010  & -- & -- & 3.677 & 3.678 & 4.78 & 3.16 \\
+0.0125 & -- & -- & 3.258 & 3.258 & 4.12 & 3.16 \\
+0.015  & -- & 2.973 & 2.965 & 2.965 & 3.58 & 3.16 \\
+0.020  & -- & 2.588 & 2.584 & 2.583 & 2.79 & 3.17 \\
+0.025  & -- & 2.352 & 2.350 & 2.349 & 2.33 & 3.18 \\
+0.030  & ($2.118$) & 2.197 & 2.195 & 2.195 & 2.08 & 3.18 \\
+0.040  & 2.003 & 2.016 & 2.015 & 2.015 & 1.91 & 3.20 \\
+0.050  & 1.922 & 1.926 & 1.926 & 1.926 & 1.89 & 3.21 \\
+0.070  & 1.873 & 1.873 & 1.873 & 1.873 & 1.87 & 3.24 \\
+0.100  & 1.926 & 1.925 & 1.925 & 1.925 & 1.92 & 3.27 \\
+0.200  & 2.330 & 2.327 & 2.332 & 2.333 & 2.33 & 3.40 \\
+0.400  & 2.942 & 2.941 & 2.940 & 2.942 & 2.94 & 3.63 \\
+\bottomrule
+\end{tabular}
+\caption{Direct readings $\hat A_c(u)$, per radian. A dash means $u<1.5\tau$ for that run. The bracketed R20 value at
+$u=0.03$ is affected by its numerical oscillation.}
+\label{tab:readings}
+\end{table}
+
+Figure~\ref{fig:kernel} and Table~\ref{tab:readings} are the main result.
+
+\paragraph{Agreement with the earlier kernel where that was reliable.} For $u\ge0.05$ the readings agree with the
+ramps-only kernel to within $2\%$, and from $u=0.07$ onward to within $0.4\%$. The new runs therefore confirm the old
+kernel exactly where its uncertainty analysis said it could be trusted.
+
+\paragraph{The dip.} $A_c$ has a shallow minimum of $1.873$ near $u=0.07$. The new runs confirm it, and show it
+clearly as a minimum between a falling and a rising branch.
+
+\paragraph{The early rise.} Below $u\approx0.05$ the function rises as $u$ falls, steeply below $u\approx0.02$:
+$2.58$ at $0.02$, $3.68$ at $0.01$, $4.33$ at $0.0075$. The ramps-only kernel was too high there, by $8\%$ at
+$u=0.02$ and $30\%$ at $u=0.0075$. That kernel was not resolved there, and it said so.
+
+\paragraph{Viscous against inviscid.} Wagner's inviscid circulatory function is nearly flat near $\pi$ at these ages.
+The viscous one starts above it, crosses it at $u\approx0.013$, and then stays below it, by $40\%$ at $u=0.1$, as found
+before.
+
+\subsection{A $1/\sqrt{u}$ rise?}
+
+Figure~\ref{fig:sqrt} plots the readings against $1/\sqrt u$. Over $0.0075\le u\le0.02$ the points lie on a straight
+line,
+\begin{equation}
+  A_c(u) \approx \frac{0.390}{\sqrt u} - 0.211 ,
+\end{equation}
+to within $1.4\%$. Beyond $u\approx0.03$ the curve leaves the line (at $u=0.05$ the line gives $1.53$ against the
+measured $1.93$), as the ordinary circulatory build-up takes over.
+
+A $1/\sqrt t$ dependence is the signature of diffusion: a layer of vorticity created suddenly at a wall thickens like
+$\sqrt{\nu t}$, and the wall stresses associated with it fall like $1/\sqrt{\nu t}$. It is therefore a natural guess
+that this early part of $A_c$ is the viscous response of the boundary layers to the sudden change in the plate's normal
+velocity. Three cautions apply:
+\begin{itemize}
+  \item the line is fitted over less than a factor of three in $u$, so it shows the trend but does not prove the
+        exponent;
+  \item the mesh check is not yet done, and this is exactly the region the mesh resolution could affect;
+  \item if the diffusion explanation is right, the coefficient $0.390$ should change with Reynolds number (it would
+        scale like $1/\sqrt{Re}$). A rate step at $Re=1000$ would test that directly.
+\end{itemize}
+Since $1/\sqrt u$ is integrable, this rise contributes a finite amount to the early impulse. Over the first $0.02$ it
+contributes $2\times0.390\sqrt{0.02}\approx0.11$, which is in line with the $0.12$ by which the earlier impulse
+$I(0.02)=1.689$ exceeds $\mmesh=1.567$.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.6\textwidth]{fig_sqrt.pdf}
+\caption{The readings of R5 (solid) and R10 (dashed) against $1/\sqrt u$; age increases to the left. Between
+$u=0.0075$ and $0.02$ they lie on a straight line (dotted).}
+\label{fig:sqrt}
+\end{figure}
+
+\subsection{The jump at the start of the hold}
+
+At the end of the rise, $t=t_0+\tau$, the lift divided by $\xd_0$ is $1.6546$, $1.6323$ and $1.6160$ for
+$\tau=0.02$, $0.01$, $0.005$. Subtracting $\mmesh=1.5673$ leaves $0.087$, $0.065$ and $0.049$: the circulatory lift
+already built up during the rise. It shrinks as $\tau$ shrinks, so it is consistent with all of the jump at $\tau\to0$
+being added mass, with $m=\mmesh$, and the early circulatory lift being finite but steep. A $1/\sqrt u$ kernel would
+make this remainder shrink roughly like $\sqrt\tau$. The three values fall a little more slowly than that, but they are
+weighted averages over the rise and not a clean test.
+
+%======================================================================================================================
+\section{The combined fit: not yet right below $u\approx0.03$}
+\label{sec:fit}
+
+The plan was to fit Equation~\eqref{eq:duhamel} to the five ramps and the four rate steps together, as in the earlier
+deconvolution, with finer unknowns at small $u$ (every $5\times10^{-4}$ below $u=0.02$) and $m$ either fixed at
+$\mmesh$ or left free. The smoothing weight $\lambda$ was chosen so that a fit made without the $T_p=0.05$ ramp predicts
+that ramp best.
+
+\paragraph{What works.} Every run is fitted to a relative rms error of about $10^{-3}$. Left free, $m$ comes out at
+$1.570$ (at $\lambda=10^{-9}$), against $\mmesh=1.567$; before the rate steps, the free value was $1.585$ and wandered
+between $1.50$ and $1.66$ with $\lambda$. For $u\ge0.05$ the fitted $A_c$ matches the direct readings to $2\%$.
+
+\paragraph{What does not.} Below $u\approx0.03$ the fitted $A_c$ oscillates around the direct readings
+(Figure~\ref{fig:fit}). It is $5.0$ at $u=0.01$ against $3.68$ measured, and $2.36$ at $u=0.02$ against $2.58$. Removing
+the two fastest ramps, or keeping only the slowest ramp, reduces the error but does not remove it:
+
+\begin{center}\small
+\begin{tabular}{lccccc}
+\toprule
+$u$ & 0.0075 & 0.01 & 0.02 & 0.03 & 0.05 \\
+\midrule
+direct reading (R5) & 4.33 & 3.68 & 2.58 & 2.20 & 1.93 \\
+fit, all 5 ramps + 4 rate steps & 6.46 & 5.01 & 2.36 & 2.06 & 1.94 \\
+fit, without the $T_p=0.05$ and $0.1$ ramps & 5.86 & 4.67 & 2.64 & 2.14 & 1.94 \\
+fit, rate steps + $T_p=1$ ramp only & 5.87 & 4.65 & 2.60 & 2.08 & 1.90 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent (all with $m=\mmesh$ and $\lambda=10^{-10}$).
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.85\textwidth]{fig_fit.pdf}
+\caption{Combined least-squares fits (black) against the direct R5 reading (green). All three fits overshoot below
+$u\approx0.012$ and undershoot between $0.02$ and $0.04$.}
+\label{fig:fit}
+\end{figure}
+
+\paragraph{Why, in plain terms.} The fit matches the lift \emph{level}, while the direct reading uses its
+\emph{slope}. A kernel that is too high at $u=0.01$ and too low at $u=0.025$ has nearly the right area under it, so the
+lift it predicts is wrong only briefly and only slightly, and a least-squares fit of the level barely notices. Two
+things then push the fit the wrong way.
+\begin{enumerate}
+  \item \textbf{The rise itself.} At the end of each rise the fit must reproduce the lift jump, including the
+        half-step lag error confined there (Section~\ref{sec:dt}). It does that by piling up kernel at the smallest
+        $u$, which the data cannot otherwise see, and the smoothness penalty then drags the neighbouring values with it.
+  \item \textbf{The smoothness penalty does not suit a $1/\sqrt u$ shape.} It penalises the curvature of $A_c$ plotted
+        against $\ln u$. A function like $1/\sqrt u$ is strongly curved on that axis at small $u$, so the penalty fights
+        exactly the feature the data show.
+\end{enumerate}
+
+\paragraph{What to do next.}
+\begin{itemize}
+  \item fit the rate steps by their \emph{slope} during the hold, i.e.\ Equation~\eqref{eq:slope}, rather than by their
+        level, and drop the rows inside the rises;
+  \item smooth $\sqrt u\,A_c(u)$ instead of $A_c$, so that a $1/\sqrt u$ rise costs nothing;
+  \item accept the fit only if it reproduces Table~\ref{tab:readings}.
+\end{itemize}
+Until then, \textbf{the direct readings are the result for $u<0.05$}, and the earlier kernel remains the result for
+$u\ge0.05$, where both agree.
+
+%======================================================================================================================
+\section{What is established, and what is not}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.42\textwidth}X}
+\toprule
+established & evidence \\
+\midrule
+Added mass of the mesh: $\mmesh = 1.5673$, $0.22\%$ below $\pi/2$ & potential-flow solution on E800 \\
+$A_c(u)$ for $u\ge0.0075$, typically to $0.3\%$ & four runs agree; time step halved with no change \\
+earlier kernel correct for $u\ge0.05$ (within $2\%$) & Table~\ref{tab:readings} \\
+steep rise below $u\approx0.03$; viscous exceeds Wagner for $u\lesssim0.013$ & Table~\ref{tab:readings}, Figure~\ref{fig:kernel} \\
+\midrule
+not established & what would settle it \\
+\midrule
+linearity at early times & R10L (running), compare with $2\times$R10 \\
+mesh independence of the early rise & R10 repeated on E560, and possibly a finer mesh \\
+the $1/\sqrt u$ law, and its cause & a wider range of $u$ (smaller $\tau$), and a rate step at another $Re$ \\
+$A_c$ below $u\approx0.0075$ & a faster rise, $\tau=0.0025$ \\
+a single smooth kernel for all $u$ & the revised combined fit of Section~\ref{sec:fit} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+%======================================================================================================================
+\appendix
+\section{Files and reproduction}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.45\textwidth}X}
+\toprule
+file (under \file{Thesis/moving\_airfoil/}) & role \\
+\midrule
+\file{make\_ratestep.sh <dst> <dA> <tau>} & builds a rate-step case from \file{plunge\_frame} \\
+\file{run\_plunge.sh} & runner (single-phase mode when the end time is within the first phase) \\
+\file{ratestep/rs\_da0.5\_tau0.02}, \file{ratestep/rs\_da0.5\_tau0.01} & R20, R10 \\
+\file{ratestep\_cfdtest/rs\_da0.5\_tau0.005} & R5 \\
+\file{ratestep\_B/rs\_da0.5\_tau0.005\_dtcheck} & R5dt \\
+\file{ratestep/added\_mass\_E800} & potential-flow added-mass case \\
+\file{analysis/early\_kernel.py} & readings and combined fit; writes \file{analysis/early/} \\
+\file{analysis/early\_fit\_variants.py} & the fit variants of Section~\ref{sec:fit} \\
+\file{reports/early\_kernel/make\_figs.py} & all figures and every number quoted here \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\noindent To rebuild:
+\begin{verbatim}
+cd moving_airfoil/analysis && python3 early_kernel.py && python3 early_fit_variants.py
+cd ../reports/early_kernel && python3 make_figs.py > make_figs.out && latexmk -pdf early_kernel.tex
+\end{verbatim}
+
+\end{document}

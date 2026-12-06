@@ -1,0 +1,63 @@
+rate-step runs found: ['R20', 'R10', 'R5', 'R5dt']   (m_mesh = 1.56727, pi/2 = 1.570796)
+wrote fig_inputs.pdf
+peak xdot ramp 0.05: 0.3273;  xdot0 = 0.017454;  ratio 18.8
+peak xddot tau 0.02: 1.636
+peak xddot tau 0.01: 3.273
+peak xddot tau 0.005: 6.545
+peak xddot ramp 0.05: 20.15
+wrote fig_lift_two_inputs.pdf
+ramp0.05: peak L 0.5449 at t 0.1255; m*xdot there 0.5125
+R5 at t=0.11: L 0.028713  m xdot0 0.027355
+R5 at t=0.2: L 0.032100  m xdot0 0.027355
+R5 at t=0.4: L 0.040172  m xdot0 0.027355
+R5 at t=0.6: L 0.050371  m xdot0 0.027355
+wrote fig_records.pdf
+R20: L(t0+tau)/xdot0 = 1.6546;  L(0.6)=0.049963;  L(end)=0.029288 at t=1.120
+R10: L(t0+tau)/xdot0 = 1.6323;  L(0.6)=0.050235;  L(end)=0.029249 at t=1.110
+R5: L(t0+tau)/xdot0 = 1.6160;  L(0.6)=0.050371;  L(end)=0.029229 at t=1.105
+R5dt: L(t0+tau)/xdot0 = 1.6160;  L(0.6)=0.050372;  L(end)=0.029230 at t=1.105
+wrote fig_blur.pdf
+wrote fig_kernel.pdf
+
+TABLE direct readings  u | R20 R10 R5 R5dt | ramps-only fit | Wagner
+ 0.0075 |    -      -    4.329  4.331 |  5.584 [ 1.01, 6.99] |  3.152
+ 0.0100 |    -      -    3.677  3.678 |  4.783 [ 1.09, 4.95] |  3.155
+ 0.0125 |    -      -    3.258  3.258 |  4.119 [ 1.16, 3.57] |  3.158
+ 0.0150 |    -    2.973  2.965  2.965 |  3.576 [ 1.22, 2.72] |  3.162
+ 0.0200 |    -    2.588  2.584  2.583 |  2.793 [ 1.33, 2.07] |  3.169
+ 0.0250 |    -    2.352  2.350  2.349 |  2.327 [ 1.42, 2.06] |  3.175
+ 0.0300 |  2.118  2.197  2.195  2.195 |  2.078 [ 1.50, 2.18] |  3.182
+ 0.0400 |  2.003  2.016  2.015  2.015 |  1.914 [ 1.63, 2.15] |  3.195
+ 0.0500 |  1.922  1.926  1.926  1.926 |  1.889 [ 1.74, 1.86] |  3.209
+ 0.0700 |  1.873  1.873  1.873  1.873 |  1.867 [ 1.88, 1.91] |  3.235
+ 0.1000 |  1.926  1.925  1.925  1.925 |  1.918 [ 1.92, 2.10] |  3.274
+ 0.2000 |  2.330  2.327  2.332  2.333 |  2.328 [ 2.33, 2.51] |  3.398
+ 0.4000 |  2.942  2.941  2.940  2.942 |  2.935 [ 2.94, 2.96] |  3.628
+dt check [0.000,0.001): max 1.11e-03
+dt check [0.001,0.100): max 5.85e-08
+dt check [0.100,0.105): max 1.00e-03
+dt check [0.105,0.486): max 2.45e-05
+dt check [0.486,0.486): max 7.49e-05
+dt check [0.486,0.600): max 5.40e-05
+dt check [0.600,0.605): max 8.65e-04
+dt check [0.605,0.620): max 1.03e-04
+dt check [0.620,1.105): max 1.55e-05
+wrote fig_checks.pdf
+R20 vs R5: max rel diff for u >= 1.5 tau: 3.51%   for u >= 2 tau: 2.01%
+R10 vs R5: max rel diff for u >= 1.5 tau: 2.46%   for u >= 2 tau: 1.17%
+R5dt vs R5 slope: max rel diff u>=0.0075: 1.723%
+wrote fig_sqrt.pdf
+1/sqrt fit: a=0.3899, b=-0.2105; max rel residual 1.43%
+  line at u=0.03: 2.041 vs reading 2.195
+  line at u=0.05: 1.533 vs reading 1.926
+wrote fig_fit.pdf
+
+TABLE stacked fits (m fixed, lambda 1e-10) vs direct R5 reading
+ 0.0075 R5  4.329 | all9: 6.457 no0.05,0.1: 5.862 ratesteps+1.0: 5.868
+ 0.0100 R5  3.677 | all9: 5.005 no0.05,0.1: 4.667 ratesteps+1.0: 4.652
+ 0.0150 R5  2.965 | all9: 3.184 no0.05,0.1: 3.304 ratesteps+1.0: 3.269
+ 0.0200 R5  2.584 | all9: 2.362 no0.05,0.1: 2.642 ratesteps+1.0: 2.596
+ 0.0300 R5  2.195 | all9: 2.055 no0.05,0.1: 2.137 ratesteps+1.0: 2.083
+ 0.0500 R5  1.926 | all9: 1.935 no0.05,0.1: 1.939 ratesteps+1.0: 1.898
+ 0.1000 R5  1.925 | all9: 1.922 no0.05,0.1: 1.895 ratesteps+1.0: 1.933
+ 0.2000 R5  2.332 | all9: 2.329 no0.05,0.1: 2.339 ratesteps+1.0: 2.331
