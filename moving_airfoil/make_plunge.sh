@@ -5,7 +5,7 @@
 # freestream in 0/U and the frame acceleration in constant/fvModels -- and must agree, so both are rewritten
 # from one sed and then checked against each other.
 set -e
-SRC=$(dirname $(readlink -f $0))/plunge_frame
+SRC=${SRC:-$(dirname $(readlink -f $0))/plunge_frame}   # SRC=<frame base> for another mesh (make_frame_base.sh)
 DST=$1; DA=$2; TP=$3
 [ -e "$DST" ] && { echo "$DST exists"; exit 1; }
 mkdir -p $DST; cp -r $SRC/0 $SRC/constant $SRC/system $DST/

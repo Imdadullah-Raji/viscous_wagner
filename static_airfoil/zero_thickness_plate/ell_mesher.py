@@ -36,11 +36,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "meshing"))
 from mesh_math import geometric_ratio  # noqa: E402
 
 
-def grid(c, R, n_nu, n_mu, h1):
+def grid(c, R, n_nu, n_mu, h1, inner=None):
+    """inner = (R0, n0): the first n0 mu-cells are EXACTLY those of the (R0, n0) mesh; the remaining
+    n_mu - n0 cells continue outward to R, geometric, first step = last inner step * inner ratio
+    (domain-size study, 2026-12-06: same near field, larger far field)."""
     mu_max = np.arccosh(2 * R / c)
     dmu0 = np.arcsinh(2 * h1 / c)
-    r = geometric_ratio(mu_max, dmu0, n_mu)
-    mu = np.concatenate([[0.0], np.cumsum(dmu0 * r ** np.arange(n_mu))])
+    if inner is None:
+        r = geometric_ratio(mu_max, dmu0, n_mu)
+        mu = np.concatenate([[0.0], np.cumsum(dmu0 * r ** np.arange(n_mu))])
+    else:
+        R0, n0 = inner; mu0 = np.arccosh(2 * R0 / c)
+        r = geometric_ratio(mu0, dmu0, n0)
+        mi = np.concatenate([[0.0], np.cumsum(dmu0 * r ** np.arange(n0))]); mi[-1] = mu0
+        d1 = (mi[-1] - mi[-2]) * r; r2 = geometric_ratio(mu_max - mu0, d1, n_mu - n0)
+        mu = np.concatenate([mi, mu0 + np.cumsum(d1 * r2 ** np.arange(n_mu - n0))])
+        print(f"  inner (R0={R0}, n0={n0}) kept exactly; outer {n_mu - n0} cells, ratio {r2:.5f} (inner {r:.5f})")
     mu[-1] = mu_max
     nu = 2 * np.pi * np.arange(n_nu) / n_nu
     MU, NU = np.meshgrid(mu, nu, indexing="ij")          # (n_mu+1, n_nu), nu periodic
@@ -109,12 +120,15 @@ def main():
     ap.add_argument("--nnu", type=int, default=560, help="cells round the plate (even); sets the tip cell")
     ap.add_argument("--nmu", type=int, default=210, help="cells from the plate to the far field")
     ap.add_argument("--span", type=float, default=0.1, help="extrusion depth (Aref = c*span)")
+    ap.add_argument("--inner", type=float, nargs=2, metavar=("R0", "N0"), default=None,
+                    help="keep the first N0 mu-cells of the (R0, N0) mesh exactly, extend outward to --radius")
     args = ap.parse_args()
     if args.nnu % 2:
         ap.error("--nnu must be even")
     c = 1.0
     h1 = args.h1_coef / np.sqrt(args.re)
-    X, Y, info = grid(c, args.radius, args.nnu, args.nmu, h1)
+    X, Y, info = grid(c, args.radius, args.nnu, args.nmu, h1,
+                      None if args.inner is None else (args.inner[0], int(args.inner[1])))
     n = write_msh(args.filename, X, Y, args.span)
     xp = np.sort(X[0, : args.nnu // 2 + 1])
     print(f"  h1 (mid-chord)   : {h1:.4e}")

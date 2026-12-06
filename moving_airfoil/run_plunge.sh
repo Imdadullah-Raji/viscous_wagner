@@ -1,5 +1,6 @@
 #!/bin/bash
 # run_plunge.sh <bashrc> <np> <case> [TEND=20] [COMAX=50]
+# Env PHASES="dt:end:wi:begin ..." (optional): explicit phase list, see the bottom.
 # Env: MPIRUN (default "mpirun"; on colab "mpirun --allow-run-as-root --oversubscribe" for 2 ranks/core),
 #      DT3 (dt of the last phase, default 2.5e-3 (measured stable to t = 20); 2026-10-25: 5e-3 is UNSTABLE at small incidence -- an odd-even
 #      sawtooth from the first step, identical on moving and static meshes),
@@ -20,9 +21,17 @@
 cd "$3" || exit 1
 source "$1" >/dev/null 2>&1; NP=$2; TEND=${4:-20}; COMAX=${5:-50}
 latest() { ls -d processor0/[0-9]* | xargs -n1 basename | sort -g | tail -1; }
-phase() {  # phase <dt> <endTime> [writeInterval]
+phase() {  # phase <dt> <endTime> [writeInterval] [beginTime]
   local T=$(latest)
   awk -v t=$T -v e=$2 'BEGIN{exit !(t < e - 1e-9)}' || return 0
+  # beginTime sets the origin of the runTime write grid (writes where (t - beginTime)/writeInterval crosses an
+  # integer; v14 Time.C).  Phase ends MUST lie on that grid: a phase restarts from the latest write.
+  if [ -n "$4" ]; then
+    sed -i '/^beginTime /d' system/controlDict
+    sed -i "/^startFrom /a beginTime       $4;" system/controlDict
+    [ "$(foamDictionary -entry beginTime -value system/controlDict 2>/dev/null)" = "$4" ] ||
+      { echo "$(date '+%F %T')  cannot set beginTime $4"; exit 1; }
+  fi
   # startFrom latestTime is set HERE, not trusted from the case: make_case.sh writes startTime 0, and
   # plunge_frame's phase 2 (2026-10-25) silently restarted the ramp from t = 0 because of it.
   sed -i -e 's/^startFrom .*/startFrom       latestTime;/' \
@@ -47,10 +56,18 @@ phase() {  # phase <dt> <endTime> [writeInterval]
   grep -qa "^End" $L || { echo "$(date '+%F %T')  FAILED in phase to t=$2 (dt $1)"; exit 1; }
   echo "$(date '+%F %T')  t=$2 done (dt $1)  max Co $(grep -a '^Courant' $L | awk '{print $NF}' | sort -g | tail -1)"
 }
+# Explicit phase list (2026-12-06, field-sampled domain run): PHASES="dt:end:wi:begin ..." replaces the built-in
+# schedule below.  Unset -> unchanged behaviour.
+if [ -n "$PHASES" ]; then
+  for p in $PHASES; do IFS=: read -r a b c d <<< "$p"; phase $a $b $c $d; done
+  echo "$(date '+%F %T')  PLUNGE RUN COMPLETE (PHASES): $3"; exit 0
+fi
 T1=$(sed -n 's/.*const scalar Tp = \([0-9.e+-]*\), t0 = \([0-9.e+-]*\);.*/\1 \2/p' constant/fvModels |
     awk '{printf "%.10g", $1 + $2 + 0.5}')
 [ -n "$T1" ] || { echo "cannot read Tp, t0 from constant/fvModels"; exit 1; }
 phase ${DT1:-5e-4} $T1 $WI1
+# Single-phase mode (rate-step runs, 2026-12-05): TEND <= T1 means the fine-dt phase is the whole run.
+awk -v e=$TEND -v t=$T1 'BEGIN{exit !(e <= t + 1e-9)}' && { echo "$(date '+%F %T')  PLUNGE RUN COMPLETE (single phase): $3"; exit 0; }
 awk -v t=$T1 'BEGIN{exit !(t < 2)}' && phase 1e-3 2
 phase ${DT3:-2.5e-3} $TEND $WI
 echo "$(date '+%F %T')  PLUNGE RUN COMPLETE: $3"
