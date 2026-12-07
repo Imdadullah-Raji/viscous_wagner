@@ -1,0 +1,369 @@
+%======================================================================================================================
+\section{The indicial function from smooth ramps}
+\label{sec:ramps}
+
+\subsection{The runs}
+
+In the first campaign the plate's incidence was turned smoothly from $0$ to $\Delta\alpha=0.5^\circ$ by a plunge whose
+normal velocity follows the \emph{smootherstep}
+\begin{equation}
+  v(t) = V\,S(\xi),\quad S(\xi) = \xi^3(6\xi^2-15\xi+10),\quad \xi=\frac{t-t_0}{T_p}\ \text{clipped to }[0,1],\quad
+  V=\tan0.5^\circ=0.0087269 .
+  \label{eq:smootherstep}
+\end{equation}
+$S$ rises from 0 to 1 with zero slope and zero curvature at both ends, so the rate $\vd$ is a smooth bump that peaks at
+$1.875\,V/T_p$ in the middle of the ramp (Figure~\ref{fig:rampdata}a). Five ramp times were used, $T_p=0.05$, $0.1$,
+$0.2$, $0.5$ and $1$, each starting at $t_0=0.1$ from the same converged state on E800 and continuing to $t=40$. The time
+step was $T_p/200$ for $T_p\le0.1$ and $5\times10^{-4}$ otherwise until $t=t_0+T_p+0.5$, then $10^{-3}$ until $t=2$ and
+$2.5\times10^{-3}$ after that; lift was recorded at every step. Three more runs serve as checks: $T_p=0.1$ at
+$\Delta\alpha=0.25^\circ$ and $1^\circ$ (amplitude), and $T_p=0.05$ with half the time step.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig1_inputs_data.png}
+\caption{Ramp inputs and measured lift. (a) Input rate $\dot S$ for the five ramps, each scaled to its peak. (b) Lift over
+the first 2.5 convective times: the faster the ramp, the taller and narrower the spike. (c) The same on a log time axis;
+after the spike every run creeps towards the same final value.}
+\label{fig:rampdata}
+\end{figure}
+
+Three features of the records (Figure~\ref{fig:rampdata}b,c) drive everything that follows.
+\begin{itemize}
+  \item \textbf{The lift peaks with $\vd$, not with $v$.} For $T_p=0.1$, at mid-ramp the incidence is only half set but the
+        lift is $0.278$, 6.5 times its final value. Almost all of it is added mass: $(\pi/2)\vd=0.257$.
+  \item \textbf{When the ramp ends the lift drops by $94\%$} within $0.05$, dips further, and then climbs: the climb is
+        circulation building up.
+  \item \textbf{After the ramp the input is constant, but the lift keeps changing for tens of convective times.} All runs
+        end at the same lift, $0.04307$ at $t=40$.
+\end{itemize}
+
+\subsection{Is the linear model allowed? Two direct tests}
+
+\subsubsection{Homogeneity: doubling the input doubles the output}
+\label{sec:homog}
+
+If the response is linear, $2L_{0.25}=L_{0.5}=L_1/2$ for the three $T_p=0.1$ runs at $\Delta\alpha=0.25^\circ$, $0.5^\circ$,
+$1^\circ$ (Table~\ref{tab:homog}). The deviations at late times are exactly what the static cubic term predicts:
+$-\tfrac34(a_3/a_1)\Delta\alpha^2=+1.5\times10^{-4}$ for the first comparison and $3(a_3/a_1)\Delta\alpha^2=-5.9\times10^{-4}$
+for the second, and their ratio, $-3.7$, is close to the $-4$ of $\Delta\alpha^2$ scaling. No \emph{dynamic}
+nonlinearity is visible above about $0.1\%$.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{cccc}
+\toprule
+$t$ & $L_{0.5}$ & $(2L_{0.25}-L_{0.5})/L_{0.5}$ & $(L_1/2-L_{0.5})/L_{0.5}$ \\
+\midrule
+0.15 (peak) & 0.27803 & $+8.6\times10^{-4}$ & $-2.9\times10^{-4}$ \\
+1  & 0.02995 & $-5.3\times10^{-4}$ & $+6.4\times10^{-4}$ \\
+10 & 0.04145 & $+1.4\times10^{-4}$ & $-5.4\times10^{-4}$ \\
+40 & 0.04307 & $+1.6\times10^{-4}$ & $-5.9\times10^{-4}$ \\
+\bottomrule
+\end{tabular}
+\caption{Amplitude scaling of the $T_p=0.1$ ramp.}
+\label{tab:homog}
+\end{table}
+
+\subsubsection{Convolution consistency: one kernel for every ramp}
+
+If $L_k=A*\vd_k$ for every run $k$ (with $*$ the convolution of \eqref{eq:duhamel0}), then for any two runs $a$, $b$,
+\begin{equation}
+  L_a*\vd_b = A*\vd_a*\vd_b = L_b*\vd_a ,
+\end{equation}
+because convolutions commute. Both outer sides use only measured lift and known inputs: \emph{nothing is fitted and $A$
+is never computed}. Over all 10 pairs of ramps the largest mismatch, relative to the signal, is $2.4\times10^{-3}$ for
+$t<2.5$, $7.8\times10^{-4}$ for $2.5\le t<10$, and $2.2\times10^{-5}$ for $t\ge10$. The early mismatch has the size of
+the half-step lag. The two tests are independent: a response $C_L=f(\Delta\alpha)(A*\vd)$, with a gain $f$ that depends on
+each run's amplitude, would pass this one and fail the first. Such a per-run gain is not a causal system; a genuine static
+nonlinearity acting on the input (a Hammerstein system) passes convolution consistency only approximately. How far the
+linear model reaches at larger amplitude is tested in Section~\ref{sec:linrange}.
+
+\begin{plain}
+Before extracting a single function from five runs, we checked that a single function \emph{can} describe them: doubling
+the input doubles the output, and the runs are mutually consistent in the way convolution requires, without fitting
+anything.
+\end{plain}
+
+\subsection{Why the Fourier transform cannot simply be divided}
+
+Convolution becomes multiplication under the Fourier transform: $\hat C_L(\omega)=\hat A(\omega)\widehat{\vd}(\omega)$, with
+$\widehat{\vd}$ the transform of $\vd$. The obvious recipe, $\hat A=\hat C_L/\widehat{\vd}$, fails here for four reasons.
+\begin{enumerate}
+  \item \textbf{The input spectrum has zeros.} The smootherstep rate is symmetric about mid-ramp, so its transform
+        crosses zero at $\omega T_p\approx11.5,\,18.2,\,24.7,\dots$ and between the zeros falls like $\omega^{-3}$
+        (Figure~\ref{fig:spectrum}). Dividing by it amplifies noise without bound.
+  \item \textbf{The records are not periodic}: the lift ends at $0.043$, not $0$, and a discrete transform smears that
+        jump over every frequency.
+  \item \textbf{The delta} would spread into high-frequency ringing over all of $\Ac$.
+  \item \textbf{One run at a time wastes information}: all runs measure the same kernel.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.95\textwidth]{fig3_spectrum.png}
+\caption{(a) Spectrum of the smootherstep rate against $\omega T_p$: exact zeros, and below the ramp-phase error floor
+(dotted) beyond $\omega T_p\approx20$. (b) The five spectra against absolute frequency: faster ramps reach higher
+frequencies, but every ramp runs out.}
+\label{fig:spectrum}
+\end{figure}
+
+\subsection{Regularised least squares in the time domain}
+\label{sec:deconv}
+
+We fit \eqref{eq:duhamel} to all runs at once in the time domain. The construction is built up in five steps.
+
+\paragraph{Step 1: the direct discretisation, and why it fails.} On a uniform grid $t_i=t_0+i\Delta t$, $u_j=j\Delta t$, the
+rectangle rule turns \eqref{eq:duhamel0} into $C_{L,i}=\Delta t\sum_{j\le i}A_j\,\vd_{i-j}$, i.e.\ $\mathbf C_L=T\mathbf A$ with
+$T_{ij}=\Delta t\,\vd((i-j)\Delta t)$ for $i\ge j$ and $0$ otherwise. $T$ is lower triangular (causality: the lift now
+cannot depend on the kernel at ages longer than now) and Toeplitz (each entry depends only on $i-j$). In principle it
+could be solved by back-substitution, row by row. It fails: (i) its diagonal is $\Delta t\,\vd(t_0)=0$, because the
+smootherstep starts with zero slope, so the first step divides by zero, and even after shifting, each step divides the
+accumulated error by a small number; (ii) at the simulation step the record to $t=40$ has $160\,000$ samples, all of
+which would be unknowns; (iii) the delta can only appear as an inflated first entry $A_0=m/\Delta t$ whose value depends
+on the grid.
+
+\paragraph{Step 2: fewer unknowns --- nodes and hat functions.} $\Ac$ is represented by its values $c_j$ at 261 nodes
+$u_0=0<\dots<u_{260}=39.9$: uniform with spacing $0.0025$ up to $u=0.2$ (80 nodes), then each gap $3\%$ wider than the
+last (181 nodes). Between nodes it is linear. Formally
+\begin{equation}
+  \Ac(u)=\sum_j c_j\,\varphi_j(u),
+\end{equation}
+where the ``hat'' $\varphi_j$ is 1 at node $j$, 0 at every other node and linear in between (Figure~\ref{fig:hats}a).
+The $\varphi_j$ are known shapes; the $c_j$ are the unknowns.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.9\textwidth]{m2_hats.png}
+\caption{(a) The first five hat functions. (b) The fitted kernel as a sum of hats: dots are the node values $c_j$.}
+\label{fig:hats}
+\end{figure}
+
+\paragraph{Step 3: the design matrix $G$.} Substituting the hat expansion into \eqref{eq:duhamel},
+\begin{equation}
+  C_L(t_i)= m\,\vd(t_i)+\sum_j c_j\underbrace{\int\varphi_j(t_i-\tau)\,\vd(\tau)\dd\tau}_{G_{ij}},\qquad
+  \mathbf C_L = G\,\mathbf c,\quad \mathbf c=(m,c_0,\dots,c_{260}).
+  \label{eq:G}
+\end{equation}
+Column $j$ of $G$ is the lift the run would produce if the kernel were the single hat $\varphi_j$; the extra first column,
+for $m$, is the input rate itself, which gives the delta its own unknown independent of any grid. On a uniform grid with
+box functions instead of hats, $G$ reduces exactly to $T$; with hats the entries differ by a slight smoothing (for
+$T_p=0.1$, $t_i=0.17$, $u_{20}=0.05$: $1.675833\times10^{-4}$ against $1.675559\times10^{-4}$, $0.02\%$). The integrals run
+only over the ramp, where $\vd\neq0$, and are computed by a 2000-point midpoint rule, converged to seven digits: each
+quadrature increment is dealt out to the two nodes that bracket its age, in proportion to the distance. Rows are taken
+at 7101 times per run: every $5\times10^{-4}$ up to $t=2.5$, every $5\times10^{-3}$ to $10$, every $0.05$ to $40$; the
+CFD lift is interpolated to those times. Figure~\ref{fig:columns} shows columns for different ramps: a fast ramp gives
+narrow columns that can be told apart; a slow ramp smears neighbouring early columns into near copies of each other.
+This is where the resolution limit of Section~\ref{sec:limits} comes from.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.9\textwidth]{m3_columns.png}
+\caption{Columns of $G$. (a) $T_p=0.1$, five nodes. (b) The column of node $u_{20}=0.05$ for three ramps: only the fast
+ramps separate it from its neighbours.}
+\label{fig:columns}
+\end{figure}
+
+\paragraph{Step 4: weighting the rows by the time they represent.} Ordinary least squares minimises
+$\sum_i r_i^2$, $r_i=L_{\rm model}(t_i)-L_{\rm CFD}(t_i)$. That counts \emph{rows}, not time: $70\%$ of the rows lie in
+the first $6\%$ of the record. Multiplying row $i$ (of $G$ and of $\mathbf C_L$) by $w_i=\sqrt{\Delta t_i}$, the square root
+of the local row spacing, turns the objective into
+\begin{equation}
+  \sum_i (w_ir_i)^2=\sum_i r_i^2\,\Delta t_i\approx\int_0^{40} r(t)^2\dd t ,
+\end{equation}
+the time integral of the squared error, so each stretch of the record counts in proportion to its length however densely
+it was sampled (Figure~\ref{fig:weights}). The square root appears because the weight is applied before squaring. The
+weighting does not change an exact fit; it only changes how the unavoidable error is distributed.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.9\textwidth]{m4_weights.png}
+\caption{(a) Row spacing and row weight $\sqrt{\Delta t_i}$. (b) Share of the objective each part of the record would carry
+for a uniform error: unweighted it follows the number of rows, weighted it follows elapsed time.}
+\label{fig:weights}
+\end{figure}
+
+\paragraph{Step 5: all runs at once, with a smoothness penalty.} The unknowns are shared by all runs, so the five weighted
+systems are stacked into one ($5\times7101=35\,505$ equations, 262 unknowns). More equations than unknowns does not mean
+every unknown is determined. The singular values of the stacked matrix (Figure~\ref{fig:singular}) show that about 175
+independent combinations of the unknowns affect the predicted lift above the data error ($2\times10^{-3}$ relative); the
+other $\approx87$ fall to $6\times10^{-7}$. They are fast wiggles of $\Ac$ near $u=0$ and the trade-off between $m$ and the
+early $\Ac$. The fastest ramp alone already sees 178 combinations: \emph{the fastest ramp sets the resolution}; the slower
+runs add independent data on the same kernel. To decide the invisible combinations we add a penalty on curvature:
+\begin{equation}
+  \min_{\mathbf c}\ \sum_k\big\|W(G^{(k)}\mathbf c-\mathbf C_{L,k})\big\|^2+\lambda\int\Big(\frac{\dd^2\Ac}{\dd\xi^2}\Big)^2\dd\xi,
+  \qquad \xi=\ln(u+0.01).
+  \label{eq:penalty}
+\end{equation}
+Curvature is measured against \emph{log} age so that fast early changes and slow late ones are judged alike (a first
+version, penalising plain second differences, barely constrained the closely spaced early nodes and the kernel rang). The
+second derivative is discretised by the three-point formula for unequal spacing, with each row scaled by the square root
+of its local interval so that $\|D\mathbf c\|^2$ approximates the integral. The penalty does not act on $m$. Appended as
+extra rows $\sqrt\lambda D\mathbf c\approx0$, the whole problem is one linear least-squares problem
+($35\,764\times262$), solved by singular-value decomposition (\texttt{numpy.linalg.lstsq}). With the penalty the smallest
+singular value rises from $6\times10^{-7}$ to $6\times10^{-4}$ of the largest: every combination is now decided, by the
+data or by smoothness \citep{Hansen1998}.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.6\textwidth]{m5_singular.png}
+\caption{Singular values of the weighted data matrix, normalised by the largest. Without a penalty about a third of the
+combinations lie far below the data error; the penalty (dashed) lifts all of them.}
+\label{fig:singular}
+\end{figure}
+
+\paragraph{Choosing $\lambda$ without peeking.} The $T_p=0.5$ run was set aside entirely. For each trial $\lambda$, each
+of the remaining four runs was left out in turn, the kernel fitted to the other three, and the left-out run predicted
+(leave-one-run-out cross-validation, Figure~\ref{fig:lambda}a). The error is nearly flat below $\lambda\approx10^{-8}$,
+with its minimum at $3.2\times10^{-13}$, driven by the fastest ramp chasing its own small numerical errors. Following the
+standard parsimony rule we take the largest $\lambda$ within $10\%$ of the minimum, $\lambda=10^{-9}$, and refit with all
+five runs. Figure~\ref{fig:lambda}b shows why it matters: too little smoothing rings, too much flattens the real early
+drop; beyond $u\approx0.1$ every choice coincides.
+
+\begin{figure}[t]
+\centering
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\textwidth]{fig4_lambda.png}\end{subfigure}
+\begin{subfigure}{0.49\textwidth}\includegraphics[width=\textwidth]{fig5_kernels_vs_lambda.png}\end{subfigure}
+\caption{(a) Leave-one-run-out error against $\lambda$ (thin: each left-out run; thick: mean). (b) The fitted kernel for
+five values of $\lambda$: they disagree completely below $u\approx0.05$ (shaded), where all fit the data equally well, and
+coincide beyond $0.1$.}
+\label{fig:lambda}
+\end{figure}
+
+\begin{plain}
+We describe the unknown function by 261 numbers, predict each run's lift as a weighted sum of 262 known ``building-block''
+lift histories, and choose the numbers that make the predictions match all five runs at once, measuring the mismatch as an
+integral over time. Because some combinations of the numbers have no visible effect on the lift, we also ask the function
+to be smooth, with the amount of smoothing chosen by how well runs left out of the fit are predicted.
+\end{plain}
+
+\subsection{Results}
+
+\subsubsection{Fit quality and a blind prediction}
+
+During the ramps the added mass is $86$--$96\%$ of the lift; for $T_p=0.1$ at mid-ramp the fit gives $m\vd=0.259388$ plus a
+circulatory part $0.018890$, total $0.278278$, against the CFD's $0.278025$. The relative rms misfit is
+$1.0$--$8.7\times10^{-4}$ per run; the largest errors, up to $4\times10^{-3}$ of the peak, occur during the ramps, and fall
+to $10^{-6}$--$10^{-5}$ late (Figure~\ref{fig:residuals}). With $\lambda$ chosen as above, \textbf{the kernel fitted to
+$T_p=0.05,0.1,0.2,1$ predicts the $T_p=0.5$ lift, which it never saw, with a relative rms error of $1.1\times10^{-4}$}
+(worst: $1.9\times10^{-3}$ of the peak for $t<2.5$, $1.6\times10^{-5}$ after $t=10$).
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.95\textwidth]{fig6_residuals.png}
+\caption{Fit minus simulation, divided by each run's peak. (a) Early: the largest errors occur during the ramps, plus
+short jumps where the solver changes its time step. (b) Log axes: the error falls by about four decades along the record.}
+\label{fig:residuals}
+\end{figure}
+
+The remaining error has identifiable sources. During ramps it has the size of the half-step lag (halving the time step of
+the $T_p=0.05$ run changed its record by a half-step time shift, $1.5\times10^{-3}$ at the peak); because the ramps used
+different time steps, no single kernel can absorb it. Short jumps occur where the time step changes (one first-order
+step). Late errors of $\le2\times10^{-5}$ are essentially the precision of the records.
+
+\subsubsection{The circulatory function}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{deconv_indicial_exact.png}
+\caption{(a) Circulatory indicial function normalised by its own final value: viscous (blue) and the exact Wagner function (orange); solid
+where determined, dashed where poorly resolved, omitted below $t=0.05$. (b) The blind prediction of the $T_p=0.5$ run;
+inset: error.}
+\label{fig:indicial}
+\end{figure}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lcccccccc}
+\toprule
+$t$ & 0.1 & 0.25 & 0.5 & 1 & 2 & 5 & 20 & 40 \\
+\midrule
+$\Ac$, viscous & 1.92 & 2.52 & 3.10 & 3.56 & 4.04 & 4.52 & 4.88 & 4.936 \\
+Wagner (exact), $2\pi\phi(2t)$ & 3.29 & 3.49 & 3.77 & 4.21 & 4.76 & 5.50 & 6.10 & 6.20 \\
+ratio & 0.58 & 0.72 & 0.82 & 0.85 & 0.85 & 0.82 & 0.80 & 0.80 \\
+\bottomrule
+\end{tabular}
+\caption{The circulatory indicial function from the ramps (per radian).}
+\label{tab:Ac}
+\end{table}
+
+Table~\ref{tab:Ac} and Figure~\ref{fig:indicial} give the result.
+\begin{itemize}
+  \item \textbf{The viscous circulatory lift is below Wagner's at every resolved time}, by $14$--$42\%$. The ratio rises
+        from $0.58$ at $t=0.1$ to $0.85$ at $t\approx1$--$2$ and relaxes to $0.80$ at $t=40$, on its way to the static
+        ratio $a_1/2\pi=0.785$ (at $t=40$ the exact Wagner function is still $1.4\%$ short of $2\pi$).
+  \item \textbf{The shape differs too.} Normalised by its own final value, the viscous function reaches $50\%$, $75\%$,
+        $90\%$, $95\%$, $99\%$ at $t=0.24$, $1.2$, $4.2$, $7.9$, $21$; the exact Wagner function at $0^+$, $1.9$, $6.4$,
+        $12.5$, $54$. It starts lower, overtakes Wagner (normalised) at $t\approx0.36$, and reaches $90\%$ about 1.5 times
+        sooner. The later comparison ($99\%$ at $21$ against $54$) is dominated by the domain-size effect of
+        Section~\ref{sec:late} and should not be read as physics.
+\end{itemize}
+
+\subsubsection{The early impulse}
+
+What the ramps \emph{do} fix in the first instant is the cumulative impulse
+\begin{equation}
+  I(u_0)=m+\int_0^{u_0}\Ac(u)\dd u:\qquad I(0.02)=1.689\pm0.003,\quad I(0.1)=1.845,
+\end{equation}
+against the inviscid (exact Wagner) $1.634$ and $1.893$.
+
+\subsection{What the ramps cannot determine, and why}
+\label{sec:limits}
+
+\paragraph{Denser sampling is not the limit.} The $T_p=0.05$ ramp is sampled 200 times across the ramp, yet cannot resolve
+$\Ac$ below $u\approx0.05$. The samples measure $\hat C_L=\hat A\widehat{\vd}$, and where the input carries almost no energy $\hat C_L$
+is almost zero whatever $\hat A$ is: denser sampling records the noise in more detail. $|\widehat{\vd}|/\widehat{\vd}(0)$ is $0.081$ at
+$\omega T_p=10$, $0.012$ at $20$ and $0.002$ at $30$; with data accurate to $2\times10^{-3}$ during the ramps, nothing
+beyond $\omega T_p\approx20$ is recoverable, which for $T_p=0.05$ means no feature of $\Ac$ narrower than about
+$0.01$--$0.03$. Over a wide range of $\lambda$ the fitted $\Ac$ varies by $\pm8\%$ at $u=0.05$, $\pm3\%$ at $0.1$, $\le0.3\%$ at
+$0.25$, and four digits beyond.
+
+\paragraph{The added mass and the early circulation look alike.} In frequency the delta contributes a constant $m$. A
+narrow spike in $\Ac$ of width $w$ and area $\varepsilon$ contributes $\varepsilon(1-\mathrm i\omega w/2+\dots)$, also a
+constant at every frequency the data can see ($\omega w\ll1$). The data fix the sum $m+\varepsilon$, the impulse, but not
+the parts. Across the regularisation range $m$ moved between $1.50$ and $1.66$ while $I(0.02)$ moved by only $\pm0.003$.
+
+\paragraph{Faster ramps make it worse.} The bandwidth grows as $1/T_p$, but so does the added-mass peak ($\propto\vd$), and
+the half-step lag error, being proportional to the peak, grows with it. The early circulatory lift is a small remainder
+of a large, slightly mistimed spike, and making the ramp faster makes the spike taller. This motivates a different input
+(Section~\ref{sec:early}).
+
+\begin{plain}
+The ramp data tell us the total ``kick'' delivered in the first $0.02$ time units very precisely, but cannot tell how much
+of it is added mass and how much is early circulation, because both look the same to an input that is not sharp enough.
+\end{plain}
+
+%======================================================================================================================
+\section{The added mass from potential flow}
+\label{sec:addedmass}
+
+By the argument of Section~\ref{sec:whymass}, $m$ is fixed by the potential problem, so it can be computed without any
+viscous simulation. To obtain the value \emph{of this mesh}, including its discretisation of the sharp edges and its finite
+far field, the Laplace equation was solved on E800 itself (OpenFOAM \texttt{potentialFoam}):
+\begin{itemize}
+  \item the plate moves normal to itself at unit speed through fluid at rest: $\mathbf u=(0,1)$ on both faces;
+  \item the velocity potential $\Phi$ is zero on the far field;
+  \item the equation is solved to a residual of $10^{-11}$ with three non-orthogonal correction passes (final continuity
+        error $1.4\times10^{-14}$);
+  \item the added mass is $m=-\oint\Phi\,n_y\dd s$ per unit span; the two faces give $\mp0.0391816$ over the span $0.1$, so
+        $m=2\times0.783633$.
+\end{itemize}
+\begin{equation}
+  \mmesh = 1.56727,\qquad \pi/2=1.570796,\qquad \text{difference }-0.22\%.
+\end{equation}
+
+\paragraph{Consistency with the ramps.} Refitting the ramps with $m$ held fixed (Table~\ref{tab:mfixed}) shows that
+$m=\pi/2$ fits as well as the free value ($1.585$), the individual runs prefer values between $1.55$ and $1.63$, which
+bracket it, and values further away fit visibly worse. Allowing for the systematic $\sim5\%$ effect of the half-step lag
+on $m$, the ramps are consistent with $m=\pi/2$ to within a few percent --- and the potential computation pins it to
+$0.22\%$.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccccccc}
+\toprule
+$m$ held at & $T_p=0.05$ & 0.1 & 0.2 & 0.5 & 1 & blind $T_p=0.5$ & $I(0.02)$ \\
+\midrule
+free (1.585) & 8.7 & 5.8 & 2.1 & 1.0 & 1.5 & 1.1 & 1.689 \\
+$\pi/2=1.571$ & 8.5 & 4.5 & 1.9 & 1.4 & 1.7 & 1.5 & 1.689 \\
+1.50 & 31 & 6.1 & 4.9 & 3.7 & 3.1 & 4.0 & 1.691 \\
+1.65 & 29 & 13 & 5.4 & 1.9 & 1.3 & 2.0 & 1.687 \\
+\bottomrule
+\end{tabular}
+\caption{Relative rms misfit (units of $10^{-4}$) of each ramp with the added-mass weight held fixed.}
+\label{tab:mfixed}
+\end{table}
+
+If $m=\mmesh$, the remaining $I(0.02)-\mmesh\approx0.12$ belongs to the circulatory lift in the first $0.02$, about twice
+Wagner's there. Resolving where it comes from requires seeing inside the first $0.02$: the subject of the next section.

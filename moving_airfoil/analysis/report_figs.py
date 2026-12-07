@@ -4,7 +4,7 @@
 machinery) with the added-mass weight m held fixed."""
 import numpy as np, math, os, re, sys
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-H = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(H, 'deconv', 'report_figs'); os.makedirs(OUT, exist_ok=True)
+H = os.path.dirname(os.path.abspath(__file__)); OUT = os.environ.get('FIG_OUT') or os.path.join(H, 'deconv', 'report_figs'); os.makedirs(OUT, exist_ok=True)
 f = np.load(os.path.join(H, 'deconv', 'fit.npz'))
 CAT = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac']           # validated categorical, fixed order by T_p
 SEQ = ['#9dc8f7', '#6aabf1', '#338ced', '#1b64be', '#0e3d7e']           # blue ramp, for lambda (a magnitude)
@@ -27,7 +27,7 @@ for Tp in TPS:
     ax[1].plot(t[w], y[w], color=COL[Tp], lw=1.6, label=f'T$_p$ = {Tp:g}')
     k = t >= 0.05; ax[2].semilogx(t[k], y[k], color=COL[Tp], lw=1.6, label=f'T$_p$ = {Tp:g}')
 ax[2].axhline(0.0430567, color=MUTE, lw=0.8, ls=':'); ax[2].text(2, 0.0445, 'steady value 0.04306', color=MUTE, fontsize=8)
-title(ax[0], '(a) input rate, $\\dot s$ / peak'); ax[0].set_xlabel('t'); ax[0].legend(fontsize=8)
+title(ax[0], '(a) input rate, $\\dot S$ / peak'); ax[0].set_xlabel('t'); ax[0].legend(fontsize=8)
 title(ax[1], '(b) measured C$_L$, early'); ax[1].set_xlabel('t'); ax[1].set_ylabel('C$_L$ (wind axes)'); ax[1].legend(fontsize=8)
 title(ax[2], '(c) measured C$_L$, all of it (log time)'); ax[2].set_xlabel('t'); ax[2].set_ylim(0, 0.05); ax[2].legend(fontsize=8, loc='lower right')
 for a in ax: a.grid(alpha=0.25, lw=0.6)
@@ -38,7 +38,7 @@ Tp, n = 1.0, 6; dtg = 2.5e-4; tg = np.arange(0, 6 + dtg / 2, dtg)
 wag = lambda u: 2 * math.pi * (1 - 0.165 * np.exp(-0.091 * u) - 0.335 * np.exp(-0.6 * u)) * (u >= 0)   # Wagner (Jones), for illustration
 A = wag(tg)
 fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
-s, _ = sd(tg, Tp); ax[0].plot(tg, s, color=INK, lw=2, label='smooth input s(t)')
+s, _ = sd(tg, Tp); ax[0].plot(tg, s, color=INK, lw=2, label='smooth input $v(t)/V$')
 edges = T0 + Tp * np.arange(n + 1) / n; stair = np.zeros_like(tg); tot = np.zeros_like(tg)
 for j in range(n):
     tj = 0.5 * (edges[j] + edges[j + 1]); dsj = sd(np.array([edges[j + 1]]), Tp)[0][0] - sd(np.array([edges[j]]), Tp)[0][0]

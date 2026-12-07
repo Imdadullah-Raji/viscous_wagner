@@ -1,0 +1,440 @@
+% The viscous indicial lift function of a flat plate at Re = 500 -- a paper-style write-up of the whole campaign.
+%   build:    cd moving_airfoil/reports/paper && latexmk -pdf paper.tex
+%   figures:  python3 make_paper_figs.py > make_paper_figs.out      (new figures + every new number quoted)
+%             other figures are read from ../early_kernel/figs/, ../../analysis/deconv/report_figs/, ../../analysis/figs/
+% Number sources: analysis/DECONVOLUTION_REPORT.md, reports/early_kernel/early_kernel.tex (+ make_figs.out),
+% make_paper_figs.out, static_airfoil/zero_thickness_plate/A3_RE500.md and PITCHUP_DESIGN.md.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage[expansion=false]{microtype}
+\usepackage{placeins}
+\usepackage{enumitem}
+\usepackage[framemethod=default]{mdframed}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!60!black]{hyperref}
+\raggedbottom
+\graphicspath{{figs/}{../early_kernel/figs/}{../../analysis/deconv/report_figs/}{../../analysis/figs/}}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.7}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\setlist{itemsep=2pt,topsep=3pt}
+\numberwithin{equation}{section}
+
+\newcommand{\file}[1]{\texttt{#1}}
+\newcommand{\vd}{\dot v}
+\newcommand{\vdd}{\ddot v}
+\newcommand{\Ac}{A_c}
+\newcommand{\Ach}{\hat A_c}
+\newcommand{\mmesh}{m_{\rm mesh}}
+\renewcommand{\Re}{\mathit{Re}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newmdenv[linecolor=black!40,backgroundcolor=black!3,innerleftmargin=8pt,innerrightmargin=8pt,
+          innertopmargin=6pt,innerbottommargin=6pt]{note}
+\newenvironment{plain}{\begin{note}\small\textbf{In plain words.}\ }{\end{note}}
+
+\title{\textbf{The viscous indicial lift function of a flat plate at $\Re=500$:}\\[1mm]
+\Large extraction from plunge simulations, its early-time structure,\\ and the influence of the computational domain}
+\author{Raji}
+\date{7 December 2026 \\[1mm] \small working paper --- results up to this date; the early-time mesh-resolution runs are in progress}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+The indicial lift function $A(t)$ --- the lift that follows a sudden unit step in angle of attack --- is the building block
+of linear unsteady aerodynamics. For a thin airfoil in inviscid flow it is Wagner's function. We determine its viscous
+counterpart for a zero-thickness flat plate at chord Reynolds number $\Re=500$ from two-dimensional incompressible
+Navier--Stokes simulations (OpenFOAM), using small plunging motions ($\Delta\alpha\le1^\circ$, and up to $8^\circ$ to test the range of validity) about zero incidence. We
+write $A(t)=m\,\delta(t)+\Ac(t)$, an added-mass impulse plus a finite circulatory part.
+(i) From five smooth plunge ramps, a regularised, multi-run least-squares deconvolution yields $\Ac(t)$ to four digits for
+$t\gtrsim0.25$ convective times; a blind prediction of a sixth record has a relative rms error of $1.1\times10^{-4}$. The
+viscous circulatory lift is 14--42\% below the (exact) Wagner function at all resolved times, settles to the static lift slope
+($4.935$\,rad$^{-1}$, $79\%$ of $2\pi$), and, normalised by its final value, approaches it about 1.5 times faster.
+(ii) The ramps cannot resolve $t<0.05$. A new input, the \emph{rate step}, in which the plunge \emph{acceleration} $\vd$ is switched
+on and held, makes the slope of the lift record equal to $\Ac$ itself and removes the added-mass contamination. Four
+rate-step runs resolve $\Ac$ down to $t=0.0075$; the added mass is computed separately from a potential-flow solution on
+the same mesh ($m=1.5673$, $0.22\%$ below $\pi/2$). $\Ac$ has a minimum of $1.87$ at $t\approx0.07$ and rises steeply
+at earlier times, exceeding Wagner's value for $t\lesssim0.013$. The data do not determine the form of this rise or its
+limit as $t\to0$. The early response is linear to
+$10^{-4}$ (amplitude doubled), independent of the time step, and changes by at most $2\%$ under two different mesh
+refinements.
+(iii) We test the recently proposed inviscid self-similar starting-vortex regime \citep{Eldredge2026}, in which the
+early lift decays as $t^{-1/3}$ with an amplitude $\propto\alpha^{5/3}$. All three of its signatures are absent from our
+data; at $\Delta\alpha=0.5^\circ$ its time scale ($t_d\approx1.4\times10^{-6}$) lies three to four decades below the
+earliest time we resolve, and at $\Re=500$ viscous diffusion probably pre-empts it.
+(iv) At late times the lift deficit on a 30-chord domain decays much faster than the algebraic $1/t$ tail of the exact
+Wagner function. Runs on 100- and 300-chord domains with an identical near field show this to be the circular far-field
+boundary, whose effect on the deficit is first order in $t/R$; steady solutions on the three domains show the steady lift
+low by exactly $0.363/R$ (unbounded lift slope $4.9955$, $79.5\%$ of $2\pi$). Extrapolated to an unbounded domain, the
+deficit decays as $1/t$, like Wagner's, scaled by the static lift-slope ratio: it is within $3\%$ of $0.795$ of Wagner's
+for $t=20$--$60$, so $t\,D\to0.40$ instead of $0.5$. At the earliest resolved times ($t\ge0.0075$) the viscous kernel
+lies well above Wagner's half-jump value; its limit as $t\to0$ is not resolved.
+(v) Ramps at $2^\circ$--$8^\circ$ show that the frozen $0.5^\circ$ kernel predicts the lift to within $1$, $2$ and $5\%$
+up to $\Delta\alpha=3.4^\circ$, $4.5^\circ$ and $6.2^\circ$. The static lift curve sets this limit; the dynamic errors stay
+smaller.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%======================================================================================================================
+\section*{How to read this paper}
+\addcontentsline{toc}{section}{How to read this paper}
+
+The paper is written to be read straight through by someone who knows basic fluid mechanics but has not seen this
+project. Each technical step is followed by a short boxed paragraph headed \emph{``In plain words''} that restates
+what the step does and why. The boxes add no new information and can be skipped by an expert.
+
+\begin{itemize}
+  \item Sections~\ref{sec:intro}--\ref{sec:model} set out the question and the mathematical model.
+  \item Section~\ref{sec:numerics} describes the simulations: geometry, mesh, solver and the plate-frame trick used to
+        impose the motion.
+  \item Section~\ref{sec:ramps} extracts the indicial function from smooth ramps and explains the deconvolution in
+        detail.
+  \item Section~\ref{sec:addedmass} computes the added mass from potential flow.
+  \item Section~\ref{sec:early} resolves the first instants with rate steps, including the linearity and mesh checks.
+  \item Section~\ref{sec:selfsim} compares the early behaviour with inviscid starting-vortex theory.
+  \item Section~\ref{sec:late} examines the late-time approach to steady state and finds a domain-size effect.
+  \item Section~\ref{sec:freq} gives the frequency response and two pre-registered predictions.
+  \item Sections~\ref{sec:discussion}--\ref{sec:conclusions} summarise what is established and what is not.
+  \item The appendices hold the implementation details, derivations and file list needed to reproduce every number.
+\end{itemize}
+
+\paragraph{Units and conventions.} Lengths are in chords $c$, velocities in the freestream speed $U$, and time in
+convective times $c/U$; with $c=U=1$ the Reynolds number is $\Re=1/\nu=500$. ``Lift'' always means the lift coefficient $C_L$, the force per unit span divided by $\tfrac12\rho U^2c$ (with
+$\rho=1$), measured perpendicular to the flow the plate meets at that instant (wind axes, Section~\ref{sec:windaxes}). Angles in
+formulas are in radians. Table~\ref{tab:notation} lists the symbols.
+
+\begin{table}[h]
+\centering\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+symbol & meaning \\
+\midrule
+$v(t)$ & plunge velocity (downwards, in units of $U$); the input. The effective incidence is $\alpha_{\rm eff}=\arctan v\approx v$ \\
+$V$ & final plunge velocity of a ramp, $V=\tan\Delta\alpha$ \\
+$\vd,\ \vdd$ & plunge acceleration ($=$ incidence rate, to first order) and its derivative \\
+$S(\xi)$ & smootherstep, rising from $0$ to $1$ on $[0,1]$; shapes every input \\
+$s$ & $s=2t$, distance travelled in semichords; the argument of Wagner's $\phi(s)$ \\
+$C_L(t)$ & lift coefficient in wind axes; the output \\
+$A(t)$ & indicial function: lift after a unit step in $v$ at $t=0$ (per radian of incidence, to first order) \\
+$m$ & added-mass weight, the coefficient of the impulse $\delta(t)$ in $A$; thin-airfoil value $\pi/2$ \\
+$\Ac(t)$ & circulatory part of $A$; ``the kernel'' \\
+$\Ach(u)$ & a direct reading of $\Ac$ from a rate-step record (Section~\ref{sec:early}) \\
+$u$ & age: time elapsed since a step (argument of the kernel) \\
+$T_p$ & duration of a smooth ramp \\
+$\tau,\ T_r,\ \vd_0$ & rise time, hold time and hold rate of a rate step \\
+$t_0=0.1$ & start of every motion \\
+$a_1,\ a_3$ & static lift curve $C_L=a_1\alpha+a_3\alpha^3$ \\
+$D(u)$ & lift deficit $1-C_L(u)/C_{L,\infty}$ after a step \\
+$R$ & radius of the computational domain (far-field boundary) \\
+$t_d,\ L_s$ & detachment time and length of the inviscid starting vortex \citep{Eldredge2026} \\
+\bottomrule
+\end{tabularx}
+\caption{Notation.}
+\label{tab:notation}
+\end{table}
+
+%======================================================================================================================
+\section{Introduction}
+\label{sec:intro}
+
+When the angle of attack of a wing changes suddenly, its lift does not change suddenly to the new steady value. Part of
+the change appears at once, and the rest builds up as the flow --- above all the wake --- adjusts. For a thin airfoil in
+inviscid, incompressible flow, \citet{Wagner1925} computed this build-up. After an instantaneous step in incidence the
+circulatory lift starts at exactly half its final value and creeps towards $2\pi\Delta\alpha$ over tens of convective
+times, as the starting vortex that was shed at the trailing edge is carried downstream and its influence on the airfoil
+weakens. \citet{Theodorsen1935} solved the equivalent problem for harmonic motion; the two descriptions are Laplace
+transforms of each other \citep{Garrick1938}. Together they form the backbone of classical linear unsteady aerodynamics
+and of the indicial (step-response) methods used throughout aeroelasticity and rotorcraft engineering \citep{Leishman2006}.
+
+The reason a single step response is so useful is \emph{superposition}. If the flow responds linearly and its response
+does not change with time, the lift for any small, smooth history of incidence follows from the step response alone,
+through a convolution integral (Section~\ref{sec:model}). The step response is then a complete, compact description of
+the small-amplitude unsteady aerodynamics: exactly what a reduced-order model needs.
+
+Wagner's function, however, is an inviscid result. It assumes an infinitely thin wake that leaves the trailing edge
+smoothly (the Kutta condition), attached flow everywhere, and no boundary layers. At low Reynolds numbers --- small drones,
+insect flight, and the laminar regime studied in this thesis --- the boundary layers are thick, the wake diffuses, and
+even the \emph{steady} lift slope is well below $2\pi$: at $\Re=500$ the flat plate's is $4.935$ per radian, $79\%$ of
+the thin-airfoil value \citep{A3note}. There is no reason for Wagner's function to hold, and the viscous step response
+is not known.
+
+Two further questions motivate this work.
+\begin{enumerate}
+  \item \textbf{The first instants.} At $t=0^+$ an impulsive change in the plate's normal velocity produces an
+        infinitely large, infinitely short ``added-mass'' force. What follows it in a viscous flow? Recently
+        \citet{Eldredge2026} showed with inviscid vortex-sheet computations that, for a plate started impulsively from
+        rest, the starting vortex first grows in a self-similar way and the lift decays as $t^{-1/3}$, before detaching
+        from the plate and joining the Wagner regime. Does such a regime appear in a viscous small-amplitude response?
+  \item \textbf{The late approach to steady state.} Wagner's function approaches its final value algebraically,
+        roughly as $1/t$, because the starting vortex's influence falls off as the inverse of its distance. How does the
+        viscous function approach it, and can a simulation in a finite domain represent that approach?
+\end{enumerate}
+
+\paragraph{What this paper does.}
+\begin{enumerate}
+  \item It extracts the viscous indicial function of a zero-thickness plate at $\Re=500$ from five plunge-ramp
+        simulations, with direct tests of the linear model and a blind prediction (Section~\ref{sec:ramps}).
+  \item It introduces the \emph{rate-step} input, which reads the circulatory kernel directly from the slope of the lift
+        record and resolves it about seven times earlier than the ramps (Section~\ref{sec:early}). The added mass is
+        computed independently from potential flow (Section~\ref{sec:addedmass}).
+  \item It verifies the early kernel against the time step, the input amplitude and two mesh refinements.
+  \item It tests the inviscid self-similar theory of \citet{Eldredge2026} against these data (Section~\ref{sec:selfsim}).
+  \item It shows that the late-time tail is controlled by the size of the computational domain
+        (Section~\ref{sec:late}).
+\end{enumerate}
+
+%======================================================================================================================
+\section{The linear model}
+\label{sec:model}
+
+\subsection{The base flow and the perturbation}
+
+The base flow is the steady, laminar flow past the plate at zero incidence. A small motion of the plate produces a
+small perturbation of that flow. As long as products of perturbation quantities are negligible, the perturbation obeys
+the Navier--Stokes equations \emph{linearised about the base flow}: they are viscous, linear, and have coefficients that
+do not depend on time. The lift response is therefore a linear, time-invariant (LTI) functional of the motion.
+
+Two symmetry facts make zero incidence a particularly clean base state.
+\begin{itemize}
+  \item The plate is symmetric about its own plane, so reversing the motion reverses the lift: the lift is an
+        \emph{odd} functional of the input. Quadratic terms vanish, and the first nonlinear correction is cubic,
+        of relative size $\propto\Delta\alpha^2$. For the static lift curve this is the $a_3\alpha^3$ term; we will see that
+        it accounts for the entire measured nonlinearity (Section~\ref{sec:homog}).
+  \item In pure \emph{plunge} (the plate translates normal to itself without rotating) the only input is the plunge
+        velocity $v(t)$, i.e.\ the effective incidence $\arctan v$. A pitching plate would also respond to its rotation rate, which brings in a second, different
+        kernel \citep{Leishman2006}. Plunge isolates the incidence response.
+\end{itemize}
+
+\subsection{The indicial function and the Duhamel integral}
+
+Let the plunge velocity jump from $0$ to a small $\Delta v$ at $t=0$ and stay there, so that the incidence jumps by
+$\arctan\Delta v\approx\Delta v$. The lift is $\Delta v\,A(t)$, which defines the \emph{indicial function} $A(t)$ (lift per
+radian). A smooth history $v(t)$ can be approximated by a
+staircase of small steps $\Delta v_j=\vd(\tau_j)\Delta\tau$ at times $\tau_j$. By linearity each step contributes
+$\Delta v_j\,A(t-\tau_j)$, and by time-invariance that contribution has the same shape whatever $\tau_j$ is. Summing and
+letting $\Delta\tau\to0$ gives the \emph{Duhamel} (convolution) integral
+\begin{equation}
+  C_L(t) = \int_0^t A(t-\tau)\,\vd(\tau)\dd\tau = \int_0^t A(u)\,\vd(t-u)\dd u ,
+  \label{eq:duhamel0}
+\end{equation}
+where $u=t-\tau$ is the \emph{age} of the step that occurred at $\tau$ (Figure~\ref{fig:duhamel}).
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.9\textwidth]{fig2_duhamel.png}
+\caption{The Duhamel integral, drawn with Wagner's function (Jones's approximation) for illustration. (a) A ramp (black) and a six-step staircase
+approximating it (orange). (b) Each step produces a scaled copy of the indicial function starting at its own time (blue);
+their sum (orange) approaches the convolution integral (dashed) as the steps shrink.}
+\label{fig:duhamel}
+\end{figure}
+
+\subsection{Added mass and circulation}
+
+$A(t)$ contains one term that no smooth curve can show. At the instant of a step the plate's velocity normal to itself
+jumps, so the fluid around it must be accelerated infinitely fast for an infinitely short time. This gives an impulse, a
+Dirac delta, in $A$. We therefore write
+\begin{equation}
+  A(t) = m\,\delta(t) + \Ac(t),
+  \label{eq:split}
+\end{equation}
+where $m$ is the \emph{added-mass} weight and $\Ac$ is the finite \emph{circulatory} part. Substituted into
+\eqref{eq:duhamel0}, the delta simply picks out the current rate:
+\begin{equation}
+  \boxed{\;C_L(t) = m\,\vd(t) + \int_0^t \Ac(u)\,\vd(t-u)\dd u\;}
+  \label{eq:duhamel}
+\end{equation}
+Thin-airfoil theory gives $m=\pi/2$ and $\Ac=2\pi\,\phi(2t)$, with $\phi(s)$ Wagner's function and
+$s=2t$ the distance travelled in semichords. The value of $m$ is a coefficient: the added-mass force per unit span is
+$\pi\rho b^2\,U\vd$ with $b=c/2$ the semichord and $U\vd$ the dimensional plunge acceleration, and dividing it by
+$\tfrac12\rho U^2c$ gives $C_L=(\pi b/U)\,\vd=(\pi/2)\,\vd$ for $c=U=1$. Likewise $2\pi$, the final value of $\Ac$, is the
+familiar $\dd C_L/\dd\alpha$. Wagner's function has no closed form. It is the inverse transform of
+Theodorsen's function $C(k)=F+\mathrm iG$ \citep{Garrick1938},
+\begin{equation}
+  \phi(s)=\frac{2}{\pi}\int_0^\infty\frac{F(k)}{k}\,\sin(ks)\dd k ,
+  \label{eq:wagnerexact}
+\end{equation}
+which we evaluate numerically (Appendix~\ref{app:wagner}). \textbf{Every comparison with Wagner in this paper uses this
+exact function.} Two classical approximations are common and are worth knowing, because each fails somewhere:
+\begin{itemize}
+  \item R.~T.~Jones's fit \citep{Jones1938},
+        \begin{equation}
+          \phi(s) \approx 1-0.165\,e^{-0.0455 s}-0.335\,e^{-0.3 s},
+          \label{eq:jones}
+        \end{equation}
+        is within about $1\%$ of the exact function for $t\le40$, but it approaches 1 \emph{exponentially}, whereas the
+        exact function approaches it algebraically, $1-\phi\to1/s$. It therefore reaches $99\%$ of the final value at
+        $t=31$ instead of $54$.
+  \item \citet{Garrick1938}'s $\phi(s)\approx(s+2)/(s+4)$ agrees with the exact function to $10^{-5}$ for $t\le0.1$
+        and has an algebraic tail, but that tail, $1-\phi\to2/s$, is twice the exact one.
+\end{itemize}
+
+\begin{plain}
+The lift has two parts. The \emph{added mass} is like the force needed to push a door: it is proportional to how fast
+the incidence is changing right now and has no memory. The \emph{circulatory} lift remembers the past: every earlier
+change of incidence still contributes, weighted by $\Ac$ evaluated at its age. Knowing the number $m$ and the function
+$\Ac(u)$ is knowing everything about the small-amplitude lift.
+\end{plain}
+
+\subsection{Why the added-mass weight should be the inviscid one}
+\label{sec:whymass}
+
+Split the perturbation velocity into a potential part, which enforces no-penetration through the plate, and a vortical
+part (boundary layers and wake).
+\begin{itemize}
+  \item The potential part adjusts \emph{everywhere at once} when the plate's normal velocity changes, because the flow
+        is incompressible. Its time derivative produces a pressure impulse $\rho\,\partial\Phi/\partial t$: the delta.
+  \item The vortical part cannot jump: vorticity moves only by advection and diffusion, at finite rates.
+  \item The no-slip condition turns the instantaneous tangential slip into a wall vortex sheet, which carries no pressure
+        impulse.
+\end{itemize}
+Hence the weight of the delta is fixed by the potential problem alone, at any Reynolds number. On a computational mesh
+it is the potential added mass \emph{of that mesh}, which we compute in Section~\ref{sec:addedmass}.
+
+%======================================================================================================================
+\section{Simulations}
+\label{sec:numerics}
+
+\subsection{Geometry, flow and mesh}
+
+The body is a flat plate of unit chord and zero thickness in two-dimensional, incompressible, laminar flow with
+kinematic viscosity $\nu=2\times10^{-3}$, i.e.\ $\Re=500$.
+
+\paragraph{An elliptic-coordinate mesh.} A zero-thickness plate has two sharp edges where the potential flow is
+singular. A conventional H-type mesh produces highly non-orthogonal cells next to them (up to $76^\circ$ here), which
+corrupted an earlier static lift study \citep{A3note}. We instead use the conformal map
+\begin{equation}
+  z = \tfrac{c}{2} + \tfrac{c}{2}\cosh w,\qquad w=\mu+\mathrm{i}\nu_e ,
+\end{equation}
+whose coordinate lines $\mu=$ const are confocal ellipses with foci at the two edges ($\mu=0$ is the plate itself) and
+whose lines $\nu_e=$ const are confocal hyperbolas, radial far away (Figure~\ref{fig:mesh}). Because the map is
+conformal the grid is orthogonal everywhere except at the two edges, where cell angles double, and it clusters cells at
+the edges automatically. Spacing:
+\begin{itemize}
+  \item around the plate: $n_\nu$ uniform steps in $\nu_e$, which gives cosine clustering along the chord;
+  \item away from it: $n_\mu$ geometrically growing steps in $\mu$, the first chosen so that the first cell at mid-chord
+        has thickness $h_1=0.05/\sqrt{\Re}=2.24\times10^{-3}$, out to the outer ellipse of semi-major axis $R$.
+\end{itemize}
+The production mesh \textbf{E800} has $n_\nu=800$, $n_\mu=210$, $R=30$: $168\,000$ cells, a tip cell of
+$1.5\times10^{-5}$ chords, maximum non-orthogonality $4.5^\circ$ and maximum skewness $3.8$. The plate is a pair of
+no-slip internal faces (a ``baffle''), so the upper and lower sides are separate walls with the same nodes. The mesh is
+one cell deep in the span, with empty front and back faces, so the flow is strictly two-dimensional.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{mesh.pdf}
+\caption{The elliptic-coordinate mesh E800. (a) The whole domain, a circle of radius 30 chords (subsampled). (b) Around
+the plate (red), subsampled: the conformal grid clusters at both edges by itself. (c) Every line near the trailing edge:
+the cells stay nearly orthogonal right up to the edge.}
+\label{fig:mesh}
+\end{figure}
+
+Three further meshes were built for verification (Table~\ref{tab:meshes}). W2 halves the wall-normal spacing only. E1120
+refines every direction by $\sqrt2$ and so keeps the shape of the edge cells. R100 keeps E800's 210 inner rings
+\emph{bit for bit} and adds 17 rings out to $R=100$, so that any difference from E800 is due to the domain size alone
+(the option \texttt{--inner} of \file{ell\_mesher.py}, Appendix~\ref{app:impl}).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccccl}
+\toprule
+mesh & $n_\nu\times n_\mu$ & $h_1\sqrt{\Re}$ & $R$ & cells & purpose \\
+\midrule
+E800  & $800\times210$  & 0.05   & 30  & 168\,000 & production \\
+W2    & $800\times240$  & 0.025  & 30  & 192\,000 & wall-normal refinement \\
+E1120 & $1120\times296$ & 0.0354 & 30  & 331\,520 & uniform $\sqrt2$ refinement \\
+R100  & $800\times227$  & 0.05   & 100 & 181\,600 & domain size (inner 210 rings identical to E800) \\
+\bottomrule
+\end{tabular}
+\caption{Meshes. $h_1$ is the first cell thickness at mid-chord.}
+\label{tab:meshes}
+\end{table}
+
+\subsection{Solver}
+
+All simulations use OpenFOAM v14 \citep{Weller1998} (the same build, \texttt{14-a4867fc914c1}, on every machine),
+solver \texttt{foamRun} with the \texttt{incompressibleFluid} module.
+\begin{itemize}
+  \item \textbf{Discretisation:} second-order backward differencing in time; Gauss linear gradients; second-order
+        linear-upwind convection; linear interpolation with explicit non-orthogonal correction.
+  \item \textbf{Pressure--velocity coupling:} PISO (one outer corrector, two pressure correctors, one non-orthogonal
+        corrector), with a momentum predictor.
+  \item \textbf{Linear solvers:} GAMG for pressure, converged in the final corrector of each step to an absolute residual
+        of $10^{-9}$ with no relative tolerance; symmetric Gauss--Seidel for velocity, to $10^{-10}$. The tight final
+        pressure tolerance matters because the added-mass force is set entirely by the pressure solve.
+  \item \textbf{Boundary conditions:} far field \texttt{freestreamVelocity}/\texttt{freestreamPressure} (inflow
+        Dirichlet, outflow zero-gradient, switched by the sign of the flux); plate \texttt{noSlip}.
+  \item \textbf{Time step:} fixed within each run phase (no adaptive stepping); values are given with each run.
+  \item \textbf{Initial state:} the steady SIMPLE solution at zero incidence on the same mesh, converged on the force
+        trace, with the same spatial schemes (only the time derivative removed).
+\end{itemize}
+
+\subsection{Imposing the plunge in the plate's frame}
+\label{sec:frame}
+
+A plate plunging downwards with velocity $v(t)$ (in units of $U$) sees the oncoming flow tilted upwards at the
+angle $\arctan v(t)$. Rather than move the mesh, we solve in the plate's own, accelerating frame:
+\begin{itemize}
+  \item the far-field velocity is set to $(1,\ v(t))$, which turns the oncoming flow; and
+  \item a uniform body force equal to the frame acceleration, $(0,\ \vd(t))$, is added to the momentum equation (the
+        fictitious force of an accelerating frame).
+\end{itemize}
+Without the body force, the far-field fluid could only be accelerated by a pressure gradient, which the far-field pressure
+condition does not allow. The function $v(t)$ is written once as a short C++ ``coded'' function and appears in two
+files (the far-field condition and the body-force model); the case generators write both from one template and refuse
+to continue unless the two copies are identical.
+
+\paragraph{Validation.} For a ramp with $\Delta\alpha=0.5^\circ$, $T_p=0.1$, the plate-frame simulation was compared
+with a genuinely moving-mesh simulation. After the ramp they agree to $3\times10^{-6}$ in $C_L$ ($2\times10^{-4}$
+relative) and to $10^{-5}$ in $C_D$; the peaks are $0.27829$ and $0.27803$, both at $t=0.1510$ \citep{Pitchup}.
+
+\paragraph{A known half-step lag.} During the ramp the two differ by $\pm1.7\times10^{-3}$, a time shift of about half a
+time step. The body-force model computes the acceleration as $[U_f(t)-U_f(t-\Delta t)]/\Delta t$, which is centred at
+$t-\Delta t/2$, so the plate-frame force arrives half a step late. This error exists only while $\vdd\ne0$; it is the
+largest numerical error in the ramp data, and the rate-step design of Section~\ref{sec:early} confines it to short
+intervals where nothing is measured.
+
+\subsection{Lift in wind axes}
+\label{sec:windaxes}
+
+The solver reports force coefficients $C_y$ (normal to the plate) and $C_x$ (along it) in the mesh axes. The lift that the theory refers to is perpendicular to the
+flow the plate actually meets, which turns with $\theta=\arctan v(t)$. We therefore use
+\begin{equation}
+  C_L = \left(C_y\cos\theta - C_x\sin\theta\right)\cos^2\theta,
+  \label{eq:windaxes}
+\end{equation}
+where the factor $\cos^2\theta$ renormalises by the relative speed, which is $\sqrt{1+v^2}>1$. Rotating by the final
+angle instead of the instantaneous one would leave a spurious baseline of $-1.2\times10^{-3}$.
+
+\subsection{Static reference: the lift curve}
+\label{sec:static}
+
+Steady solutions on E800 at 25 angles between $0^\circ$ and $6^\circ$ give \citep{A3note}
+\begin{equation}
+  C_L = a_1\alpha + a_3\alpha^3,\qquad a_1 = 4.935\ \text{rad}^{-1}\ (79\%\text{ of }2\pi),\qquad a_3=-12.8\ \text{rad}^{-3}.
+\end{equation}
+Refining from a coarser mesh (E560) to E800 changes $a_1$ by $0.05\%$. The 30-chord domain, however, lowers the steady
+lift by $1.2\%$; in an unbounded domain $a_1=4.9955$ ($79.5\%$ of $2\pi$, Section~\ref{sec:R100}). We keep the E800
+values throughout, because every transient run shares the same domain error. At $0.5^\circ$ the steady lift is
+$C_L=0.0430567$. Every step response must end at $a_1\Delta\alpha+a_3\Delta\alpha^3$; this fixes the final value of $\Ac$
+and gives an exact prediction of the static part of the nonlinearity.
+
+\input{sec_ramps}
+\input{sec_early}
+\input{sec_late}
+
+\end{document}

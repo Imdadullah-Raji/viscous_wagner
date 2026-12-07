@@ -27,11 +27,11 @@ b.text(float(k0) * 1.08, b.get_ylim()[0] + 5, f'test case k = {k0}', color=MUTE,
 
 t, P, i = p['t'], p['P'], int(p['ich'])
 V = math.tan(math.radians(0.5))
-c.plot(t, ainf * V * p['s'], color=MUTE, lw=1.2, ls=(0, (4, 3)), label='quasi-steady  A$_\\infty$·x(t)')
+c.plot(t, ainf * V * p['s'], color=MUTE, lw=1.2, ls=(0, (4, 3)), label='quasi-steady  A$_\\infty$·v(t)')
 c.fill_between(t, P.min(0), P.max(0), color=C1, alpha=0.25, lw=0)
 c.plot(t, P[i], color=C1, lw=2, label='predicted lift (blind; CFD not yet run)')
 c.set_xlim(0, 40); c.set_ylim(-0.05, 0.062); c.set_xlabel('t  (convective times)'); c.set_ylabel('C$_L$ (wind axes)'); c.grid(alpha=0.25, lw=0.6)
-c.set_title(f'(c) test case: plunge x(t) = tan(0.5°)·e(t)·sin(t − 0.1),  k = {k0},  envelope e over one period',
+c.set_title(f'(c) test case: plunge v(t) = tan(0.5°)·e(t)·sin(t − 0.1),  k = {k0},  envelope e over one period',
             fontsize=10, color=INK, loc='left')
 c.legend(frameon=False, loc='upper right', fontsize=9, ncol=2)
-fig.tight_layout(); out = os.path.join(H, 'figs', 'harmonic_prediction.png'); fig.savefig(out, dpi=150); print(out)
+fig.tight_layout(); out = os.path.join(os.environ.get('FIG_OUT') or os.path.join(H, 'figs'), 'harmonic_prediction.png'); fig.savefig(out, dpi=150); print(out)

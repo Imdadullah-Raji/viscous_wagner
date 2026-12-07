@@ -1,0 +1,368 @@
+%======================================================================================================================
+\section{The first instants: rate steps}
+\label{sec:early}
+
+\subsection{The idea: switch on the rate, not the incidence}
+
+Instead of turning the incidence on quickly, we turn the incidence \emph{rate} on quickly and then hold it constant:
+\begin{equation}
+  \vd(t)=\vd_0\left[S\!\left(\frac{t-t_0}{\tau}\right)-S\!\left(\frac{t-t_0-T_r}{\tau}\right)\right],
+  \qquad S(\xi)=\xi^3(6\xi^2-15\xi+10)\ \text{on }[0,1],
+  \label{eq:ratestep}
+\end{equation}
+with $S=0$ below and $1$ above that interval. Nothing happens until $t_0=0.1$; over the short \emph{rise} time $\tau$ the
+rate climbs smoothly to $\vd_0$; it is held for $T_r=0.5$ (the \emph{hold}); and it falls back to zero over another
+$\tau$. The incidence therefore climbs steadily during the hold, from $0$ to $\tan0.5^\circ$, so
+$\vd_0=\tan(0.5^\circ)/T_r=0.017454$. The solver needs $v(t)$ itself:
+\begin{equation}
+  v(t)=\vd_0\left[F(t-t_0)-F(t-t_0-T_r)\right],\quad
+  F(\eta)=\begin{cases}0,&\eta<0,\\ \tau\zeta^4(\zeta^2-3\zeta+\tfrac52),\ \zeta=\eta/\tau,&0\le\eta\le\tau,\\ \eta-\tau/2,&\eta>\tau.\end{cases}
+\end{equation}
+The final incidence is the same as for the ramps, but the rate during the hold is 18.8 times smaller than the
+$T_p=0.05$ ramp's peak rate, and the peak acceleration $\vdd$ is $1.64$, $3.27$, $6.55$ for $\tau=0.02,0.01,0.005$, all
+well below the ramp's $20.2$ (Figure~\ref{fig:rsinputs}).
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_inputs.pdf}
+\caption{The two kinds of input. (a) Incidence: the fastest ramp (black) and the rate steps (colours). (b) Incidence rate,
+log scale: a tall narrow bump against a low flat plateau. (c) The rise of the rate at the start of the hold for the three
+values of $\tau$.}
+\label{fig:rsinputs}
+\end{figure}
+
+\subsection{Why the slope of the lift is the kernel}
+
+Take a time $t$ in the hold, after the rise is over. In \eqref{eq:duhamel}:
+\begin{enumerate}
+  \item the added-mass term $m\vd(t)=m\vd_0$ is constant;
+  \item differentiating $\int_0^t\Ac(u)\vd(t-u)\dd u$ gives $\int\Ac(u)\vdd(t-u)\dd u$ (the boundary term $\Ac(t)\vd(0)$ is
+        zero because nothing moves at $t=0$), so
+        \begin{equation}
+          \frac{\dd C_L}{\dd t}=\int\Ac(t-\sigma)\,\vdd(\sigma)\dd\sigma ;
+          \label{eq:slope}
+        \end{equation}
+  \item $\vdd(\sigma)$ is non-zero only during the rise, where it is a smooth bump of area $\vd_0$ centred at $t_0+\tau/2$. If the
+        bump were infinitely narrow, \eqref{eq:slope} would read exactly
+        \begin{equation}
+          \boxed{\;\frac{\dd C_L}{\dd t}=\vd_0\,\Ac(u),\qquad u=t-t_0-\tau/2\;}
+          \label{eq:reading}
+        \end{equation}
+        For finite $\tau$ it gives $\Ac$ \emph{averaged} over the window $\vdd/\vd_0$, of width $\tau$, around $u$.
+\end{enumerate}
+So during the hold \emph{the slope of the lift record, divided by $\vd_0$, is the circulatory kernel}, with the age
+measured from the middle of the rise. We write $\Ach(u)$ for a value read this way.
+
+\paragraph{What the change of input buys.} In the $T_p=0.05$ ramp the added mass at the peak is $0.513$ and the circulatory
+remainder about $0.03$, in the same short interval. In a rate step the added mass is $m\vd_0=0.0274$, a flat offset, and the
+circulatory part grows from $0$ to about $0.023$ during the hold (Figure~\ref{fig:twoinputs}). The two are the same size;
+the added mass does not change while the kernel is read, and its half-step timing error stays inside the two short rises.
+The price is the blur over $\tau$; hence three values of $\tau$: where they agree, the blur is negligible.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_lift_two_inputs.pdf}
+\caption{Measured lift (solid), its added-mass part $m\vd$ with $m=\mmesh$ (dashed), and the circulatory remainder
+(purple). (a) The $T_p=0.05$ ramp: a small remainder under a tall spike. (b) The $\tau=0.005$ rate step: the added mass is a
+flat offset and the circulatory part is of the same size and smoothly growing. Note the different vertical scales.}
+\label{fig:twoinputs}
+\end{figure}
+
+\begin{plain}
+If you push something at a constant speed, the ``pushing'' force that depends on acceleration disappears once the speed is
+steady. What remains changing is the slowly building circulation, and its rate of change is exactly the function we want.
+\end{plain}
+
+\subsection{Runs and reading procedure}
+
+Table~\ref{tab:rsruns} lists the rate-step runs. Each uses a fixed time step $\Delta t=\tau/200$ (200 steps per rise), ends
+at $t\approx1.1$ (the late kernel is known from the ramps), and writes the force coefficients with 12 significant digits:
+during the hold the lift changes by only $\sim10^{-6}$ per step out of $0.03$, and the default seven digits would reduce the
+slope to noise.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccccccl}
+\toprule
+id & $\tau$ & $\Delta\alpha$ & $\Delta t$ & mesh & steps & max Co & purpose \\
+\midrule
+R20   & 0.02  & $0.5^\circ$ & $1\times10^{-4}$    & E800  & 11\,200 & 0.30  & overlap with ramps \\
+R10   & 0.01  & $0.5^\circ$ & $5\times10^{-5}$    & E800  & 22\,200 & 0.15  & reference for the checks \\
+R5    & 0.005 & $0.5^\circ$ & $2.5\times10^{-5}$  & E800  & 44\,200 & 0.074 & finest resolution \\
+R5dt  & 0.005 & $0.5^\circ$ & $1.25\times10^{-5}$ & E800  & 88\,400 & 0.037 & time-step check \\
+R10L  & 0.01  & $1^\circ$   & $5\times10^{-5}$    & E800  & 22\,200 & 0.15  & linearity check \\
+W2    & 0.01  & $0.5^\circ$ & $5\times10^{-5}$    & W2    & 22\,200 & 0.21  & wall-normal mesh check \\
+E1120 & 0.01  & $0.5^\circ$ & $5\times10^{-5}$    & E1120 & 11\,400$^\ast$ & 0.20 & uniform mesh check \\
+\bottomrule
+\end{tabular}
+\caption{Rate-step runs. $^\ast$E1120 was stopped at $t=0.669$, after the hold and the second rise were complete. The
+Courant numbers are small because the time step is set by the rise, not by stability.}
+\label{tab:rsruns}
+\end{table}
+
+For each run and age $u$ the reading is a central difference over $\pm h$ about $t=t_0+\tau/2+u$, divided by $\vd_0$, with
+$h=\max(\Delta t,\tau/20)$: twenty time steps, which averages single-step noise but is twenty times narrower than the rise.
+A reading is taken as clean when the averaging window lies well inside the hold, $u\ge1.5\tau$, i.e.\ from $u=0.03$,
+$0.015$, $0.0075$ for $\tau=0.02,0.01,0.005$ (Figure~\ref{fig:blur}a).
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_blur.pdf}
+\caption{(a) The acceleration bump $\vdd/\vd_0$ of each run: the window over which it averages $\Ac$. (b) Readings close
+to each run's own rise; dotted lines are $u=1.5\tau$ for R10 and R20. The ragged stretch of R20 near $u\approx0.027$ is a
+short numerical oscillation (Section~\ref{sec:blemish}).}
+\label{fig:blur}
+\end{figure}
+
+\subsection{Verification}
+
+\subsubsection{Time step}
+
+R5 and R5dt differ only in the time step. Relative to the peak lift, their records differ by $1.0\times10^{-3}$ during the
+first rise, $8.7\times10^{-4}$ during the second, $2.5\times10^{-5}$ during the hold and $1.6\times10^{-5}$ in the
+relaxation (Figure~\ref{fig:checks}a). The large differences exist only where the rate is changing and vanish as soon as it
+stops: they are the half-step lag, now confined to the rises. The readings $\Ach$ of R5 and R5dt agree to better than
+$0.05\%$ at every tabulated age.
+
+\subsubsection{Rise time}
+
+If the blur mattered, R20, R10 and R5 would disagree near their rises (Figure~\ref{fig:checks}b). R10 against R5: $0.27\%$
+at $u=0.015$, $0.16\%$ at $0.02$, below $0.1\%$ beyond $0.03$; over $0.015\le u\le0.37$, $99\%$ of the points agree to
+$0.6\%$, the rest being single-point spikes of up to $2\%$ caused by small step-level blips in one record or the other.
+R20 against R5: $0.9\%$ at $u=0.015$, $0.3\%$ at $0.02$, apart from the stretch affected by its oscillation.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig_checks.pdf}
+\caption{(a) R5 minus R5dt (half the time step), relative to the peak lift; orange bands are the two rises. (b) Relative
+difference of the R20 and R10 readings from R5; dotted: $u=1.5\tau$ for each.}
+\label{fig:checks}
+\end{figure}
+
+\subsubsection{Two numerical blemishes}
+\label{sec:blemish}
+
+Inspecting the step-by-step slope of every record exposed two small defects. (i) Between $t\approx0.1355$ and $0.138$ the
+R20 lift alternates from step to step with amplitude $\sim10^{-5}$ ($4\times10^{-4}$ of the lift) and then recovers; it spoils
+R20 for $0.024\lesssim u\lesssim0.045$, a range covered by R10 and R5. (ii) At $t=0.4857$ the R5 lift shifts by
+$3\times10^{-6}$ over three steps while the pressure-solver iteration counts rise slightly; R5dt shows a much weaker blip at
+nearly the same moment. Its cause is unknown; it produces the narrow spike at $u\approx0.38$ in the figures and nothing
+else. The isolated spikes in the linearity and mesh comparisons below are of the same kind.
+
+\subsubsection{Linearity at early times}
+
+R10L repeats R10 at twice the amplitude, $\Delta\alpha=1^\circ$. Divided by its own hold rate, its readings agree with R10's
+to $1.3\times10^{-4}$ at $u=0.015$ and $0.02$, and to $2\times10^{-5}$ at $0.03$; over the whole hold the median difference is
+$0.023\%$ (Figure~\ref{fig:earlychecks}a). The lift levels, $C_L/\vd_0$, agree to better than $10^{-4}$ during the hold. The
+early kernel is linear: no trace of an amplitude-dependent early term, a point that becomes important in
+Section~\ref{sec:selfsim}.
+
+\subsubsection{Mesh}
+
+The steep early rise found below is exactly the kind of feature that wall resolution could affect: at $u=0.0075$ the
+vorticity has diffused only $\sqrt{\nu u}\approx0.004$ chords from the wall, about two E800 cells. R10 was repeated on
+the two refined meshes of Table~\ref{tab:meshes}; their steady starting states were mapped from the E800 solution and
+reconverged with SIMPLE (W2 to iteration 1309, E1120 to 513; drag $0.142167$ and $0.1421455$ against E800's $0.1421739$).
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccccccccc}
+\toprule
+$u$ & 0.015 & 0.02 & 0.025 & 0.03 & 0.04 & 0.05 & 0.07 & 0.1 & 0.3 \\
+\midrule
+$\Ach$, R10 (E800) & 2.974 & 2.588 & 2.352 & 2.197 & 2.016 & 1.926 & 1.874 & 1.925 & 2.694 \\
+W2 $-$ E800 (\%) & $-2.14$ & $-1.22$ & $-0.75$ & $-0.47$ & $-0.21$ & $-0.09$ & $-0.01$ & $+0.01$ & $-0.01$ \\
+E1120 $-$ E800 (\%) & $-2.11$ & $-1.30$ & $-0.85$ & $-0.57$ & $-0.29$ & $-0.15$ & $-0.05$ & $-0.02$ & $-0.02$ \\
+\bottomrule
+\end{tabular}
+\caption{Mesh dependence of the early kernel ($\tau=0.01$).}
+\label{tab:mesh}
+\end{table}
+
+Both refinements lower the earliest readings by the same amount (Table~\ref{tab:mesh}, Figure~\ref{fig:earlychecks}b):
+about $2\%$ at $u=0.015$, falling below $0.1\%$ by $u=0.05$; from $u\approx0.07$ onward the kernel is mesh-independent to
+$\sim0.05\%$. The two finer meshes agree with each other to about $0.1\%$, although one refines only the wall-normal
+direction and the other every direction; the effect is therefore a near-wall resolution effect, and both finer meshes
+appear close to converged. The lift jump across the rise is $0.15\%$ larger on the finer meshes. Because the error grows as
+$u$ decreases, the E800 readings below $u=0.015$ (from R5) are probably several percent too high.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{early_checks.pdf}
+\caption{(a) Linearity: relative difference between the readings at $\Delta\alpha=1^\circ$ and $0.5^\circ$; the isolated
+spikes are single-step blemishes of the kind described in Section~\ref{sec:blemish}. (b) Mesh: relative difference of the
+readings on W2 and E1120 from E800.}
+\label{fig:earlychecks}
+\end{figure}
+
+\subsection{The early kernel}
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.85\textwidth]{fig_kernel_exact.pdf}
+\caption{The circulatory indicial function. Coloured: direct readings of the four E800 rate-step runs, each from its own
+$u=1.5\tau$; they lie on top of each other. Black dashed: the earlier ramps-only kernel (grey: its spread between two extreme
+regularisation strengths). Dotted: the exact Wagner circulatory function. The spike at $u\approx0.38$ is the R5 blemish.}
+\label{fig:kernel}
+\end{figure}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccccccc}
+\toprule
+$u$ & R20 & R10 & R5 & R5dt & ramps-only & mesh correction & Wagner (exact) \\
+\midrule
+0.0075 & -- & -- & 4.329 & 4.331 & 5.58 & (larger) & 3.15 \\
+0.010  & -- & -- & 3.677 & 3.678 & 4.78 & (larger) & 3.16 \\
+0.0125 & -- & -- & 3.258 & 3.258 & 4.12 & (larger) & 3.16 \\
+0.015  & -- & 2.973 & 2.965 & 2.965 & 3.58 & $-2.1\%$ & 3.17 \\
+0.020  & -- & 2.588 & 2.584 & 2.583 & 2.79 & $-1.2\%$ & 3.17 \\
+0.025  & -- & 2.352 & 2.350 & 2.349 & 2.33 & $-0.8\%$ & 3.18 \\
+0.030  & (2.118) & 2.197 & 2.195 & 2.195 & 2.08 & $-0.5\%$ & 3.19 \\
+0.040  & 2.003 & 2.016 & 2.015 & 2.015 & 1.91 & $-0.2\%$ & 3.20 \\
+0.050  & 1.922 & 1.926 & 1.926 & 1.926 & 1.89 & $-0.1\%$ & 3.22 \\
+0.070  & 1.873 & 1.873 & 1.873 & 1.873 & 1.87 & $<0.05\%$ & 3.25 \\
+0.100  & 1.926 & 1.925 & 1.925 & 1.925 & 1.92 & -- & 3.29 \\
+0.200  & 2.330 & 2.327 & 2.332 & 2.333 & 2.33 & -- & 3.43 \\
+0.400  & 2.942 & 2.941 & 2.940 & 2.942 & 2.94 & -- & 3.67 \\
+\bottomrule
+\end{tabular}
+\caption{Direct readings $\Ach(u)$ (per radian) on E800. A dash means $u<1.5\tau$ for that run; the bracketed R20 value is
+affected by its oscillation. ``Mesh correction'' is the change on refining (Table~\ref{tab:mesh}).}
+\label{tab:readings}
+\end{table}
+
+Figure~\ref{fig:kernel} and Table~\ref{tab:readings} are the main early-time result.
+\begin{itemize}
+  \item \textbf{Agreement with the ramps where they were reliable.} For $u\ge0.05$ the readings agree with the ramps-only
+        kernel to $2\%$, and from $u=0.07$ to $0.4\%$.
+  \item \textbf{A minimum.} $\Ac$ has a shallow minimum of $1.873$ near $u=0.07$, between a falling and a rising branch.
+  \item \textbf{A steep early rise.} Below $u\approx0.05$ the kernel rises as $u$ falls: $2.58$ at $0.02$, $3.68$ at $0.01$,
+        $4.33$ at $0.0075$. The ramps-only kernel was too high there by $8$--$30\%$, where it was not resolved.
+  \item \textbf{Viscous against inviscid.} Wagner's circulatory function is nearly flat near $\pi$ at these ages. The viscous
+        kernel starts above it ($37\%$ above at $u=0.0075$), crosses at $u=0.013$ ($0.0127$ with the mesh correction), and
+        stays below it thereafter, by $41\%$ at $u=0.1$ and $43\%$ near the minimum.
+\end{itemize}
+
+\paragraph{Shape of the early rise.} Over $0.0075\le u\le0.02$ the readings follow $\Ac\approx0.390/\sqrt u-0.211$ to within
+$1.4\%$ (Figure~\ref{fig:sqrt}); the local slope $-\dd\ln\Ach/\dd\ln u$ is $0.58$ at $u=0.0075$ and $0.45$ at $0.02$. A
+$t^{-1/2}$ dependence is the signature of diffusion: a vorticity layer created suddenly at a wall thickens as $\sqrt{\nu t}$
+(Stokes' first problem, \citealp{Batchelor1967}), and the associated wall quantities fall as $1/\sqrt{\nu t}$. It is natural
+to interpret this part of $\Ac$ as the viscous response of the boundary layers to the sudden change in normal velocity.
+Four cautions make this a \emph{hypothesis}, not a result.
+\begin{itemize}
+  \item The range in $u$ is less than a factor of three. A free-exponent fit gives $0.74$--$0.96$ depending on the window.
+        Forms that stay finite at $u=0$, such as $b+c/(1+u/u_0)$, fit as well or better (Section~\ref{sec:scaling}).
+  \item The diffusion layer $\sqrt{\nu u}$ is only 2--3 wall cells thick here, and the mesh correction grows in exactly
+        this range.
+  \item Our inputs are never ideal steps, so a true $u^{-1/2}$ singularity at $0^+$ could not be observed in any case.
+  \item If the interpretation is right, the coefficient should scale as $1/\sqrt\Re$, which a run at another Reynolds
+        number would test.
+\end{itemize}
+Since $u^{-1/2}$ is integrable, this rise contributes a finite amount to the impulse: $2\times0.390\sqrt{0.02}\approx0.11$
+over the first $0.02$, consistent with the $0.12$ by which $I(0.02)$ exceeds $\mmesh$.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.55\textwidth]{fig_sqrt.pdf}
+\caption{Readings of R5 (solid) and R10 (dashed) against $1/\sqrt u$ (age increases to the left); between $u=0.0075$ and
+$0.02$ they lie on a straight line (dotted).}
+\label{fig:sqrt}
+\end{figure}
+
+\paragraph{The jump across the rise.} At the end of the rise the lift divided by $\vd_0$ is $1.6546$, $1.6323$, $1.6160$ for
+$\tau=0.02,0.01,0.005$. Subtracting $\mmesh$ leaves $0.087$, $0.065$, $0.049$, the circulatory lift built up during the rise.
+It shrinks with $\tau$, consistent with the whole jump at $\tau\to0$ being added mass with $m=\mmesh$.
+
+\subsection{A combined fit is not yet right below $u\approx0.03$}
+\label{sec:combined}
+
+We also fitted \eqref{eq:duhamel} to the five ramps and four rate steps together (Section~\ref{sec:deconv}, with nodes every
+$5\times10^{-4}$ below $u=0.02$). Every run is fitted to a relative rms of $\sim10^{-3}$, and left free $m$ comes out at
+$1.570$, against $\mmesh=1.567$ (before the rate steps it wandered between $1.50$ and $1.66$). For $u\ge0.05$ the fitted
+$\Ac$ matches the readings to $2\%$. Below $u\approx0.03$, however, it oscillates around them: $5.0$ at $u=0.01$ against
+$3.68$, and $2.36$ at $0.02$ against $2.58$, with similar errors when the fastest ramps are dropped
+(Figure~\ref{fig:fit}). The reasons are understood: the fit matches the lift \emph{level}, and a kernel too high at $0.01$
+and too low at $0.025$ has nearly the right area, so the level barely notices; the rise rows force it to absorb the
+half-step-lag error at the smallest $u$; and the log-curvature penalty fights a $u^{-1/2}$ shape, which is strongly curved
+on a log axis. A slope-based fit of the rate steps, without rows inside the rises, with the smoothness imposed on
+$\sqrt u\,\Ac$, is the planned fix. Until then \textbf{the direct readings are the result for $u<0.05$}.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.8\textwidth]{fig_fit.pdf}
+\caption{Combined least-squares fits (black) against the direct R5 reading (green): all overshoot below $u\approx0.012$ and
+undershoot between $0.02$ and $0.04$.}
+\label{fig:fit}
+\end{figure}
+
+%======================================================================================================================
+\section{Comparison with inviscid starting-vortex theory}
+\label{sec:selfsim}
+
+\subsection{The theory}
+
+\citet{Eldredge2026} computed, with a regularised inviscid vortex-sheet method, the flow near the trailing edge of a flat
+plate set impulsively into motion at constant speed and small angle $\alpha$. They identify two regimes.
+\begin{itemize}
+  \item \textbf{Self-similar growth.} At first the starting vortex grows in place, as a spiral roll-up of the sheet rooted
+        at the edge \citep{Pullin1978}, moving nearly normal to the plate. No length scale other than the local edge flow
+        enters, and the lift decays as \citep{Graham1983,PullinWang2004}
+        \begin{equation}
+          C_L \approx a\left(\frac{Ut}{c}\right)^{-1/3}+b,\qquad
+          \text{point-vortex model: } C_L=\frac{\pi}{3}\left(\frac{2c\sin^5\alpha}{Ut}\right)^{1/3}+\frac{\pi}{7}\sin2\alpha .
+          \label{eq:A8}
+        \end{equation}
+        The shed circulation grows as $t^{1/3}$, unlike the $t^{1/2}$ of Wagner's early solution.
+  \item \textbf{Detachment and the Wagner regime.} The attached flow has a stagnation point on the upper surface at
+        $L_s=\tfrac14\alpha^2c$ from the edge. The vortex's own stagnation point moves towards it, and the two annihilate at
+        the detachment time
+        \begin{equation}
+          \frac{Ut_d}{c}\approx0.076\,\frac{L_s}{c}\approx0.019\,\alpha^2 ,
+        \end{equation}
+        after which the vortex leaves the plate. The lift joins the Wagner solution only by $t\approx1000\,t_d$.
+\end{itemize}
+They note that the transition should be insensitive to an initial acceleration ramp only if the ramp is short compared
+with $t_d$, and that the analysis remains to be verified by Navier--Stokes simulation.
+
+At first sight our early kernel looks similar: it is large at small $t$, falls, and then rises towards the Wagner-like
+build-up. Is it the same phenomenon?
+
+\subsection{Three tests}
+
+\paragraph{1. Amplitude scaling.} Per unit incidence, the decaying term of \eqref{eq:A8} is $\propto\alpha^{5/3}/\alpha=\alpha^{2/3}$:
+doubling the amplitude should multiply the early excess by $2^{2/3}=1.59$. The kernels at $1^\circ$ and $0.5^\circ$ agree to
+$1.00013$ at $u=0.015$ and $0.02$ and $1.00002$ at $u=0.03$ (Section~\ref{sec:early}). Its timing should also move: all
+times in the theory scale with $t_d\propto\alpha^2$, so the minimum should occur four times later at $1^\circ$. It does not;
+the two curves coincide, minimum included.
+
+\paragraph{2. Exponent.} Fitting $a\,u^{-p}+b$ to R5 over $0.0075\le u\le0.03$: with $p=1/3$ the best fit has a maximum error of
+$3.9\%$ and unphysical coefficients ($a=1.09$, $b=-1.40$, against the theory's $a\approx0.06$ and $b=2\pi/7\approx0.90$ per
+radian); with $p=1/2$, $2.7\%$; the local exponent is $0.58$ to $0.45$. This exponent test is weak, since the range is short and finite-start
+forms fit as well (Section~\ref{sec:scaling}); tests 1 and 3 carry the conclusion
+(Figure~\ref{fig:selfsim}a,b).
+
+\paragraph{3. Magnitude.} Evaluated at $0.5^\circ$, \eqref{eq:A8} gives $C_L/\alpha\approx1.16$ at $u=0.01$; the measured kernel is
+$3.68$.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{selfsimilar.pdf}
+\caption{(a) The early rise of the kernel (R5) with the best $u^{-1/3}$ and $u^{-1/2}$ fits. (b) The local exponent: near
+$1/2$, not $1/3$. (c) Time scales at $\Delta\alpha=0.5^\circ$ (log axis): the self-similar stage and the transition to
+Wagner predicted by \citet{Eldredge2026}, one time step of our finest run, and the range of our clean readings.}
+\label{fig:selfsim}
+\end{figure}
+
+\subsection{Why the regime is not visible here}
+
+The time scales are far apart (Figure~\ref{fig:selfsim}c). At $\Delta\alpha=0.5^\circ$, $t_d=1.45\times10^{-6}$ and
+$1000\,t_d=1.45\times10^{-3}$. Our first clean reading, $u=0.0075$, is about $5200\,t_d$, and our minimum, $u=0.07$, about
+$48\,000\,t_d$; by the theory's own account the inviscid flow would already be in the Wagner regime. Our finest time step
+($2.5\times10^{-5}$) is 17 times longer than $t_d$, and our fastest rise ($\tau=0.005$) lasts about $3500\,t_d$: far too slow
+to produce the impulsive start the theory assumes. These estimates extrapolate the small-angle fit $Ut_d/c\approx0.019\alpha^2$
+below the smallest angle the authors computed ($5^\circ$); the conclusion about our minimum survives a tenfold error in the
+prefactor, and the amplitude test does not use $t_d$ at all.
+
+More fundamentally, the regime probably does not exist at this Reynolds number and amplitude. The inviscid structure requires
+the vortex-sheet scale $L_s$ to exceed the viscous diffusion length by the detachment time, $\sqrt{\nu t_d}\ll L_s$. With
+$t_d=0.076L_s$ this is $L_s\gg0.076\nu$, i.e.\ $\alpha\gg\sqrt{0.3/\Re}\approx1.4^\circ$ at $\Re=500$. At $0.5^\circ$ the
+diffusion length exceeds $L_s$ by a factor 2.8. The problems also differ: the theory starts a plate from rest; we change the
+incidence of a plate already moving at zero incidence, with developed boundary layers and wake.
+
+\begin{plain}
+The early shapes look alike on a graph, but the details disagree: the decay rate, how it scales with the angle, and when it
+happens. Our early behaviour is linear and diffusion-like; theirs is nonlinear and occurs, for our small angle, a thousand
+times earlier than anything we can resolve. A direct test of their theory would need its own set-up: an impulsive start at
+$10$--$15^\circ$, where $t_d=6\times10^{-4}$ to $1.3\times10^{-3}$ is resolvable.
+\end{plain}

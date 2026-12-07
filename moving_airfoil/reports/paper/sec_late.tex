@@ -1,0 +1,646 @@
+%======================================================================================================================
+\section{The late-time approach to steady state, and the size of the domain}
+\label{sec:late}
+
+\subsection{What inviscid theory predicts}
+
+After a step, how fast does the lift approach its final value? Define the deficit
+\begin{equation}
+  D(u)=1-\frac{C_L(u)}{C_{L,\infty}}.
+\end{equation}
+In Wagner's problem the starting vortex, of fixed circulation, is carried downstream at speed $U$. At distance $d\approx u$
+from the airfoil it induces a downwash $\propto1/d$ at the airfoil, which reduces the effective incidence; hence the deficit
+decays \emph{algebraically}. For the exact Wagner function \eqref{eq:wagnerexact},
+\begin{equation}
+  D_W(u)=1-\phi(2u)\ \to\ \frac{1}{s}=\frac{1}{2u},\qquad u\,D_W\to\tfrac12 ,
+  \label{eq:Dexact}
+\end{equation}
+approached slowly: $u\,D_W$ rises to a broad maximum of $0.64$ near $u\approx8$, then falls to $0.56$ at $u=40$, $0.53$ at
+$u=100$ and $0.50$ at $u=3000$; its local decay exponent $-\dd\ln D_W/\dd\ln u$ stays between $1.06$ and $1.11$ for
+$u=10$--$60$. Both classical approximations misrepresent this tail (Figure~\ref{fig:tail}a): Jones's fit decays
+exponentially, and Garrick's gives $D=1/(u+2)$, twice the exact tail. We compare with the exact function.
+
+\subsection{The measurement}
+
+Two plunge records (ramps $T_p=0.5$ and $T_p=0.05$, the latter at half the usual time step) were continued from $t=40$ to
+$t=100$. With $u$ measured from the middle of the ramp and $C_{L,\infty}$ the mean over $t=90$--$100$, the two give the same
+$D(u)$ to three digits (Table~\ref{tab:tail}, Figure~\ref{fig:tail}).
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{rcccccc}
+\toprule
+$u$ & $D$, CFD & $D_W$, exact Wagner & $D/D_W$ & $u\,D$ & $u\,D_W$ & $-\dd\ln D/\dd\ln u$ \\
+\midrule
+1  & 0.279 & 0.331 & 0.84 & 0.28 & 0.33 & 0.59 \\
+3  & 0.135 & 0.187 & 0.72 & 0.41 & 0.56 & 0.82 \\
+5  & 0.085 & 0.125 & 0.68 & 0.42 & 0.62 & 1.02 \\
+10 & 0.037 & 0.063 & 0.59 & 0.37 & 0.63 & 1.34 \\
+20 & 0.012 & 0.030 & 0.40 & 0.24 & 0.59 & 2.3 \\
+30 & 0.0023 & 0.019 & 0.12 & 0.07 & 0.57 & 6.2 \\
+50 & $9\times10^{-5}$ & 0.011 & 0.008 & 0.004 & 0.55 & 8 \\
+\bottomrule
+\end{tabular}
+\caption{Lift deficit after a step ($T_p=0.5$ record; the $T_p=0.05$ record agrees to three digits).}
+\label{tab:tail}
+\end{table}
+
+\textbf{The deficit decays much faster than $1/u$, and ever faster.} For a power law the local exponent
+$-\dd\ln D/\dd\ln u$ would be constant; here it rises steadily, passes $1$ (the $1/u$ rate) near $u\approx5$, and keeps
+steepening, to $2.3$ at $u=20$ and over $6$ at $u=30$. The deficit is essentially gone by $u\approx40$--$50$
+(Figure~\ref{fig:tail}a,b). For the exact Wagner function the exponent stays near $1.1$. Equivalently, $u\,D(u)$, which levels off for a $1/u$
+tail (towards $\tfrac12$ for Wagner), peaks at $0.42$ near $u=5$ and then falls to zero (Figure~\ref{fig:tail}c).
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{tail.pdf}
+\caption{(a) Lift deficit after a step: two CFD records, the exact Wagner function (red), and its Garrick (dashed) and
+Jones (dotted) approximations. (b) Local decay exponent of the CFD and of exact Wagner; a power law would be a horizontal
+line. (c) $u\,D(u)$: exact Wagner levels off towards $\tfrac12$, the CFD falls to zero. Blue dashed: the image-vortex model
+\eqref{eq:image} with fitted $R=31$; blue dotted: the same $k$ in an unbounded domain.}
+\label{fig:tail}
+\end{figure}
+
+\subsection{The cause: the far-field boundary}
+\label{sec:image}
+
+The far field of E800 is a circle of radius $R=30$ chords about mid-chord. The starting vortex, carried at about $U$,
+reaches it at $u\approx29.5$, exactly where the deficit collapses. Before that, the boundary already acts on the plate. A
+boundary on which the velocity is prescribed cannot carry the vortex's induced velocity, so it acts, roughly, like an image
+vortex. For a vortex of circulation $\Gamma$ at distance $d$ from the centre of a circle of radius $R$ with no flow through
+it, the image is a vortex $-\Gamma$ at $R^2/d$ on the same ray, and the induced velocity at the centre becomes
+(Appendix~\ref{app:image})
+\begin{equation}
+  v\propto\frac{\Gamma}{2\pi}\left(\frac1d-\frac{d}{R^2}\right),
+\end{equation}
+which falls to zero as $d\to R$. This suggests the model
+\begin{equation}
+  D(u)\approx k\left[\frac{1}{u+t_1}-\frac{u+t_1}{R^2}\right],
+  \label{eq:image}
+\end{equation}
+with the vortex at $d=u+t_1$. Fitted to the data \emph{with $R$ left free}, it gives $R=29.7$, $31.1$ and $32.3$ over the
+windows $u\in[3,25]$, $[5,30]$ and $[3,35]$, with $k=0.38$--$0.43$ (against $u\,D_W=0.56$--$0.64$ for exact Wagner over the same range) and a maximum misfit of
+$2$--$6\times10^{-3}$ in $D$.
+\textbf{The fitted radius is the actual domain radius.} The model is heuristic: the real far-field condition is mixed
+(Dirichlet on inflow, zero-gradient on outflow), not a slip wall, and the vortex is diffuse. But the fitted radius leaves
+little doubt about the cause. The \emph{form} of the correction, however, is wrong: runs on 100- and 300-chord domains
+(Section~\ref{sec:R100}) show that the boundary's effect before the collapse is first order in $u/R$, not second order as
+in \eqref{eq:image}. The image model locates the collapse; it underestimates the boundary's effect before it.
+
+\begin{plain}
+The plate ``feels'' the starting vortex through the velocity it induces, which weakens as the vortex moves away. In a finite
+computational box the boundary cancels part of that influence, more and more as the vortex approaches it, and removes it
+entirely once the vortex leaves. So in our box the lift reaches its final value too early.
+\end{plain}
+
+\subsection{Consequences}
+
+\begin{itemize}
+  \item \textbf{The late tail of $\Ac$ ($u\gtrsim10$) and its final $0.1$--$0.4\%$ are properties of the 30-chord domain}, not
+        of an unbounded plate. Against the unbounded estimate of Section~\ref{sec:scaling}, the E800 deficit is $3\%$ low
+        at $u=1$, $7\%$ at $u=3$, $11\%$ at $u=5$ and $24\%$ at $u=10$. In terms of $\Ac/a_1$ this is about $1\%$ of the
+        final value for $u\ge3$, on top of the $1.2\%$ steady error. The kernel for $u\lesssim1$ is hardly affected.
+  \item \textbf{The faster settling} of the normalised viscous function relative to Wagner (Section~\ref{sec:ramps}) is in part
+        a domain effect beyond $u\approx10$; its earlier part (the $90\%$ point at $t=4.2$ against $6.4$) is not.
+  \item \textbf{The open long-time problem may be the same effect.} On E800 the transient lift crosses the steady SIMPLE value at
+        $t\approx35.6$, about when the starting vortex leaves the domain, and its plateau ($t=90$--$100$) sits $8.05\times10^{-4}$
+        above it. The steady solution itself depends on the domain at the same level: on R100 the steady drag at zero incidence
+        is $0.1420612$, $0.08\%$ below E800's $0.1421739$. The R100 run confirms the connection: there the offset changes sign
+        (Section~\ref{sec:R100}).
+  \item \textbf{Frequency response:} only the lowest frequencies, reduced frequency $k\lesssim0.05$--$0.1$, depend on the tail.
+\end{itemize}
+
+\paragraph{A part the domain does not explain.} Even with the boundary removed by extrapolation
+(Section~\ref{sec:scaling}), the deficit is only $0.76$--$0.79$ of the exact Wagner deficit for $u=5$--$40$. About
+$22\%$ of the inviscid deficit is missing. That is almost exactly the reduced lift slope: the steady slope is $79.5\%$ of
+$2\pi$, and a quasi-steady argument (Section~\ref{sec:scaling}) predicts the ratio $a_{1,\infty}/2\pi=0.795$.
+
+\subsection{100- and 300-chord domains}
+\label{sec:R100}
+
+To separate the boundary from the physics, the $T_p=0.5$ ramp was repeated on the meshes R100 and R300
+(Table~\ref{tab:meshes}). Their inner 210 rings are identical to E800's, so any difference is due to the domain alone. The run uses the time steps of
+the E800 record ($5\times10^{-4}$ to $t=1.1$, $10^{-3}$ to $2$, $2.5\times10^{-3}$ after) and reach $t=100.1$. On R100, field
+snapshots were written every $0.01$ for the first convective time after the motion starts, every $1$ for the next ten,
+and every $10$ thereafter (Appendix~\ref{app:impl}).
+
+\paragraph{The steady lift depends on the domain as $1/R$.} Steady solutions at $0.5^\circ$ on three domains with the same
+near field give
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+& $R=30$ (E800) & $R=100$ & $R=300$ & $R\to\infty$ \\
+\midrule
+$C_L(0.5^\circ)$ & $0.0430567$ & $0.0434261$ & $0.0435321$ & $0.0435854$ \\
+$a_1$ (rad$^{-1}$) & $4.935$ & $4.977$ & $4.989$ & $4.9955$ \ ($79.5\%$ of $2\pi$) \\
+error & $-1.21\%$ & $-0.37\%$ & $-0.12\%$ & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+The two increments ($30\to100$ and $100\to300$) are in the ratio $3.49$; an error $\propto1/R$ predicts $3.50$ and one
+$\propto1/R^2$ predicts $11.4$, and a free fit $C_L=C_{L,\infty}+bR^{-p}$ returns $p=0.997$. The relative error is
+$-0.363/R$. This is the steady counterpart of the image effect: a boundary on which the velocity is prescribed cannot carry
+the velocity induced by the plate's own circulation. Everything static quoted from E800 (the lift curve of
+Section~\ref{sec:static}, the final value of $\Ac$) is therefore $1.2\%$ low, and can be corrected afterwards.
+
+\paragraph{The transient.} The deficit of each run is measured against the steady lift of its own domain, so the runs
+differ only through the boundary's effect on the transient (Table~\ref{tab:R100}, Figure~\ref{fig:scaling}b). The column
+$R\to\infty$ is the extrapolation of Section~\ref{sec:scaling}.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{rccccccc}
+\toprule
+$u$ & $D$, $R=30$ & $D$, $R=100$ & $D$, $R=300$ & $D$, $R\to\infty$ & $D_W$ & $u\,D$, $R\to\infty$ & $u\,D_W$ \\
+\midrule
+1  & 0.279 & 0.285 & 0.287 & 0.288 & 0.331 & 0.29 & 0.33 \\
+3  & 0.134 & 0.140 & 0.143 & 0.144 & 0.187 & 0.43 & 0.56 \\
+5  & 0.084 & 0.091 & 0.093 & 0.094 & 0.125 & 0.47 & 0.63 \\
+10 & 0.037 & 0.044 & 0.047 & 0.048 & 0.063 & 0.48 & 0.63 \\
+20 & 0.011 & 0.020 & 0.022 & 0.023 & 0.030 & 0.46 & 0.60 \\
+30 & 0.0015 & 0.012 & 0.014 & 0.015 & 0.019 & 0.45 & 0.57 \\
+40 & $-0.0004$ & 0.0076 & 0.0098 & 0.0110 & 0.014 & 0.44 & 0.56 \\
+60 & $-0.0008$ & 0.0037 & 0.0060 & $0.0072$ & 0.009 & 0.43 & 0.54 \\
+90 & $-0.0008$ & 0.0007 & 0.0036 & --- & 0.006 & --- & 0.53 \\
+\bottomrule
+\end{tabular}
+\caption{Lift deficit after the $T_p=0.5$ ramp on three domains, each against its own steady lift, the extrapolation to an
+unbounded domain (Section~\ref{sec:scaling}; its uncertainty is $\le2\%$ to $u=40$, $6\%$ at $u=60$, and too large
+beyond), and the exact Wagner deficit.}
+\label{tab:R100}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{The collapse moves out with the boundary.} On E800 the local exponent $-\dd\ln D/\dd\ln u$ passes $2$ at
+        $u\approx20$ and the deficit is gone by $u\approx35$. On R100 it passes $2$ near $u=55$. On R300 it stays within
+        $0.06$ of Wagner's up to $u=30$ ($1.15$ against $1.09$) and is $1.36$ at $u=90$, where $D$ is still
+        $3.6\times10^{-3}$. The E800 collapse was the boundary, as the image model said.
+  \item \textbf{The boundary acts from the start, and in proportion to $u/R$.} The deficits of two domains are in the ratio
+        $D_{R_1}/D_{R_2}=(1-\kappa u/R_1)/(1-\kappa u/R_2)$ with one constant $\kappa$. From R100 and R300, $\kappa=0.76$ at
+        every $u$ from $5$ to $30$; it rises to $0.82$ at $u=60$. The pairs with E800 give $0.64$--$0.78$. The image form
+        \eqref{eq:image}, $1-u^2/R^2$, is far too weak: at $u=10$ it predicts $D_{100}/D_{300}=0.991$, and the measured ratio
+        is $0.948$. A deficit $D_\infty(1-\kappa u/R)\approx D_\infty-\kappa\,(u D_\infty)/R$ is shifted by an amount
+        $\propto1/R$ that is nearly constant while $u D_\infty$ is, like the $1/R$ error of the steady lift.
+  \item \textbf{A free-$R$ image fit cannot detect a 100-chord boundary.} With $R$ left free, \eqref{eq:image} returns
+        $R=47$--$83$ on R100, depending on the window. The model has no term for a deficit that is not exactly $1/u$, so it
+        reads any decline of $u\,D$ as a boundary. Exact Wagner, which has no boundary, has such a decline ($u\,D_W$ falls
+        from $0.63$ at $u=10$ to $0.55$ at $u=40$), and the same fit applied to it returns $R=52$--$118$. That the fit
+        recovered $R\approx30$ on E800 is therefore weaker evidence than it seemed; the collapse moving out with $R$ is the
+        clean evidence.
+  \item \textbf{The long-time offset changes sign with $R$.} The E800 plateau ($t=90$--$100$) sits $8.06\times10^{-4}$ above
+        its steady value, as expected once the vortex has crossed the boundary (negative $D$). On R100 and R300, where the
+        vortex is still inside, the lift at $t=90$--$100$ is $4.2\times10^{-4}$ and $3.3\times10^{-3}$ \emph{below} the
+        steady value and still rising. The ``open long-time problem'' of the E800 record is a domain artefact.
+\end{itemize}
+
+\subsection{Early- and late-time scaling, compared with Wagner}
+\label{sec:scaling}
+
+The two ends of the indicial response follow simple laws in inviscid theory. Here we fit the same forms to the viscous
+response. To compare shapes we normalise the kernel by the unbounded-domain lift slope $a_{1,\infty}=4.9955$, so that
+both functions end at $1$ (Figure~\ref{fig:scaling}).
+
+\paragraph{Early time.} Wagner's function starts with a finite jump to half its final value and then rises linearly,
+\begin{equation}
+  \phi(s)=\tfrac12+\tfrac18\,s+O(s^2),\qquad\text{i.e.}\quad \phi(2u)=\tfrac12+\tfrac14\,u ,
+  \label{eq:wagnerearly}
+\end{equation}
+(the exact function gives $(\phi-\frac12)/s=0.12497$ at $s=10^{-3}$). What the viscous kernel does at $u\to0$ is
+\emph{not} determined by our data. They begin at $u=0.0075$; there the kernel is already $0.87\,a_{1,\infty}$, not
+$\tfrac12a_{1,\infty}$, and it is still increasing towards smaller $u$. Whether it ends in a finite jump at $0^+$, and of what size, or
+in an integrable singularity, cannot be decided:
+\begin{itemize}
+  \item \textbf{The range is too short.} Over $0.0075\le u\le0.02$ (a factor $2.7$) forms with opposite behaviour at
+        $u=0$ fit the R5 readings equally well. Among the singular forms, $0.390/\sqrt u-0.210$ fits to $1.4\%$ and a free exponent gives
+        $0.079\,u^{-0.76}+1.01$ to $0.10\%$. Among the finite ones, $b+c/(1+u/u_0)$ fits to $0.08\%$ and implies $\Ac(0^+)\approx19$, and
+        $b+c\,e^{-u/u_0}$ fits to $0.7\%$ with $\Ac(0^+)\approx8$. The best fit is a finite one, and the $u^{-1/2}$ form is the
+        poorest of these.
+  \item \textbf{The boundary layer is not resolved there.} A diffusion layer of thickness $\sqrt{\nu u}$ spans only
+        $1.7$ wall cells at mid-chord at $u=0.0075$ and $2.8$ at $u=0.02$. The refined meshes lower the readings by $2.1\%$ at
+        $u=0.015$, and the correction grows as $u$ falls (Table~\ref{tab:mesh}). The steepness of the rise is therefore
+        partly a resolution effect, of unknown size below $u=0.015$.
+\end{itemize}
+For an \emph{ideal} step, a viscous history term $\propto\sqrt{\nu/t}$ (as in Stokes' first problem or the Basset force)
+is a physically admissible, integrable singularity. Our inputs, however, always have a finite rise time, and the data
+neither confirm nor exclude it. What \emph{is} established is that the kernel at $u=0.0075$--$0.02$ is well above Wagner's
+and falls steeply with age. Its shape, and its limit at $u\to0$, are open.
+The normalised functions cross twice in the resolved range (Figure~\ref{fig:scaling}a):
+\begin{itemize}
+  \item at $u=0.021$, from above: before that the viscous kernel is above Wagner, by $73\%$ at the earliest reading
+        ($0.867$ against $0.502$ at $u=0.0075$; probably a few per cent less on a converged mesh);
+  \item between the crossings it lies below. Its minimum, $0.374$ at $u=0.072$, is $28\%$ below Wagner's $0.517$;
+  \item at $u=0.383$, from below: afterwards it stays above Wagner, by $3\%$ at $u=0.5$ and $6\%$ at $u=1$.
+\end{itemize}
+(Normalised by E800's own final value instead, the second crossing is at $u\approx0.36$, Section~\ref{sec:ramps}.) In absolute
+terms the viscous kernel is below $2\pi\phi$ from $u=0.013$ onwards; it is only the normalisation that makes it overtake.
+
+\paragraph{Late time.} The exact Wagner deficit decays as
+\begin{equation}
+  D_W=1-\phi(2u)=\frac{1}{2u}+O\!\left(\frac{\ln u}{u^2}\right),
+\end{equation}
+and approaches this slowly: $u\,D_W$ is $0.63$ at $u=10$, $0.55$ at $u=40$, $0.53$ at $u=100$.
+
+\textbf{Removing the boundary.} Since the boundary's effect is first order in $1/R$ at fixed $u$ (Section~\ref{sec:R100}),
+the R100 and R300 deficits extrapolate to an unbounded domain as
+\begin{equation}
+  D_\infty(u)\approx\tfrac32\,D_{300}(u)-\tfrac12\,D_{100}(u).
+\end{equation}
+Two alternatives, a joint fit of the correction factor over all three domain pairs and a three-point fit in $1/R$ and
+$1/R^2$, agree with it to $0.6\%$ for $u\le10$ and $2\%$ at $u=40$. They spread by $6\%$ at $u=60$ and $18\%$ at
+$u=90$, so we do not use the extrapolation beyond $u=60$. Power laws $D=c\,u^{-p}$ fitted over successive windows give
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+window in $u$ & $1$--$3$ & $3$--$10$ & $10$--$30$ & $30$--$60$ \\
+\midrule
+$p$, CFD, $R=100$ & $0.63$ & $0.97$ & $1.24$ & $1.64$ \\
+$p$, CFD, $R=300$ & $0.62$ & $0.94$ & $1.12$ & $1.19$ \\
+$p$, CFD, $R\to\infty$ & $0.62$ & $0.93$ & $1.07$ & $1.05$ \\
+$p$, exact Wagner & $0.51$ & $0.91$ & $1.10$ & $1.08$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{With the boundary removed, the viscous deficit decays at Wagner's rate}, about $1/u$, at every $u\ge3$; the
+steepening seen on R100 and R300 is the boundary. The ratio $D_\infty/D_W$ (Figure~\ref{fig:scaling}c) is $0.87$ at
+$u=1$, falls to $0.755$ at $u=5$ and $0.757$ at $u=10$, and then rises slowly: $0.773$, $0.782$, $0.788$, $0.800$ at
+$u=20$, $30$, $40$, $60$.
+
+\textbf{A quasi-steady estimate.} When the starting vortex is far away its downwash at the plate is weak and slowly
+varying, so the plate responds to it quasi-steadily, with its own lift slope. Lift $C_L$ implies bound circulation $C_L/2$
+(for $c=U=1$); a vortex $-C_L/2$ at distance $d$ induces a downwash $C_L/(4\pi d)$, which lowers the lift by $a_1$ times that.
+Hence
+\begin{equation}
+  D\to\frac{a_1}{4\pi u}=\frac{a_1}{2\pi}\cdot\frac{1}{2u},
+\end{equation}
+which recovers Wagner's $1/(2u)$ for $a_1=2\pi$ and predicts $D_\infty/D_W\to a_{1,\infty}/2\pi=0.795$ for the viscous
+plate. \textbf{The extrapolated ratio reaches this value}: it is within $3\%$ of $0.795$ from $u=20$ on, and within $1\%$ at
+$u=40$--$60$. The approach from below at $u=5$--$10$ is what one expects while the starting vortex is still close and
+diffuse. So the unbounded viscous tail is Wagner's tail scaled by the static lift-slope ratio,
+\begin{equation}
+  u\,D_\infty\to\frac{a_{1,\infty}}{4\pi}=0.398 ,
+\end{equation}
+against $0.5$ for Wagner; at $u=40$ the data give $u\,D_\infty=0.438$, against $0.795\,u\,D_W=0.442$. An earlier
+version of this paper divided out the image factor $1-u^2/R^2$ instead and found a ratio of $0.63$--$0.64$, i.e. a
+shortfall beyond the lift slope. That shortfall was the boundary, under-corrected by the image model.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{scaling.pdf}
+\caption{(a) Early time: viscous kernel normalised by $a_{1,\infty}$ (R5 rate-step readings below $u=0.05$, ramp kernel
+above) against the exact Wagner function, with two fits to the readings over $0.0075\le u\le0.02$ that differ at $u\to0$ (singular $0.390/\sqrt u-0.210$, finite $b+c/(1+u/u_0)$), and Wagner's $\tfrac12+s/8$; dotted lines mark
+the crossings. (b) Late time: lift deficit on the three domains, its extrapolation to $R\to\infty$ (green dashed, shown
+to $u=60$), exact Wagner and its asymptote $1/(2u)$. (c) Deficit relative to exact Wagner; the dash-dotted line is the
+quasi-steady value $a_{1,\infty}/2\pi=0.795$. Values for $u\lesssim1$ include the smoothing of the $T_p=0.5$ ramp.}
+\label{fig:scaling}
+\end{figure}
+
+%======================================================================================================================
+\section{Frequency response and blind predictions}
+\label{sec:freq}
+
+For a sinusoidal plunge velocity $v=\hat v e^{\mathrm i\omega t}$, \eqref{eq:duhamel} gives $C_L=H(\omega)\hat ve^{\mathrm i\omega t}$ with
+\begin{equation}
+  H(\omega)=\mathrm i\omega m+A_\infty+\mathrm i\omega\int_0^{39.9}\big(\Ac(u)-A_\infty\big)e^{-\mathrm i\omega u}\dd u ,
+\end{equation}
+the viscous counterpart of Theodorsen's $\mathrm i\omega\pi/2+2\pi C(k)$, with reduced frequency $k=\omega c/2U$. (As a check of the integral, Jones's approximation to
+Wagner put through it reproduces the exact $C(k)$ to $1$--$2\%$, the accuracy of that approximation. The thin-airfoil
+entries below use the exact $C(k)$.)
+Table~\ref{tab:freq} compares the two, each normalised by its own steady slope: the viscous plate lags less at low frequency
+and leads more at high frequency (Figure~\ref{fig:harmonic}). The entries at $k\le0.05$ inherit the domain effect of
+Section~\ref{sec:late}.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccccccc}
+\toprule
+$k$ & 0.01 & 0.1 & 0.3 & 0.5 & 1 & 2 & 5 \\
+\midrule
+$|H|/A_\infty$, viscous & 0.997 & 0.885 & 0.731 & 0.664 & 0.707 & 1.25 & 3.29 \\
+$|H|/2\pi$, thin airfoil & 0.983 & 0.841 & 0.666 & 0.606 & 0.671 & 1.07 & 2.53 \\
+phase, viscous & $-1.4^\circ$ & $-5.7^\circ$ & $-0.5^\circ$ & $+10.4^\circ$ & $+40.2^\circ$ & $+69.5^\circ$ & $+84.5^\circ$ \\
+phase, thin airfoil & $-2.4^\circ$ & $-8.4^\circ$ & $-2.5^\circ$ & $+9.4^\circ$ & $+36.5^\circ$ & $+61.4^\circ$ & $+78.5^\circ$ \\
+\bottomrule
+\end{tabular}
+\caption{Frequency response of the lift per unit incidence.}
+\label{tab:freq}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{harmonic_prediction.png}
+\caption{(a, b) Amplitude and phase of the lift per unit incidence, each normalised by its own steady slope: viscous (this
+kernel) against thin-airfoil theory. (c) Predicted lift for a sinusoidal plunge at $k=0.5$, written before any simulation of
+that case.}
+\label{fig:harmonic}
+\end{figure}
+
+Two predictions were written and fingerprinted (sha256) \emph{before} any simulation of their cases, as tests of the model:
+\begin{itemize}
+  \item a sinusoidal plunge at $k=0.5$, amplitude $0.5^\circ$, with a one-period smooth onset: predicted steady amplitude
+        $0.02861$ ($0.664$ of quasi-steady), leading the incidence by $10.4^\circ$;
+  \item pitch ramps about mid-chord, $T_p=0.5$ and $1$, using Theodorsen's rule that the plunge kernel acts on the
+        three-quarter-chord incidence $\theta+\tfrac14\dot\theta$. These test whether that inviscid rule survives viscosity.
+\end{itemize}
+Neither has been simulated yet.
+
+%======================================================================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{How far the linear model reaches}
+\label{sec:linrange}
+
+The kernel was extracted, and tested for linearity, at $\Delta\alpha\le1^\circ$. To find how far the \emph{frozen}
+$0.5^\circ$ model can be used, the ramps $T_p=0.1$ (step-like: the largest added-mass peak and the strongest starting vortex)
+and $T_p=1$ (close to quasi-steady) were repeated at $\Delta\alpha=2^\circ$, $4^\circ$ and $8^\circ$ on E800, with the time
+steps of the $0.5^\circ$ records. Static linearity is a ceiling: homogeneity must also hold as $t\to\infty$, where the
+response is the static lift curve. The tests stop at $8^\circ$, below the lift maximum ($10$--$11^\circ$) and the onset of
+shedding ($\approx12^\circ$).
+
+\paragraph{The model under test.} The input is the angle $\alpha(t)=\arctan(V S(\xi))$, with $V=\tan\Delta\alpha$, and the
+output is the wind-axis $C_L$ of Section~\ref{sec:windaxes}. The linear prediction for amplitude $\Delta\alpha$ is
+\begin{equation}
+  C_{L,\mathrm{lin}}=k\,C_{L,0.5}(t)+A*r,\qquad k=\frac{\Delta\alpha}{0.5^\circ},\qquad r=\dot\alpha_{\Delta\alpha}-k\,\dot\alpha_{0.5},
+\end{equation}
+where $C_{L,0.5}$ is the \emph{measured} $0.5^\circ$ record with the same $T_p$. The correction $A*r$ exists only because
+$\arctan$ is not linear in $V$; it integrates to zero at $t\to\infty$ and is at most $3.2\%$ of the final lift ($8^\circ$,
+$T_p=0.1$). The kernel enters only through this correction, so its fit error does not limit the test. Errors are measured
+relative to the final lift, except at the added-mass peak, where they are relative to the peak.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{ccccccc}
+\toprule
+$T_p$ & $\Delta\alpha$ & at the ramp peak & $u\le0.2$ & build-up, $0.2\le u\le5$ & final ($t=40$) & steady solutions \\
+\midrule
+0.1 & $1^\circ$ & $-0.03\%$ & $-1.38\%$ & $+0.17\%$ & $-0.06\%$ & $-0.06\%$ \\
+0.1 & $2^\circ$ & $-0.06\%$ & $+1.56\%$ & $+0.28\%$ & $-0.30\%$ & $-0.31\%$ \\
+0.1 & $4^\circ$ & $-0.09\%$ & $+2.35\%$ & $+0.63\%$ & $-1.42\%$ & $-1.45\%$ \\
+0.1 & $8^\circ$ & $-0.26\%$ & $+4.44\%$ & $+2.56\%$ & $-10.36\%$ & --- \\
+1   & $2^\circ$ & $-0.01\%$ & ---       & $+0.16\%$ & $-0.30\%$ & $-0.31\%$ \\
+1   & $4^\circ$ & $-0.01\%$ & ---       & $+0.40\%$ & $-1.42\%$ & $-1.45\%$ \\
+1   & $8^\circ$ & $+0.14\%$ & ---       & $+2.26\%$ & $-10.36\%$ & --- \\
+\bottomrule
+\end{tabular}
+\caption{Error of the frozen linear model, $(C_L-C_{L,\mathrm{lin}})$, at the ramp peak (relative to the peak), in the
+window $u\le0.2$ around the end of the ramp (largest magnitude), during the build-up (largest value), and at $t=40$; all but the
+first relative to the final lift. The last column is the same comparison for steady solutions,
+$C_L(\Delta\alpha)/[k\,C_L(0.5^\circ)]-1$. The $1^\circ$ row is the earlier homogeneity run.}
+\label{tab:linrange}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{linear_range.pdf}
+\caption{(a) Error of the frozen linear model against amplitude (Table~\ref{tab:linrange}); dotted: the static cubic
+estimate $|a_3/a_1|\alpha^2$; grey band: the $1^\circ$ run's error at the ramp end, which marks the repeatability floor
+of that window. (b, c) The nonlinear residual $C_L-C_{L,\mathrm{lin}}$ relative to the final lift.}
+\label{fig:linrange}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{The static curve sets the limit.} The final error is identical for both ramp times and equals the
+        steady-state comparison to within $0.03\%$. Interpolated in $\log$--$\log$, it reaches $1\%$, $2\%$ and $5\%$ at
+        $\Delta\alpha=3.4^\circ$, $4.5^\circ$ and $6.2^\circ$. The build-up error reaches $1\%$ only at $5.0^\circ$
+        ($T_p=0.1$) and $5.8^\circ$ ($T_p=1$), and stays below the final error at every amplitude. \textbf{So the dynamics
+        do not fail before the static curve does.}
+  \item \textbf{The added mass stays linear}: the error at the ramp peak is below $0.3\%$ even at $8^\circ$. Around the end of
+        the fast ramp, where the lift is up to $6.5$ times its final value, the $1^\circ$ run already shows $1.4\%$ of the
+        final lift ($\approx0.2\%$ of the instantaneous lift), so this window is at its repeatability floor up to $4^\circ$.
+  \item \textbf{Beyond $4^\circ$ the cubic term is not enough.} Doubling the amplitude multiplies the final error by $4.7$
+        ($2\to4^\circ$) and $7.3$ ($4\to8^\circ$), against $4$ for a pure cubic. At $8^\circ$ the error is $10.4\%$, twice the
+        $5.1\%$ the static cubic fit predicts.
+  \item \textbf{The nonlinear residual has its own, slow, time scale.} It is positive during the build-up, changes sign at
+        $u\approx3$--$5$, and reaches $50\%$ of its final value at $u\approx7$ and $90\%$ at $u\approx18.5$ (Figure~\ref{fig:linrange}b,c).
+        These ages are the same at $2^\circ$, $4^\circ$ and $8^\circ$ and for both ramp times, and much longer than the
+        linear response needs (its deficit is $6\%$ at $u=7$). Neither a static nonlinearity acting on the input
+        (Hammerstein) nor one acting on the output (Wiener) reproduces this shape; both misfit it by $25$--$37\%$ rms. The
+        cause (wake development, or the 30-chord domain, which slows nothing in the linear response but may in the
+        nonlinear one) is not established.
+\end{itemize}
+
+\begin{plain}
+For ramps about zero incidence, the $0.5^\circ$ kernel can be scaled up to about $3.5^\circ$ with errors under $1\%$, and
+to about $6^\circ$ under $5\%$. What fails first is the steady lift curve itself, not the description of the unsteady
+response.
+\end{plain}
+
+\subsection{What is established}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.46\textwidth}X}
+\toprule
+result & evidence \\
+\midrule
+linear, time-invariant response at $\Delta\alpha\le1^\circ$ about zero incidence & amplitude tests on ramps ($0.25$--$1^\circ$,
+$\sim0.1\%$, all of it the static cubic) and on rate steps ($0.5$ vs $1^\circ$, $10^{-4}$); convolution consistency \\
+one kernel for all inputs & blind prediction to $1.1\times10^{-4}$ rms; rate steps agree with ramps for $u\ge0.05$ \\
+$\Ac(u)$ for $0.07\lesssim u\lesssim10$ to better than $0.5\%$ & ramps and rate steps; time step, rise time, two meshes \\
+$\Ac(u)$ for $0.015\le u<0.07$ to about $2\%$ & rate steps on three meshes \\
+added mass of the mesh $\mmesh=1.5673$ ($\pi/2-0.22\%$) & potential flow; free fits give $1.570$ \\
+a minimum of $\Ac$ ($1.87$ at $u\approx0.07$) and a steep rise below it (form and limit open) & rate steps \\
+viscous below exact Wagner by $14$--$43\%$ for $u\gtrsim0.013$, above it earlier & rate steps, ramps \\
+no inviscid self-similar ($t^{-1/3}$) regime in the resolved range & amplitude, exponent and magnitude tests \\
+late deficit cut off by the far-field boundary, whose effect is first order in $u/R$ & domains $R=30$, $100$, $300$ \\
+unbounded late tail $=$ Wagner's $\times\,a_{1,\infty}/2\pi$ ($u\,D\to0.40$) & extrapolation from $R=100$, $300$; within $3\%$ for $u=20$--$60$ \\
+linear model within $1/2/5\%$ up to $\Delta\alpha=3.4/4.5/6.2^\circ$, limited by the static curve & ramps at $2$--$8^\circ$ (Section~\ref{sec:linrange}) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{What is not established}
+
+\begin{itemize}
+  \item \textbf{$\Ac$ below $u=0.015$ on a converged mesh.} The R5 readings at $0.0075$--$0.0125$ come from E800, and the mesh
+        error grows as $u$ falls. Rate steps with $\tau=2\times10^{-4}$ on two wall-refined meshes, resolving
+        $\sqrt{\nu u}$ with $4$ and $8$ cells at $u=3\times10^{-4}$, are in progress.
+  \item \textbf{The shape, limit and cause of the early rise.} The readings span less than a factor of three in $u$, with
+        the diffusion layer under-resolved. Singular ($u^{-1/2}$, $u^{-0.77}$) and finite-start forms fit them equally well, so
+        neither the exponent nor whether $\Ac(0^+)$ is finite is known. Its $\Re$-dependence (predicted
+        $\propto\Re^{-1/2}$ if it is diffusive) is untested.
+  \item \textbf{The unbounded tail beyond $u\approx60$}, where the extrapolation from 100 and 300 chords spreads by more
+        than $5\%$; the asymptote $u\,D\to a_{1,\infty}/4\pi$ is reached within $3\%$ but not followed further.
+  \item \textbf{The cause of the slow nonlinear residual} at larger amplitudes (Section~\ref{sec:linrange}).
+  \item \textbf{A single smooth kernel for all $u$}: the slope-based combined fit.
+  \item \textbf{Generality}: one Reynolds number, one geometry, a zero mean angle, small amplitudes.
+\end{itemize}
+
+\subsection{Interpretation}
+
+The data suggest a picture in three stages, which we offer as a hypothesis for the vorticity fields to test. (i) For
+$u\lesssim0.05$, the response is dominated by diffusion of vorticity generated at the walls by the sudden change in normal
+velocity, giving a lift that falls steeply with age from above Wagner's value. (ii) Around $u\approx0.07$ this decays
+into a minimum well below Wagner, reflecting thick boundary layers and a diffuse starting vortex that hold back the bound
+circulation. (iii) Thereafter circulation builds up as the starting vortex convects away, reaching the static viscous slope.
+Far from the plate the starting vortex acts quasi-steadily, so the tail is Wagner's scaled by the static lift-slope
+ratio. In a finite domain the last stage is truncated by the boundary.
+
+%======================================================================================================================
+\section{Conclusions}
+\label{sec:conclusions}
+
+\begin{enumerate}
+  \item The small-amplitude lift of a flat plate at $\Re=500$ is linear and time-invariant to $\sim10^{-4}$--$10^{-3}$ and is
+        described by $A=m\delta+\Ac$, extracted here from two independent kinds of input.
+  \item A regularised, multi-run, time-weighted least-squares deconvolution of five plunge ramps yields $\Ac$ to four digits for
+        $u\gtrsim0.25$ and predicts an unseen run to $1.1\times10^{-4}$. It cannot resolve $u<0.05$, for reasons that are
+        intrinsic to ramp inputs.
+  \item The rate step --- switching the plunge acceleration on and holding it --- turns the slope of the lift record into the kernel
+        itself and removes added-mass contamination. It resolves $\Ac$ to $u=0.0075$, verified against time step, rise time,
+        amplitude and mesh.
+  \item The added-mass weight is the potential-flow value of the mesh, $1.5673$, as theory requires.
+  \item The viscous kernel has a minimum of $1.87$ near $u=0.07$, $43\%$ below the exact Wagner function, and rises steeply
+        at earlier times; the form of that rise and its limit as $u\to0$ are not yet resolved. It is linear in amplitude, which, together with its exponent and magnitude, rules out the
+        inviscid self-similar regime of \citet{Eldredge2026} in the resolved range; that regime would lie three to four decades
+        earlier at $0.5^\circ$ and is probably pre-empted by diffusion at $\Re=500$.
+  \item The late approach to steady state is cut off by the far field, with an effect first order in $u/R$ that the image
+        model underestimates. Extrapolated from 100 and 300 chords, the unbounded deficit decays as $1/u$ like Wagner's,
+        scaled by the static lift-slope ratio $a_{1,\infty}/2\pi=0.795$: $u\,D\to0.40$ instead of $0.5$.
+  \item The frozen $0.5^\circ$ kernel predicts ramps at larger amplitude to $1/2/5\%$ of the final lift up to
+        $\Delta\alpha=3.4/4.5/6.2^\circ$. The static lift curve sets this limit; the dynamic errors stay smaller.
+\end{enumerate}
+
+%======================================================================================================================
+\appendix
+\section{Implementation details}
+\label{app:impl}
+
+\subsection{Case generation}
+
+\begin{itemize}
+  \item \textbf{Steady base:} \file{make\_steady.sh} builds a SIMPLE case with the transient case's spatial schemes (only
+        $\partial/\partial t$ removed, so steady and transient solutions differ by nothing but time accuracy); the mesh is
+        converted with \texttt{gmshToFoam}, the plate faces split into two walls by \texttt{createBaffles}, and
+        \texttt{frontAndBack} set to \texttt{empty}.
+  \item \textbf{Frame base:} \file{make\_frame\_base.sh <steady> <dst>} copies the transient settings and the converged steady
+        fields and inserts the coded far-field velocity. On E800 it reproduces the original base byte for byte.
+  \item \textbf{Ramps and rate steps:} \file{make\_plunge.sh <dst> <dA> <Tp>} and \file{make\_ratestep.sh <dst> <dA> <tau>} write
+        the coded $v(t)$ into the far-field condition and the body-force model from one template and stop unless the two
+        copies agree; an alternative base is selected with \texttt{SRC=}.
+  \item \textbf{Meshes:} \file{ell\_mesher.py --nnu --nmu -r --h1-coef [--inner R0 N0]}. With \texttt{--inner}, the first
+        $N_0$ radial steps are exactly those of the $(R_0,N_0)$ mesh and the remaining steps grow geometrically from the last
+        inner step out to the new radius (R100: 17 steps, ratio $1.008$ against $1.013$ inside).
+\end{itemize}
+
+\subsection{Solver-specific work-arounds}
+
+\begin{itemize}
+  \item \textbf{Decomposition of coded boundary conditions.} \texttt{decomposePar} (v14) crashes in the destructor of a coded
+        function inside a boundary condition, after writing that field, so later fields are never decomposed.
+        \file{decompose\_coded.sh} stashes the coded block (outside \file{0/}), decomposes with its $t=0$ value, and writes the
+        block back into every processor's field; this is valid because the coded value equals $(1,0,0)$ until $t_0>0$. Every
+        processor file is then checked (binary files, so \texttt{grep -a}).
+  \item \textbf{Function-object files are overwritten, not appended,} when v14 restarts at a time whose output directory
+        exists; the runner moves such directories aside first. Per-step solver logs are kept as a complete backup of the
+        force history (one ramp record was recovered from its log to $5\times10^{-7}$).
+  \item \textbf{Force precision:} 12 significant digits for rate steps.
+\end{itemize}
+
+\subsection{Run control}
+
+\file{run\_plunge.sh} runs a case in phases of fixed time step, each restarting from the latest write, with a Courant
+watchdog that kills a phase if the maximum Courant number exceeds a limit. It sets \texttt{startFrom latestTime} itself
+(trusting the case file once restarted a ramp from $t=0$). An optional \texttt{PHASES="dt:end:writeInterval:beginTime ..."}
+replaces the default schedule.
+
+\paragraph{Write times.} With \texttt{writeControl runTime}, OpenFOAM writes when $\lfloor(t-t_b+\Delta t/2)/\Delta t_w\rfloor$
+increases, where $t_b$ is \texttt{beginTime}, read from the control dictionary if present and otherwise carried through
+restarts. Setting $t_b=0.1$ therefore places writes at times measured from the motion start, across phases. A phase must end
+on a write time, or the next phase silently restarts from an earlier one. The R100 schedule is
+\texttt{5e-4:1.1:0.01:0}, \texttt{1e-3:2:1.9:0.1}, \texttt{2.5e-3:11.1:1:0.1}, \texttt{2.5e-3:100.1:10:0.1}; a short emulation of
+the write rule confirms exactly 130 writes ($0.01,\dots,1.10$; $2.0$; $2.1,\dots,11.1$; $20.1,\dots,100.1$) with every phase end
+among them. Because the written fields include the previous time level and the previous step size, a restart at unchanged
+time step keeps the second-order scheme intact.
+
+\subsection{Post-processing}
+
+Force records from restarts are concatenated, sorted in time, and the last sample at each duplicated time kept. Lift is
+rotated into wind axes by \eqref{eq:windaxes} with the instantaneous angle.
+
+\subsection{Computing}
+
+Runs were distributed over a six-core workstation (6 MPI ranks), an eight-core workstation and a cloud virtual machine with
+eight virtual cores (8 ranks each), and, for some ramps, a cloud notebook. All used the identical OpenFOAM build; earlier
+tests showed different OpenFOAM versions differing by $\sim4\times10^{-7}$ in $C_L$, so every comparison here is within one
+version. Typical costs: $0.6$--$2.5$\,s per time step depending on mesh and machine; a rate step took 4--8 hours.
+
+%----------------------------------------------------------------------------------------------------------------------
+\section{Derivations}
+
+\subsection{The rate-step reading as a moving average}
+Writing $w(\sigma)=\vdd(t_0+\tau/2+\sigma)/\vd_0$, a bump of unit area supported on $|\sigma|\le\tau/2$, \eqref{eq:slope} becomes
+\begin{equation}
+  \frac{1}{\vd_0}\frac{\dd C_L}{\dd t}=\int\Ac(u-\sigma)\,w(\sigma)\dd\sigma,\qquad u=t-t_0-\tau/2 ,
+\end{equation}
+a weighted average of $\Ac$ over $[u-\tau/2,u+\tau/2]$. Since $w$ is symmetric, the error of the reading is
+$\tfrac12\Ac''(u)\int\sigma^2w\dd\sigma=O(\tau^2\Ac'')$, which is why readings with different $\tau$ agree once
+$u$ exceeds about $\tau$.
+
+\subsection{The image vortex}
+\label{app:image}
+For a point vortex $\Gamma$ at $z_0$ inside a circle $|z|=R$ with no normal flow, the circle theorem gives the complex
+potential $w=\frac{-\mathrm i\Gamma}{2\pi}\left[\ln(z-z_0)-\ln(z-R^2/\bar z_0)\right]$: an image $-\Gamma$ at $R^2/\bar z_0$.
+At the centre, with $z_0=d$ real, the induced velocity is
+$\frac{\Gamma}{2\pi}\left(\frac1d-\frac{1}{R^2/d}\right)=\frac{\Gamma}{2\pi}\left(\frac1d-\frac d{R^2}\right)$, vanishing at
+$d=R$.
+
+\subsection{The exact Wagner function}
+\label{app:wagner}
+Equation~\eqref{eq:wagnerexact} is evaluated with $F(k)=\mathrm{Re}\,[H_1^{(2)}/(H_1^{(2)}+\mathrm iH_0^{(2)})](k)$ from Hankel
+functions. The integral is split at $k=1$: below, ordinary adaptive quadrature; above, $F$ is written as $\tfrac12+(F-\tfrac12)$
+and both parts are integrated with QUADPACK's routine for Fourier integrals on a semi-infinite range (\texttt{scipy.integrate.quad}
+with \texttt{weight='sin'}). The function is tabulated at 1201 points, $s=10^{-5}$ to $10^4$ (log-spaced), and interpolated in
+$\ln s$; interpolation agrees with direct quadrature to $10^{-6}$. Checks: $\phi(0^+)=0.50001$, $\phi\to1$, and
+$u\,(1-\phi)=0.5014$ at $u=3000$, consistent with the asymptote $1-\phi\to1/s$. Compared with it, Garrick's
+$(s+2)/(s+4)$ (whose deficit is $2/(s+4)$, so $u\,D\to1$) is exact to $10^{-5}$ for $u\le0.1$ but $2\%$ low at $u=5$--$10$ and has
+twice the asymptotic tail; Jones's fit is within $1.1\%$ for $u\le40$ but decays exponentially. Code:
+\file{analysis/wagner\_exact.py}.
+
+%----------------------------------------------------------------------------------------------------------------------
+\section{Data and scripts}
+
+All paths are under \file{Thesis/moving\_airfoil/} unless stated.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{0.48\textwidth}X}
+\toprule
+file & role \\
+\midrule
+\file{analysis/plunge\_data.py} & loads force records; wind-axis lift \\
+\file{analysis/superposition\_check.py} & convolution-consistency test \\
+\file{analysis/deconvolve.py} & ramp deconvolution $\to$ \file{analysis/deconv/A.dat} \\
+\file{analysis/report\_figs.py}, \file{method\_figs.py} & ramp figures, fixed-$m$ refits \\
+\file{analysis/early\_kernel.py}, \file{early\_fit\_variants.py} & rate-step readings and combined fits \\
+\file{reports/early\_kernel/make\_figs.py} & rate-step figures \\
+\file{reports/paper/make\_paper\_figs.py} & new figures and numbers of this paper (mesh, linearity, mesh checks,
+self-similar test, late tail) \\
+\file{analysis/tail\_limit.py} & long records against the steady solution \\
+\file{analysis/wagner\_exact.py} & exact Wagner function (tabulated) \\
+\file{analysis/predict\_harmonic.py}, \file{predict\_pitch.py} & frequency response and pre-registered predictions \\
+\file{ratestep*/}, \file{matrix*/} & simulation records \\
+\file{domain/plunge\_da0.5\_Tp0.5\_R100} & the 100-chord run \\
+\url{static_airfoil/zero_thickness_plate/ell_mesher.py} & mesh generator \\
+\url{static_airfoil/zero_thickness_plate/PITCHUP_DESIGN.md} & full run log \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+%----------------------------------------------------------------------------------------------------------------------
+\begin{thebibliography}{99}
+\bibitem[Batchelor(1967)]{Batchelor1967} G.~K. Batchelor. \emph{An Introduction to Fluid Dynamics}. Cambridge University Press, 1967.
+\bibitem[Eldredge et~al.(2026)]{Eldredge2026} J.~D. Eldredge, D.~I. Pullin and J.~E. Sader. Detachment of the trailing-edge vortex
+  from a flat plate that moves impulsively in a fluid. \emph{J. Fluid Mech.} 1044, R4, 2026.
+\bibitem[Garrick(1938)]{Garrick1938} I.~E. Garrick. On some reciprocal relations in the theory of nonstationary flows. NACA Report 629, 1938.
+\bibitem[Graham(1983)]{Graham1983} J.~M.~R. Graham. The lift on an aerofoil in starting flow. \emph{J. Fluid Mech.} 133, 413--425, 1983.
+\bibitem[Hansen(1998)]{Hansen1998} P.~C. Hansen. \emph{Rank-Deficient and Discrete Ill-Posed Problems}. SIAM, 1998.
+\bibitem[Jones(1938)]{Jones1938} R.~T. Jones. Operational treatment of the nonuniform-lift theory in airplane dynamics. NACA Report 667, 1938.
+\bibitem[Leishman(2006)]{Leishman2006} J.~G. Leishman. \emph{Principles of Helicopter Aerodynamics}, 2nd ed. Cambridge University Press, 2006.
+\bibitem[Pullin(1978)]{Pullin1978} D.~I. Pullin. The large-scale structure of unsteady self-similar rolled-up vortex sheets.
+  \emph{J. Fluid Mech.} 88, 401--430, 1978.
+\bibitem[Pullin \& Wang(2004)]{PullinWang2004} D.~I. Pullin and Z.~J. Wang. Unsteady forces on an accelerating plate and application to
+  hovering insect flight. \emph{J. Fluid Mech.} 509, 1--21, 2004.
+\bibitem[Theodorsen(1935)]{Theodorsen1935} T. Theodorsen. General theory of aerodynamic instability and the mechanism of flutter.
+  NACA Report 496, 1935.
+\bibitem[Wagner(1925)]{Wagner1925} H. Wagner. \"Uber die Entstehung des dynamischen Auftriebes von Tragfl\"ugeln. \emph{Z. Angew. Math.
+  Mech.} 5(1), 17--35, 1925.
+\bibitem[Weller et~al.(1998)]{Weller1998} H.~G. Weller, G. Tabor, H. Jasak and C. Fureby. A tensorial approach to computational
+  continuum mechanics using object-oriented techniques. \emph{Comput. Phys.} 12(6), 620--631, 1998.
+\bibitem[A3 note(2026)]{A3note} Static lift of the zero-thickness plate at $\Re=500$: cubic at the origin. Internal note \url{static_airfoil/zero_thickness_plate/A3_RE500.md}, 19 October 2026.
+\bibitem[Design log(2026)]{Pitchup} Small-amplitude ramp design and run log. Internal note \url{static_airfoil/zero_thickness_plate/PITCHUP_DESIGN.md}, October--December 2026.
+\end{thebibliography}
