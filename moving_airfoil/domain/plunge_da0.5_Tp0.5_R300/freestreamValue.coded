@@ -1,0 +1,16 @@
+freestreamValue
+{
+    type            timeFunction;
+    function
+    {
+        type            coded;
+        name            plungeFreestream;
+        code            #{
+            const scalar V  = tan(0.5*3.14159265358979324/180);   // U*tan(dA), dA = 0.5 deg
+            const scalar Tp = 0.5, t0 = 0.1;
+            const scalar xr = min(max((x - t0)/Tp, 0.0), 1.0);
+            const scalar s  = xr*xr*xr*(6*xr*xr - 15*xr + 10);           // smootherstep
+                    return vector(1, V*s, 0);
+                #};
+    }
+}
