@@ -1,0 +1,32 @@
+FoamFile { version 2.0; format ascii; class dictionary; location "constant"; object fvModels; }
+
+// Plunge ramp solved in the PLATE FRAME (PITCHUP_DESIGN.md, route A), static mesh.  The plate moves at
+// (0, -V*s(t)) in the inertial frame, so in its frame every fluid particle feels the fictitious force
+// (0, +V*sdot): the far-field fluid accelerates with the turning freestream (1, V*s).
+// SIGN (corrected 2026-10-25 after the first run gave NEGATIVE lift): v14's acceleration::add does
+// source -= V*rho*a, a = [velocity(t) - velocity(t-dt)]/dt.  fvMatrix stores explicit terms NEGATED (the
+// fvm::Su convention), so the model applies body force +a, NOT -a.  "velocity" is therefore the velocity the
+// far-field fluid is being given in this frame, (0, +V*s) -- the same as the freestream's y component.
+// Without this force the far-field fluid could only be accelerated by a pressure gradient p = -V*sdot*y, which
+// freestreamPressure (p = 0 on the outflow arc) forbids.
+
+frameAcceleration
+{
+    type            acceleration;
+    cellZone        all;
+    U               U;
+
+    velocity
+    {
+        type    coded;
+        name    plungeFrameVelocity;
+        code
+        #{
+            const scalar V  = tan(0.5*3.14159265358979324/180);   // U*tan(dA), dA = 0.5 deg
+            const scalar Tp = 0.1, t0 = 0.1;
+            const scalar xr = min(max((x - t0)/Tp, 0.0), 1.0);
+            const scalar s  = xr*xr*xr*(6*xr*xr - 15*xr + 10);           // smootherstep
+            return vector(0, V*s, 0);
+        #};
+    }
+}
