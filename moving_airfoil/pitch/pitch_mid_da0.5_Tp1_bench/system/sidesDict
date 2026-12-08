@@ -1,0 +1,15 @@
+FoamFile { version 2.0; format ascii; class dictionary; object sidesDict; }
+    sides
+    {
+        type            surfaces;
+        libs            ("libsampling.so");
+        surfaceFormat   raw;
+        interpolationScheme cell;
+        fields          (p);
+        surfaces
+        {
+            upper { type patch; patches (plate_upper); interpolate false; }
+            lower { type patch; patches (plate_lower); interpolate false; }
+        }
+    }
+

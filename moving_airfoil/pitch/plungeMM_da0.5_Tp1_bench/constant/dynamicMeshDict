@@ -1,0 +1,40 @@
+FoamFile { format ascii; class dictionary; location "constant"; object dynamicMeshDict; }
+
+// Mid-chord pitch ramp (PITCH_DESIGN.md), inertial frame: the whole mesh rotates rigidly about the pivot.
+//   theta(t) = dA * S((t - t0)/Tp),  S = smootherstep x^3(6x^2 - 15x + 10),  nose UP.
+// Twin of the plate-frame plunge ramp with the same dA, Tp, t0 (v(t) = tan(theta) there).
+// sixDoFMotion: rotation = XYZ Euler angles, read in DEGREES (units::degrees, v14 sixDoFMotion.C).
+// Sign: negative yaw about +z = nose up against the fixed +x freestream (as Sept/eldredgeramp).  CHECKED with
+// moveMesh before any run (see PITCH_DESIGN.md §6).
+
+mover
+{
+    type            motionSolver;
+    motionSolver    solidBody;
+    libs            ("libpointMeshMovers.so");
+    cellZone        internal;
+
+    solidBodyMotionFunction sixDoFMotion;
+
+    CofG        (0.5 0 0);              // pivot: mid-chord (plate spans x = 0..1)
+    rotation    constant (0 0 0);
+
+    // VALIDATION (PITCH_DESIGN.md §4): the SAME case, translated instead of rotated: plunge h with
+    // hdot = -V*S((t - t0)/Tp), V = tan(0.5 deg), Tp = 1 -> must reproduce the plate-frame twin matrix_cfdtest/plunge_da0.5_Tp1.
+    translation
+    {
+        type    coded;
+        name    smootherstepPlungeMM;
+        code
+        #{
+            const scalar V  = tan(0.5*3.14159265358979324/180);
+            const scalar Tp = 1, t0 = 0.1;
+            const scalar xr = (x - t0)/Tp;
+            scalar h;
+            if (xr <= 0)      h = 0;
+            else if (xr <= 1) h = V*Tp*(pow6(xr) - 3*pow5(xr) + 2.5*pow4(xr));
+            else              h = V*(Tp/2 + (x - t0 - Tp));
+            return vector(0, -h, 0);
+        #};
+    }
+}
