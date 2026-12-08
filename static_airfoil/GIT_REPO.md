@@ -5,8 +5,9 @@ copied by hand into a separate, clean repository:
 
 - **Local:** `/home/raji/Research/Repositories/viscous-wagner`
 - **Remote:** `git@github.com:Imdadullah-Raji/viscous_wagner.git` (public), branch `main`
-- **Copied:** scripts, notes and the figures the notes use. **Not copied:** fields, force histories,
-  meshes, logs, PDFs. Those stay here.
+- **Copied:** scripts, notes, figures, script outputs, report PDFs, and **since 2026-12-08 every case's
+  dictionaries and force history** (see "Simulation data" below). **Not copied:** fields, surface samples,
+  meshes, logs. Those stay here.
 
 The history on GitHub is fixed. **Add new commits on top; never rewrite or force-push.**
 
@@ -66,6 +67,40 @@ Some files differ from the workspace on purpose. All others are byte-identical c
 **OpenFOAM dictionaries without an extension** (`zero_thickness_plate/createBafflesDict`,
 `fvSolution.tight`) are inputs the scripts copy into cases; the check below does not list them, so
 look for them by hand.
+
+## Simulation data (since 2026-12-08, at the user's request)
+
+The user asked for "all the simulation files, reports and results (excluding fields)", with commits that
+follow the history. Built by `repo_tools/collect.py` and `repo_tools/build_commits.py` in the workspace.
+They are **not** in the repo, because their redaction table contains the names it removes.
+
+- **Per case** (any folder with `system/controlDict`, except the Drive staging mirror `moving_airfoil/sync_stage/`):
+  - `system/*`;
+  - `constant/*` without `polyMesh/`, `dynamicCode/`, written fields (`C`, `V`, ...) or files over 200 kB;
+  - `0/*` text fields without `phi`/`*_0`. A nonuniform list (a mapped initial field) is replaced by a uniform
+    placeholder with a comment, so the boundary conditions stay. Binary `0/` fields are skipped;
+  - small text files at the case root (e.g. `freestreamValue.coded`, `DONE`, notes), without logs and pidfiles;
+  - `postProcessing/forceCoeffs/<t>/forceCoeffs.dat` and `forces_from_log*.dat`, as `.gz`
+    (`gzip -9`, no name, mtime 0, so the output is reproducible).
+- Loose force files outside cases go in the same way: `frame_Tp0.1_clean/`, `recovered_Tp1/`, `pull_dt*/`.
+- Left out: `pull_frame_final/` (aborted restart), `pull_test*/` (fields only), `paper_bak_*/` (backups),
+  the third-party `eldredge2026.pdf`, LaTeX build files, and the `.npz` copies of the blind predictions
+  (already in as `.dat.gz`).
+- **Commits:** one per research step, each dated to its step (`GIT_AUTHOR_DATE` = `GIT_COMMITTER_DATE`).
+  - "Data behind ..." (D1-D9) holds the cases of steps already in the history, from 2026-09-09 to 2026-10-20.
+  - Then come the steps since 2026-10-20, in order (onset, plunge data, tail limit, rate steps, domain R100,
+    exact Wagner, mesh checks, R300, linear range, paper, early resolve, pitch).
+- `.gitignore` still ignores `postProcessing/` and `*.pdf`, so new data must be added with `git add -f`
+  (as the build does). That keeps stray outputs out.
+- More redaction:
+  - folder names that contain the second machine's host name become `matrix_B/`, `ratestep_B/` and
+    `tight/B_ext.sh`, and so do the references to them in the text;
+  - in text: the bare machine name becomes "machine B" (notes) or `$HOST_B` (scripts), the friend's login
+    becomes `$USER_B`, and the rclone remote becomes `$DRIVE_REMOTE`. LaTeX `\nabla` is left alone.
+  - The build greps every staged line and file name for the login, the e-mail, the host, the friend's name and
+    the rclone remote, and stops on a hit.
+- Results still only on remote machines when this was built: the F2 rate step (running on cfd-test) and the
+  E1120 rate step's forces. Add each as its own commit when it is pulled.
 
 ## What goes in
 

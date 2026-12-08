@@ -76,6 +76,26 @@ The commit history follows the research decisions in order.
    predicts the fifth to 1e-4, and the circulatory lift is 15–41 % below Wagner's while settling
    faster. Blind predictions for a sinusoidal plunge and for pitch ramps were written before those
    runs (`moving_airfoil/README.md`, `moving_airfoil/analysis/DECONVOLUTION_REPORT.md`).
+   - Continued to t = 100, the transient lift settles 8e-4 above the SIMPLE value: a fixed point of the transient
+     solver, not an overshoot (`PITCHUP_DESIGN.md`).
+
+6. **Early December: the early kernel, the far field and the linear range.**
+   - **Rate steps** (plunge acceleration switched on and held) read the circulatory kernel directly, free of the
+     added mass, down to t = 0.0075. It rises steeply below t ≈ 0.05; its limit as t → 0 is open
+     (`moving_airfoil/reports/early_kernel/`).
+   - **The far field.** On a 30-chord domain the late tail is the boundary's doing. Runs on 100- and 300-chord
+     domains with the same near field put the steady error at −0.363/R, and the domain correction to the deficit
+     at first order in t/R. Unbounded, the deficit decays like Wagner's 1/t scaled by about 0.77.
+   - **The exact Wagner function** replaces Jones and Garrick (`moving_airfoil/analysis/wagner_exact.py`).
+   - **Linear range:** the frozen 0.5° kernel predicts the lift to 1, 2 and 5 % up to 3.4°, 4.5° and 6.2°
+     (`moving_airfoil/LINEAR_RANGE_DESIGN.md`).
+   - **Paper draft:** `moving_airfoil/reports/paper/`.
+
+7. **December: resolving t → 0, and pitch.**
+   - Wall-refined meshes F1 and F2 at dt = 1e-6 read the kernel down to t = 3e-4
+     (`moving_airfoil/EARLY_RESOLVE_DESIGN.md`). F2 is still running.
+   - **Pitch about mid-chord** against its plunge twin. Early in the ramp the pitch carries less lift than the
+     twin, where the inviscid three-quarter-chord rule requires more (`moving_airfoil/PITCH_EARLY_REPORT.md`).
 
 Where each idea and hypothesis came from (the user, ChatGPT, Claude) is in
 [`HYPOTHESIS_PROVENANCE.md`](HYPOTHESIS_PROVENANCE.md).
@@ -90,9 +110,13 @@ static_airfoil/       NACA sections: drivers (*.sh), meshing/, analysis/, lsb/, 
                       zero_thickness_plate/ (meshers, sweep and tight re-convergence drivers)
 plate_case/           thick flat plate: plate_mesher.py, run_sweep.py, run_batch.sh, analysis/,
                       sample_cases/
-moving_airfoil/       zero-thickness plate in plunge: case drivers, sample_cases/, analysis/
-                      (deconvolution into the viscous indicial function, blind predictions)
+moving_airfoil/       zero-thickness plate in plunge and pitch: case drivers, sample_cases/, analysis/
+                      (deconvolution into the viscous indicial function, blind predictions),
+                      matrix*/ (plunge ramps), ratestep*/ (rate steps), domain/ (R = 100, 300),
+                      linrange/ (2-8 deg), pitch/, reports/ (early kernel, paper)
 ```
+
+Folders named `matrix_B/` and `ratestep_B/` hold runs from the second machine ("machine B").
 
 `static_airfoil/CLAUDE.md` is the working reference: commands, the staging contract, why the angle
 is set by rotating the freestream, and which settings were measured rather than guessed.
@@ -102,10 +126,16 @@ C_L histories and spectra, the eigenvalue onset, the LASSO and Legendre fits, th
 the LSB streamlines and skin friction (`static_airfoil/lsb/figs/`). They live next to the notes, mostly
 in `static_airfoil/analysis/figs/`.
 
-**Not included:** fields, raw force histories, meshes (they regenerate from `mesher.py` and
-`plate_mesher.py`), logs and PDFs. These stay in the working tree at `/home/raji/Research/Thesis`. The exception is
-`moving_airfoil/analysis/`: its small result files (the fitted kernel, the fit's input lift records,
-and the gzipped blind predictions) are included, because they are the results.
+**Simulation data (since 2026-12-08):** every case folder is included with its dictionaries
+(`system/`, `constant/` without the mesh, and `0/` with the boundary conditions; a mapped nonuniform
+initial field is replaced by a uniform placeholder) and its force history,
+`postProcessing/forceCoeffs/<start time>/forceCoeffs.dat.gz`. Read a history with
+`zcat` or `numpy.loadtxt`. A restarted run has one file per restart time; keep the last sample at each
+time. Script outputs (tables, fits) and the compiled report PDFs are included too.
+
+**Not included:** fields, surface samples, meshes (they regenerate from `mesher.py`,
+`plate_mesher.py` and `ell_mesher.py`) and logs. These stay in the working tree at
+`/home/raji/Research/Thesis`.
 
 ## Machines and OpenFOAM versions
 
@@ -134,6 +164,10 @@ control.
 - **The 2026-10-09 folder move was replayed.** Files it edited are committed first with their
   original paths; the replacements were reversed exactly and checked by re-applying them. The move
   is then one commit.
+- **The simulation data were added on 2026-12-08**, on top of the existing history (which is never rewritten).
+  There is one commit per research step, each dated to its step: "Data behind ..." commits for steps already in
+  the history (September to 2026-10-20), then the steps since then, in order. A data commit's date is therefore
+  earlier than the commit before it in the log.
 
 **Authorship.** Every commit message ends with an "Authorship" list.
 - *Claude-generated:* written by Claude Code agents running Claude Opus 5.5. This covers most drivers, analysis scripts
