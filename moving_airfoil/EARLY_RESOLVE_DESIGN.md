@@ -1,6 +1,6 @@
 # Resolving the early kernel: singular or finite at u → 0? Test design
 
-2026-12-08 02:38: **F1 DONE** (analysis/early_resolve.py); **F2 full run RUNNING on cfd-test** (`~/cases/ztp_ratestep/rs_da0.5_tau2e-4_F2`, 8 ranks, F2.pid). Earlier status (12-07 17:00): **F1 production rate step RUNNING on cfd-test** (`~/cases/ztp_ratestep/rs_da0.5_tau2e-4_F1`, 8 ranks --oversubscribe, `PHASES="1e-6:0.0202:0.0202"`, pidfile F1.pid, log F1.run.log; ~1.5 s/step, ETA ~8–9 h). Local F1 bench: 1.87 s/step (500 steps, max Co 0.014). F2: mapFields from E800 segfaulted; re-mapped from converged F1 (`_mapsrc_F1`), chain `ell_wallref/run_early_F2.sh` (log early_F2.log, pid early_F2.pid) running on local since 16:50: steady → frame base → rate step → 500-step bench. F2 production machine not chosen. The user chose u = 0.02 as the end and the
+2026-12-08 06:06: **F2 DONE**; results and verdict in §7. Earlier: 2026-12-08 02:38: **F1 DONE** (analysis/early_resolve.py); **F2 full run RUNNING on cfd-test** (`~/cases/ztp_ratestep/rs_da0.5_tau2e-4_F2`, 8 ranks, F2.pid). Earlier status (12-07 17:00): **F1 production rate step RUNNING on cfd-test** (`~/cases/ztp_ratestep/rs_da0.5_tau2e-4_F1`, 8 ranks --oversubscribe, `PHASES="1e-6:0.0202:0.0202"`, pidfile F1.pid, log F1.run.log; ~1.5 s/step, ETA ~8–9 h). Local F1 bench: 1.87 s/step (500 steps, max Co 0.014). F2: mapFields from E800 segfaulted; re-mapped from converged F1 (`_mapsrc_F1`), chain `ell_wallref/run_early_F2.sh` (log early_F2.log, pid early_F2.pid) running on local since 16:50: steady → frame base → rate step → 500-step bench. F2 production machine not chosen. The user chose u = 0.02 as the end and the
 finer mesh (F2) planned from the start.
 
 ### Build state (2026-12-07 11:25)
@@ -110,6 +110,82 @@ Reynolds number, not part of this test.
 - Replace the "open" statement in sec_late (scaling) and sec_early (shape of the early rise) with the verdict.
 - Add F1/F2 to the mesh table.
 - Extend the readings table (tab:readings) and the early-time panel of fig:scaling down to u_min.
+
+## 7. Results (2026-12-08; F2 finished on cfd-test at 06:06, 20,200 steps, max Co 0.022)
+
+Data: `ratestep/rs_da0.5_tau2e-4_F{1,2}_cfdtest`. Readings from `analysis/early_resolve.py`.
+
+| u | F1 | F2 | F2/F1 − 1 | p(u) F1 | p(u) F2 |
+|---|---|---|---|---|---|
+| 3e-4 | 25.01 | 22.10 | −11.6 % | 0.45 | 0.36 |
+| 5e-4 | 19.59 | 18.18 | −7.2 % | 0.51 | 0.41 |
+| 1e-3 | 13.57 | 13.23 | −2.5 % | 0.55 | 0.50 |
+| 2e-3 | 9.173 | 9.134 | −0.43 % | 0.57 | 0.56 |
+| 3e-3 | 7.260 | 7.255 | −0.07 % | 0.58 | 0.56 |
+| 1e-2 | 3.656 | 3.658 | +0.04 % | 0.54 | 0.55 |
+| 0.0195 | 2.609 | 2.608 | −0.02 % | | |
+
+**Check 1, overlap.** F1 and F2 agree with each other to 0.04 % for u ≥ 5e-3, and lie 0.2–0.3 % below E800 R5 at
+u = 0.015–0.02. They are 1.3–1.6 % *above* W2 R10. The premise of the check (W2 and E1120 are the converged values) was
+wrong: W2 R10 is the low outlier, as F1 had already shown. E1120 R10 forces are still on the remote and were not compared.
+
+**Check 2, convergence.** Fails at 3e-4 (−11.6 %) and 1e-3 (−2.5 %); passes at 2e-3 (−0.43 %) and 3e-3 (−0.07 %).
+Interpolating, the 1 % line is at u ≈ 1.5e-3, so **u_min ≈ 1.5e-3**, not 3e-4. F2 has 8 cells across √(νu) at
+u = 3e-4 and is still 12 % off F1, so the wall-normal resolution of the diffusion layer is not obviously what is missing;
+F1 → F2 also shrinks the edge (first wake) cells by 4×, and the two cannot be separated with these meshes.
+
+**Check 3, decision at u_min ≈ 1.5e-3.** On F2, p = 0.53–0.62 over u = 2e-3 to 1e-2 (0.7 decade). By the letter of the
+rule that is "consistent with a singular start". But the rule was set for u ≈ 3e-4, where the two candidate forms differ
+by 40 %; at 1.5e-3 they differ by about 10 %, and the same exponent range was already seen on E800. Below u_min the
+refinement lowers Â_c and lowers p (0.45 → 0.36 at 3e-4), i.e. it moves *toward* a finite start. **Verdict: the
+t → 0 limit is still open; the test resolved the kernel down to u ≈ 1.5e-3, not 3e-4.** The pre-registered "next τ = 5e-5
+on F2" branch does not apply (it assumed F1 and F2 agree at 3e-4); the next step would be a third mesh, and one that
+separates wall-normal from edge refinement.
+
+## 8. Early-time amplitude linearity (fixed before the run, 2026-12-08)
+
+**Why.** Every early-kernel rate step ran at 0.5°. Linearity was tested at early times only with R10L/R10 (E800), which
+covers u ≥ 0.015, where the two agree to about 1e-4. The steep rise lives at u = 2e-4–0.015 and has never been tested in
+amplitude. Graham (JFM 133, 1983) shows that sharp-edge starting flow can carry a non-analytic, amplitude-dependent early
+term (∝ (sin α)^{5/3} t^{-1/3} for an impulsive start); his analysis says a rate step should not have one (convection
+dominates and the circulatory lift grows linearly in t), but that is inviscid and untested here.
+
+**Run.** `ratestep/rs_da1_tau2e-4_F2`: the F2 rate step at Δα = 1°, otherwise byte-identical to the 0.5° F2 case
+(same mesh, τ = 2e-4, dt = 1e-6, t0 = 1e-4, 8 ranks on cfd-test, to t = 0.0202). Launched 2026-12-08 15:39 local
+(cfd-test, `~/cases/ztp_ratestep`, pidfile F2L.pid, log F2L.run.log). The 0.5° twin took 34,000 s (9.4 h) on the same machine, so expect about 01:15 on 12-09.
+
+**Analysis.** `analysis/early_linearity.py`: d(u) = Â(1°)/Â(0.5°) − 1, each reading divided by its own hold rate.
+
+**Decision rule.**
+| result | verdict |
+|---|---|
+| \|d\| ≤ 1e-3 for all u in [3e-4, 0.015], joining R10L's ~1e-4 at 0.015 | **linear** at early times: the kernel (and its open u → 0 limit) is a linear object |
+| \|d\| > 1e-3 somewhere, growing as u falls | **nonlinear early term**; next: a 2° twin, to measure how d scales with amplitude (α² = analytic cubic; α^{2/3} = Graham-type non-analytic) |
+
+The comparison is on one mesh, so it tests the linearity of the discrete system: the 12 % mesh error at u = 3e-4 is common to
+both runs and cancels to first order.
+
+### 8.1 Result (2026-12-09): LINEAR
+
+The 1° run finished cleanly (t = 0.0202, max Co 0.022) and is in `ratestep/rs_da1_tau2e-4_F2_cfdtest`.
+
+| u | 2e-4 | 3e-4 | 5e-4 | 1e-3 | 2e-3 | 5e-3 | 0.01 | 0.019 |
+|---|---|---|---|---|---|---|---|---|
+| d = Â(1°)/Â(0.5°) − 1 (h = 1e-5) | −1.3e-4 | +4.6e-4 | +9.0e-4 | +1.3e-4 | −2.6e-4 | −2.8e-4 | −1.25e-3 | +4.5e-4 |
+| lift increment since end of rise, rel. diff | | | +1.4e-4 | +3.2e-4 | +1.2e-4 | −7.0e-5 | −7.7e-5 | −6.1e-5 |
+
+- The readings at the tabulated ages agree to better than 1e-3. The one exception is u = 0.01, at 1.25e-3, which is a noise point. The increment column carries no differencing noise and agrees to 3e-4 or better everywhere. C_L/v̇₀ agrees to 5e-6.
+- Some isolated spikes in d go up to 4e-2 at u ≥ 1e-3. They are **differencing noise, not physics**:
+  - Â ≈ 3–5 there, so a 1e-6 wiggle in C_L becomes about 2 % in a central difference with h = 1e-5.
+  - The spikes shrink as the stencil widens: max|d| on [5e-3, 0.019] is 6.2e-2 at h = 1e-5, 5.5e-3 at h = 1e-4, and 7.3e-4 at h = 5e-4.
+- d shows no trend as u falls: it does not grow toward u → 0.
+
+**Verdict:** the early-time response is linear in amplitude to about 1e-3, from u = 2e-4 up to 0.02. With R10L/R10 (about 1e-4 for
+u ≥ 0.015), this gives **linearity in amplitude over the whole record, from u = 2e-4 to the final value, at Δα ≤ 1°**. No
+Graham-type non-analytic term is visible, consistent with his rate-step analysis. The 2° twin is not needed.
+
+Caveat for the paper: below u ≈ 1.5e-3 the kernel *value* is not mesh-converged (§7). Linearity is shown on the F2
+discretisation, and the mesh error cancels between the twins.
 
 ## Open decisions (user)
 
