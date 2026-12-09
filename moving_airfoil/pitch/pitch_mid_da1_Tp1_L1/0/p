@@ -1,0 +1,47 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  14
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       volScalarField;
+    location    "10000";
+    object      p;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 2 -2 0 0 0 0];
+
+internalField   uniform 0 /* nonuniform in the run; values not kept */
+;
+
+boundaryField
+{
+    farfield
+    {
+        type            freestreamPressure;
+        freestreamValue uniform 0;
+        supersonic      false;
+        value           uniform 0 /* nonuniform in the run; values not kept */
+;
+    }
+    frontAndBack
+    {
+        type            empty;
+    }
+    plate_upper
+    {
+        type            zeroGradient;
+    }
+    plate_lower
+    {
+        type            zeroGradient;
+    }
+}
+
+
+// ************************************************************************* //
