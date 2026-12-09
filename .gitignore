@@ -10,3 +10,6 @@ __pycache__/
 .vscode/
 *.orig
 *.bak
+
+# Local agent handover note (unredacted; never commit)
+HANDOVER.md
