@@ -145,13 +145,30 @@ Case: `moving_airfoil/pitch/pitch_mid_da0.5_Tp1` (decomposed for 6 ranks). Bench
        - Caveat: the twin was not re-run at dt 2.5e-4. Its dt sensitivity over this window is
          not measured; the moving-mesh translation (1.21 s/step, ~25 min) is the cheap check.
 
+6. **Linearity, L1 (2026-12-08, local, 2,052 s):** mid-chord pitch at Δθ = 1°, otherwise identical to the 0.5° bench, to
+   t = 0.3. Case `pitch/pitch_mid_da1_Tp1_L1`, script `analysis/pitch_linearity.py`.
+
+   | t | C_L(1°)/2 − C_L(0.5°) | relative to C_L | relative to the pitch−twin gap |
+   |---|---|---|---|
+   | 0.12 | −5.1e-7 | −3.6e-3 | 2.0e-2 |
+   | 0.15 | −3.7e-7 | −4.3e-4 | 2.6e-3 |
+   | 0.20 | −4.0e-7 | −1.2e-4 | 8.6e-4 |
+   | 0.25 | −3.8e-7 | −5.7e-5 | 4.8e-4 |
+   | 0.30 | −2.8e-7 | −2.6e-5 | 2.8e-4 |
+
+   - **Linear.** The difference is a near-constant −3 to −5e-7, already present at t = 0.12, where θ is only about 1e-6 rad.
+     A quadratic term would scale as θ², which is negligible there. So this is the solver floor, not nonlinearity. It is
+     40× below the translation check (1.25e-5).
+   - The pre-motion C_L (9.5e-9) is the same in both runs, so it is not a base offset.
+   - The pitch−twin gap scales with amplitude to 3e-4 by t = 0.3. So B can be measured at 0.5°.
+
 ## 5. Runs (Re 500, E800, Δθ = 0.5°, t₀ = 0.1, to t = 40)
 
 | id | motion | purpose | status |
 |---|---|---|---|
-| **P1** | mid-chord pitch ramp, T_p = 1 | held-angle check (§4.3) + blind test of the pre-registered prediction | case built |
+| **P1** | mid-chord pitch ramp, T_p = 1 | held-angle check (§4.3) + blind test of the pre-registered prediction | **done** 2026-12-09 (local, t = 40); results §8 |
 | P2 | mid-chord pitch ramp, T_p = 0.5 | blind test; stronger rate signal (mid-ramp +1.7e-2) | to build |
-| P3 | mid-chord pitch **rate step**, τ = 0.01, T_r = 0.5 | early B(u); its twin is the plunge rate step R10 | to build |
+| P3 | mid-chord pitch **rate step**, τ = 0.01, T_r = 0.5 | early B(u); its twin is the plunge rate step R10 | **done** 2026-12-09 05:15 (machine B, dt 5e-5 to 1.11, fields every 0.03 in machine B `$REMOTE_B_DIR/ztp_pitch`, forces pulled to `pitch/pitch_mid_rs_da0.5_tau0.01`); results §8 |
 | P4 | pitch about the quarter chord, T_p = 1 | **zero-parameter prediction** from A and the B of P1–P3 (linearity) | later |
 | P5 | combined pitch + plunge (translation + rotation in sixDoFMotion) | blind test that "any rigid motion" is predicted | later |
 
@@ -179,3 +196,124 @@ Case: `moving_airfoil/pitch/pitch_mid_da0.5_Tp1` (decomposed for 6 ranks). Bench
 - Local, 6 ranks: a few hours per run, assuming the measured s/step.
 - **Option:** after t₀ + T_p the mesh no longer moves. A restart with the mover removed, from the rotated
   `polyMesh/points` written at that time, would run at static cost. That needs its own check, so not for P1.
+
+## 8. Results, P1 + P3 (2026-12-09)
+
+Scripts: `analysis/pitch_ratestep.py` (P3 → B(u), saved to `analysis/pitch_B_P3.npz`) and `analysis/pitch_P1_full.py` (P1).
+
+**B(u) from P3.** ΔC_L = C_L,pitch − C_L,R10 = θ̇₀·B(u) while the rate is held (u < 0.5). Past the step-down,
+B(u) = ΔC_L/θ̇₀ + B(u − T_r), which extends B to u = 1.0. The same recursion on the twin's slope reproduces the
+deconvolved A_c to 0.2 %. Pre-motion |ΔC_L| is 4e-5.
+
+| u | 0.005 | 0.01 | 0.05 | 0.1 | 0.15 | 0.2 | 0.3 | 0.5 | 0.7 | 1.0 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| B(u) | −0.338 | −0.319 | −0.212 | −0.095 | +0.003 | +0.081 | +0.188 | +0.275 | +0.298 | +0.312 |
+| inviscid (b/2)·2πΦ(2u) | 0.787 | 0.789 | 0.805 | 0.823 | 0.840 | 0.857 | 0.888 | 0.943 | 0.991 | 1.051 |
+| a₀(u) = B/(b·A_c) | −0.12 | −0.17 | −0.22 | −0.10 | 0.00 | +0.07 | +0.14 | +0.178 | +0.180 | +0.175 |
+
+- B starts **negative**: the opposite sign to inviscid theory. It crosses zero at u ≈ 0.15 and is still well below inviscid at u = 1.
+- For u in [0.5, 1.0], a₀ is flat at 0.178 ± 2 %.
+
+**P1 (T_p = 1 ramp, to t = 40).**
+1. **Held-angle identity: passes.** max|ΔC_L| is 7.5e-5 on t ∈ [10, 40], within the 1e-4 limit. At t = 40 it is 6e-7, within 2e-5.
+2. **Blind test of the pre-registered ¾-rule prediction: FAILS.**
+   - In the ramp, the error reaches 8.9e-3, or 20.6 % of peak C_L. The allowance was 6.5e-4 (1.5 %).
+   - After the ramp the error reaches 1.4e-3, against an allowance of 1e-4.
+3. **Superposition, P3 → P1, with no fitting.** B ∗ θ̈ reproduces P1's ΔC_L over t ∈ [0.15, 1.1] to 2.7e-4, which is 5 % of the
+   gap and 0.6 % of peak C_L. The two-kernel model is linear and consistent across motions. That is a pass at the
+   level of the gap, though the error is not small.
+4. **Late B, rough.** Past the ramp, ΔC_L ≈ θ_f·B′(t − 0.6), because θ̇ is a narrow bump about its centroid. Integrating from B(1.0) gives:
+
+   | u | 1.5 | 2 | 3 | 5 | 10 | 20 | 39 |
+   |---|---|---|---|---|---|---|---|
+   | B | 0.34 | 0.38 | 0.44 | 0.51 | 0.58 | 0.62 | 0.64 |
+   | a₀ | 0.174 | 0.19 | 0.21 | 0.23 | 0.24 | 0.26 | 0.26 |
+
+   - This is an estimate: the ramp width (std 0.19) is not small compared with u ≲ 2.
+   - The domain (R = 30) affects A and B alike.
+   - A proper deconvolution of P1 with B fixed on [0, 1] is still to do.
+
+**§6 verdict.** a₀(u) runs from −0.22 to +0.26 over u ∈ [0.05, 39]. It is not constant within ±5 % over [0.1, 10].
+**No viscous ¾-type rule with one number exists at Re 500.** B(u) is a genuine second kernel. a₀ is negative early,
+holds a short plateau of about 0.18 for u in 0.5–1.5, and settles to about 0.26 late. In inviscid terms, the effective rule point moves from ¾ chord to about 0.63 c in the steady limit. The model C_L = A ∗ ẇ₀ + B ∗ θ̈ with
+tabulated B works: the P3 → P1 superposition holds to 5 % of the pitch gap.
+
+### 8.1 B(u) extracted on 0 < u < 40, compared with A_c (2026-12-09)
+
+`analysis/pitch_kernel_B.py` → `analysis/pitch_kernel_B.npz`, `analysis/figs/pitch_kernel_B.png`.
+- For u ≤ 1, B comes from P3. For u > 1, B is deconvolved from P1: 35 piecewise-linear nodes, B held fixed to P3 on u ≤ 1, and a weak curvature penalty.
+- The fit residual is 2.5e-5 rms, against a gap of 5.3e-3.
+- The result agrees with the rough B′-integration of §8 to about 1e-3.
+- B(39.9) = 0.640 and A_c(39.9) = 4.936, so the late ratio B/A_c = 0.130 (a₀ = 0.259). Inviscid: B/A_c = 0.25 (a₀ = ½).
+
+**k\* = argmin_k ‖B − k·A_c‖**, a₀ = k/b:
+
+| window, weight | k\* | a₀ | ‖B − k\*A‖/‖B‖ | cos(A, B) |
+|---|---|---|---|---|
+| u ∈ [0.1, 10], uniform u | 0.111 | 0.221 | 11 % | 0.994 |
+| u ∈ [0.1, 10], uniform ln u | 0.094 | 0.188 | 29 % | 0.958 |
+| u ∈ [0.01, 40], uniform ln u | 0.076 | 0.151 | 71 % | 0.706 |
+| u ∈ [1, 40], uniform u | 0.125 | 0.250 | 6 % | 0.998 |
+| u ∈ [0.5, 1.5] (plateau) | 0.088 | 0.176 | 3 % | 1.000 |
+
+How the windows behave:
+- Norms uniform in u are dominated by the long flat tail, so they look good.
+- Log-weighted norms expose the early sign difference.
+
+**What matters for lift** is the error when a single k replaces B in P1. The ΔC_L target is the pitch-minus-twin lift (max 5.3e-3):
+
+| | best k (a₀) | max error | % of max ΔC_L | % of peak C_L |
+|---|---|---|---|---|
+| single k, fit over the whole record | 0.082 (a₀ 0.164) | 3.4e-3 | 64 % | 7.9 % |
+| tabulated B | — | 2.4e-4 | — | 0.6 % |
+
+The ¾-type single-k model fails; the tabulated B passes.
+
+**P1 tail deconvolution: robustness (2026-12-09).**
+- Sweep: 20, 34 or 50 geometric nodes on u ∈ [1, 40], and curvature penalty λ/‖G‖ from 1e-5 to 3e-2.
+- Every setting fits P1 to the same residual, 2.4e-5 rms, which is the noise floor.
+- Spread across settings in B: ±0.0006 at u = 3–40, ±0.006 at u = 1–2. B(39.9) = 0.6395–0.6404.
+- Adopted: 34 nodes, λ = 3e-2. It removes the wiggles at u = 1–2 without raising the residual.
+- k\* values are unchanged to 3 digits.
+
+Figure: `analysis/figs/pitch_kernel_vs_plunge.png` (`analysis/plot_pitch_kernel.py`). Panel (c) states that B(∞) is the
+steady-pitch-rate limit, not the pitch-and-hold limit.
+
+## 9. Convergence of B (2026-12-09, plan: time and mesh first)
+
+The scope is u ≤ 0.5: every run ends at t = 0.61, and fields are written only there, so a run can be extended.
+
+| id | case | machine | status |
+|---|---|---|---|
+| T-P3 | `pitch/pitch_mid_rs_da0.5_tau0.01_dt2.5e-5`: P3 at dt 2.5e-5 | machine B `$REMOTE_B_DIR/ztp_pitch`, 6 ranks, TP3.pid | DONE 21:24, max Co 0.076; forces pulled (md5 checked) |
+| M-P3 | `pitch/pitch_mid_rs_da0.5_tau0.01_E1120`: P3 on E1120 (331k cells), dt 5e-5 | cfd-test `~/cases/ztp_pitch`, 8 ranks, MP3.pid | running since 09:30; about 6.7 s/step, so ETA about 03:00–05:00 on 12-10 |
+| T-R10 | `ratestep/rs_da0.5_tau0.01_dt2.5e-5`: R10 at dt 2.5e-5 | local, 6 ranks, TR10.pid | DONE 18:55. Twin is dt-converged: C_L differs ≤ 1.1e-6 for u ≥ 0.01 (moves B by ≤ 6e-5); A_c −0.7 % at u = 0.01, ≤ 0.05 % for u ≥ 0.05; pre-motion 1.2e-5 |
+| TW1-h | `matrix/plunge_da0.5_Tp1_dthalf`: T_p = 1 plunge twin (P1's twin) at dt/2: 2.5e-4 to 1.6, 5e-4 to 2, 1.25e-3 to 5 | local, 6 ranks, `matrix/TW1h.pid` | phase 2, started 2026-12-09 about 19:20; pairs with P1 at dt/2 (not yet built) |
+
+- The mesh twin is `ratestep_B/rs_da0.5_tau0.01_E1120_partial`: R10 on E1120, dt 5e-5, to t = 0.669.
+- M-P3 0/U is `plunge_frame_E1120/0/U` plus the P3 text edit. That same edit applied to `plunge_frame/0/U` reproduces P3's 0/U byte for byte, and the internalField is unchanged.
+- moveMesh check on E1120 at t = 0.095–0.6: the angle equals the formula to 6 digits, and the rotation is rigid to 1e-14. The far field is the confocal ellipse (R = 30) centred at mid-chord.
+- On both meshes pcorr takes 500–700 iterations every step; that is the moving-mesh cost, not a fault.
+- Pass rule, fixed before the results: |ΔB| ≤ 0.01 and |Δa₀| ≤ 0.01 on u ∈ [0.01, 0.5], and the zero crossing of B must survive.
+
+### 9.1 Result: time step (2026-12-09, `analysis/pitch_convergence.py`) — PASS
+
+P3 − R10 (dt 5e-5) against T-P3 − T-R10 (dt 2.5e-5), both E800:
+
+| u | 0.005 | 0.01 | 0.02 | 0.05 | 0.1 | 0.15 | 0.2 | 0.3 | 0.4 | 0.49 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| B, dt 5e-5 | −0.3383 | −0.3192 | −0.2906 | −0.2124 | −0.0948 | +0.0027 | +0.0808 | +0.1879 | +0.2461 | +0.2727 |
+| B, dt 2.5e-5 | −0.3406 | −0.3194 | −0.2903 | −0.2121 | −0.0946 | +0.0029 | +0.0811 | +0.1881 | +0.2463 | +0.2729 |
+| a₀, dt 5e-5 | −0.117 | −0.173 | −0.225 | −0.221 | −0.099 | +0.003 | +0.069 | +0.140 | +0.167 | +0.177 |
+
+- max |ΔB| on [0.01, 0.49] = 3.4e-4 (at u 0.029); the Richardson error of the dt 5e-5 B is ≤ 4.5e-4. Typical |ΔB| is 2–3e-4,
+  a near-constant offset. Only u = 0.005 (inside the τ = 0.01 corner) moves more: 2.3e-3.
+- max |Δa₀| = 6.6e-3 (at u 0.387, a residual seam spike); typically 1–3e-4.
+- Zero crossing of B: u = 0.1485 (dt 5e-5) and 0.1484 (dt 2.5e-5).
+- Pre-motion |ΔC_L|: 3.6e-5 (base), 4.8e-5 (dt).
+- **Window amended:** the rule said u ∈ [0.01, 0.5], but the rate steps down over u 0.495–0.505, where B = ΔC_L/θ̇₀ no
+  longer holds and A_c = slope/v̇₀ passes through ±300. The test uses [0.01, 0.49]. At u = 0.5 itself ΔB = 5.8e-3, a
+  step-down timing difference, not a kernel error.
+- **A_c filter:** pointwise twin slopes carry single-sample spikes at restart seams (e.g. t = 0.313, A_c 0.95 instead of
+  2.36). A 21-sample (5e-4) running median removes them; it is applied to both pairs alike.
+- Verdict: **B is dt-converged for u ≥ 0.01** to well inside the 0.01 tolerance (30× margin).
