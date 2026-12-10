@@ -1,0 +1,15 @@
+records: ['plunge Tp=0.05', 'plunge Tp=0.1', 'plunge Tp=0.2', 'plunge Tp=0.5', 'plunge Tp=1', 'P1', 'P3']  m = 1.5852
+fit pitch: lambda 1.0e-07, scaled train rms 1.59e-04
+fit joint: lambda 1.0e-02, scaled train rms 2.99e-02
+   joint fit, training error on plunge Tp=0.05: 3.79%
+   joint fit, training error on plunge Tp=0.1: 4.31%
+   joint fit, training error on plunge Tp=0.2: 5.01%
+   joint fit, training error on plunge Tp=1: 7.33%
+   joint fit, training error on P1: 12.08%
+
+model                                          plunge T_p=0.5      P1, t<=1.1       P1, t<=10      P3, t<=0.6
+two kernels (K_v plunge, K_theta P3)                    0.51%           0.39%       needs u>1   1.50% (train)
+3/4 rule, K from plunge                                 0.51%          20.27%          20.27%          64.91%
+3/4 rule, K fitted to pitch (P1)                       17.31%   0.05% (train)   0.21% (train)           4.86%
+3/4 rule, K fitted jointly (4 ramps + P1)               6.52%  12.08% (train)  12.08% (train)          26.90%
+constant a0 = 0.172, fitted to P1                       0.51%   7.69% (train)   7.69% (train)          29.10%
