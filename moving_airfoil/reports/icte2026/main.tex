@@ -30,7 +30,7 @@
 
 \title{\textbf{Extending Theodorsen's lift model to low Reynolds number:}\\[1mm]
   \Large two indicial kernels for a viscous flat plate}
-\author{Imdadullah Raji \and Abdullah Al Mamun\\[2mm]
+\author{Imdadullah Raji \and Abdullah Al Mamun \and Mohammad Ali\\[2mm]
   \small Department of Mechanical Engineering, Bangladesh University of Engineering and Technology}
 \date{}
 
@@ -130,7 +130,7 @@ through one input, $w_{\rm eff}$, and one kernel. We seek the viscous counterpar
 \caption{(a) The normal velocity of a plate in small rigid-body motion is linear along the chord. It splits into a uniform
 part $w_0$, which acts through the plunge kernel $\Kv$, and a part linear about mid-chord, $\dot\theta(x-\frac12)$, which acts
 through the pitch kernel $\Kt$. (b--d) Inputs: (b) a smootherstep ramp; (c) a rate step, in which the plunge acceleration (or
-the pitch rate) is switched on over $\tau$, held for $T_r$ and switched off; (d) a sinusoid eased in over its first period.}
+the pitch rate) is switched on over $\tau$, held for $T_r$ and switched off; (d) a sinusoid $\theta=\theta_A E(s)\sin4s$, $s=t-t_0$, whose amplitude is eased in by the envelope $E(s)=S(s/T)$ over its first period $T=\pi/2$ ($S$ is the smootherstep of \S\ref{sec:method}).}
 \label{fig:kin}
 \end{figure}
 
@@ -172,11 +172,21 @@ none. The criterion, fixed before the first pitch simulation, was constancy with
 \paragraph{Flow and mesh.} The plate has unit chord and zero thickness; the flow is two-dimensional, incompressible and laminar
 at $\Re=500$. To avoid the highly skewed cells that a conventional mesh produces at the two sharp edges, the mesh follows the
 conformal map $z=\frac12+\frac12\cosh(\mu+\mathrm i\nu_e)$, whose coordinate lines are confocal ellipses and hyperbolas with
-foci at the edges: it is orthogonal except at the edges and clusters cells there by itself. The production mesh has $800$
-cells around the plate and $210$ layers out to $30$ chords ($168\,000$ cells, maximum non-orthogonality $4.5^\circ$). The
+foci at the edges: it is orthogonal except at the edges and clusters cells there by itself (figure~\ref{fig:mesh}). The
+production mesh has $800$ cells around the plate and $210$ layers out to $30$ chords ($168\,000$ cells, maximum
+non-orthogonality $4.5^\circ$); the cell at each edge is $1.5\times10^{-5}c$ along the plate and the first layer at mid-chord
+is $0.05/\sqrt{\Re}$ thick. The
 equations are solved with OpenFOAM \citep{Weller1998}: second-order backward differencing in time, linear-upwind convection
 and PISO pressure--velocity coupling at a fixed time step, every transient starting from the steady solution at zero
 incidence.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig0_mesh.pdf}
+\caption{The elliptic-coordinate mesh (orange: the plate). (a) The whole domain, an ellipse of semi-major axis $30c$; (b) the
+near field; (c) the leading edge, where the confocal ellipses and hyperbolas concentrate cells by themselves. Panels (a) and
+(b) show only a subset of the grid lines.}
+\label{fig:mesh}
+\end{figure}
 
 \paragraph{Imposing the motion.} Plunge is solved in the plate's accelerating frame, with a tilted far-field velocity and a
 uniform body force; pitch by rigid rotation of the whole mesh in the inertial frame. A moving-mesh translation reproduces the
