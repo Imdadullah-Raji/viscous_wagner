@@ -1,0 +1,437 @@
+% Conference version for BSME ICTE 2026 (written 2026-12-10), condensed from reports/rigid_paper_tr/main.tex.
+%   build:    latexmk -pdf main.tex
+%   figures:  cd moving_airfoil && PYTHONPATH=analysis python3 reports/icte2026/make_figs_icte.py > reports/icte2026/make_figs_icte.out
+%             (fig10_TR_D.pdf is copied from reports/rigid_paper_tr/figs; numbers as in the full draft)
+% No run identifiers and no run list, by design. Generic article layout: move into the conference template when it is known.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathpazo}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage[hyphens]{url}
+\usepackage[expansion=false]{microtype}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!60!black]{hyperref}
+\graphicspath{{figs/}}
+\setlist{itemsep=2pt,topsep=3pt}
+\renewcommand{\Re}{\mathit{Re}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\vd}{\dot v}
+\newcommand{\Kv}{K_v}
+\newcommand{\Kt}{K_\theta}
+\renewcommand{\topfraction}{0.9}\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.8}
+
+\title{\textbf{Extending Theodorsen's lift model to low Reynolds number:}\\[1mm]
+  \Large two indicial kernels for a viscous flat plate}
+\author{Imdadullah Raji \and Abdullah Al Mamun\\[2mm]
+  \small Department of Mechanical Engineering, Bangladesh University of Engineering and Technology}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Micro air vehicles and bio-inspired flapping flyers operate at chord Reynolds numbers of $10^2$--$10^5$, where boundary layers
+are thick, the wake diffuses as it is shed, and the inviscid assumptions behind the classical unsteady lift theories of
+Wagner and Theodorsen no longer hold. Two routes have been taken to extend these theories. First-principles models relax the
+Kutta condition at the trailing edge; the most complete, which fixes the extra circulation by triple-deck boundary-layer
+theory, agrees with simulations at $\Re\gtrsim10^4$ but rests on an expansion that is no longer small at lower Reynolds
+numbers. Data-driven models identify the lift response from simulations, but keep Theodorsen's structure, in which every
+rigid-body motion acts through one input, the downwash at the three-quarter chord; at $\Re=100$ the transfer function
+identified from pitching differs from the one identified from plunging. We ask whether that structure survives viscosity.
+For small motions of a flat plate, linearity and rigid-body kinematics reduce any motion to the potential added mass and two
+indicial kernels, one for plunge and one for pitch, with the pitch axis entering only through kinematics. Inviscid theory
+ties the two kernels together; that is the three-quarter-chord rule. We extract both kernels from Navier--Stokes simulations
+of a zero-thickness plate at $\Re=500$. The plunge kernel lies $14$--$42\%$ below Wagner's function and settles to the static
+lift slope. The pitch kernel is negative at early times and is not a multiple of the plunge kernel: there is no viscous
+three-quarter-chord rule, with that point or any other. Every model with a single kernel misses either pitch or plunge by
+$17$--$65\%$, however it is fitted, while the two-kernel model predicts motions it was not fitted to within $0.5\%$ of the
+peak lift, and pitch about a new axis, predicted blind, within $1.2\%$. The linearised triple-deck theory predicts the failure
+of the rule with the right sign but overstates it two- to three-fold at this Reynolds number.
+
+\medskip\noindent\textbf{Keywords:} unsteady aerodynamics; low Reynolds number; Theodorsen function; Wagner function; indicial
+response; flapping flight
+\end{abstract}
+
+%======================================================================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Small unmanned aircraft, flapping-wing micro air vehicles and the insects and birds that inspire them fly at chord Reynolds
+numbers between about $10^2$ and $10^5$ \citep{MuellerDeLaurier2003,Shyy2010}. Their wings move rapidly, so the lift is
+dominated by unsteady effects, and control, flight-dynamics and aeroelastic design all need a model that gives the lift for a
+prescribed motion quickly. For attached flow at high Reynolds number the classical answer is the unsteady thin-airfoil theory
+of \citet{Wagner1925} and \citet{Theodorsen1935}: an inviscid flow, a flat wake of vorticity shed at the trailing edge under the
+Kutta condition, and a lift that is a linear convolution of the motion. At low Reynolds number the boundary layers are thick, the
+wake diffuses as it is shed, and even the steady lift slope falls well below $2\pi$. The classical theory has no reason to hold.
+
+\paragraph{First-principles extensions.} Since the Kutta condition is where viscosity enters an inviscid theory, most
+physics-based extensions relax it. Semi-empirical criteria at the leading edge decide when and how much vorticity is shed
+\citep{Ramesh2014}. The most complete viscous theory for the trailing edge is that of \citet{TahaRezaei2019}: following
+\citet{BrownStewartson1970}, they add a singular term at the trailing edge whose strength is fixed by matching to the triple-deck
+structure of the boundary layer there \citep{ChowMelnik1976,BrownCheng1981}, and obtain a Reynolds-number-dependent Theodorsen
+function. It agrees with simulations of a pitching aerofoil at $\Re=10^4$ and $10^5$. Its small parameter, however, is
+$\Re^{-1/8}$, which is $0.32$ at $\Re=10^4$ and $0.46$ at $\Re=500$, so it cannot be expected to remain quantitative at the low
+end of the flapping-flight range.
+
+\paragraph{Data-driven models.} The alternative is to identify the response from data. Indicial functions computed with CFD are
+standard in flight mechanics \citep{Ghoreyshi2014}. \citet{BruntonRowleyWilliams2013} identified linear state-space models of
+the lift of a plate at $\Re=100$ by the eigensystem realisation algorithm, separately for each pitch axis, and
+\citet{BruntonRowley2013} cast them as an empirical Theodorsen function $\hat C(k)$ multiplying the three-quarter-chord downwash.
+The empirical $\hat C$ extracted from pitching departs strongly from the one extracted from plunging for $k\gtrsim1$, which
+they attributed to different wake models for the two motions. Sparse identification has been used to approximate Wagner's
+function itself \citep{DawsonBrunton2022}. All of these keep Theodorsen's structure: one transfer function, one input.
+
+\paragraph{This work.} Whether a single input survives viscosity is a question of structure, which neither route has asked.
+We consider small rigid-body motions of a zero-thickness flat plate at $\Re=500$, show that linearity alone requires two
+kernels, extract both from Navier--Stokes simulations, and test the three-quarter-chord rule that would make them one. We then
+compare the result with the linearised triple-deck theory and with the pitch--plunge discrepancy observed at $\Re=100$.
+
+%======================================================================================================================
+\section{Classical background}
+\label{sec:background}
+
+Lengths are in chords $c$, velocities in the freestream speed $U$, time in $c/U$; $b=\frac12$ is the semichord and
+$\Re=Uc/\nu$. The plate lies on $0\le x\le1$ and pitches about $x_p=\frac12+ab$. The inputs are the plunge velocity $v(t)$
+(downwards, in units of $U$) and the pitch angle $\theta(t)$ (nose up); the output is the lift coefficient $C_L$.
+
+Inviscid theory splits the lift into two parts \citep{Leishman2006}. The \emph{added mass} is proportional to the plate's
+acceleration and has no memory,
+\begin{equation}
+  C_{L,am}=m\,\dot w_0,\qquad m=\frac\pi2,\qquad w_0=v+\theta-ab\,\dot\theta ,
+  \label{eq:am}
+\end{equation}
+with $w_0$ the normal velocity of the mid-chord. It is set by the potential part of the flow, which adjusts instantly, and
+carries over to viscous flow unchanged. The \emph{circulatory} part has memory of the wake. Wagner's function $\phi(s)$, with
+$s=2t$ the distance travelled in semichords, gives the response to a step in the effective downwash, which is the plate's
+normal velocity sampled at the three-quarter chord,
+\begin{equation}
+  C_{L,c}(t)=2\pi\int_0^t\phi\big(2(t-\tau)\big)\,\dot w_{\rm eff}(\tau)\dd\tau,\qquad
+  w_{\rm eff}=v+\theta+b\big(\tfrac12-a\big)\dot\theta .
+  \label{eq:wagner}
+\end{equation}
+Theodorsen's function $C(k)$, $k=\omega b/U$, is the same relation in the frequency domain. Every rigid-body motion thus acts
+through one input, $w_{\rm eff}$, and one kernel. We seek the viscous counterpart of this linear, convolution-based model.
+
+%======================================================================================================================
+\section{A two-kernel model for small rigid-body motion}
+\label{sec:model}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig2_kinematics.pdf}
+\caption{(a) The normal velocity of a plate in small rigid-body motion is linear along the chord. It splits into a uniform
+part $w_0$, which acts through the plunge kernel $\Kv$, and a part linear about mid-chord, $\dot\theta(x-\frac12)$, which acts
+through the pitch kernel $\Kt$. (b--d) Inputs: (b) a smootherstep ramp; (c) a rate step, in which the plunge acceleration (or
+the pitch rate) is switched on over $\tau$, held for $T_r$ and switched off; (d) a sinusoid eased in over its first period.}
+\label{fig:kin}
+\end{figure}
+
+To first order the normal velocity of the plate relative to the fluid is
+\begin{equation}
+  w(x,t)=v+\theta+\dot\theta(x-x_p)=\underbrace{\big(v+\theta-ab\,\dot\theta\big)}_{w_0(t)}+\dot\theta\big(x-\tfrac12\big),
+  \label{eq:w}
+\end{equation}
+a uniform part and a part linear along the chord (figure~\ref{fig:kin}a). Plunge and pitch angle enter only through $w_0$; the
+pitch \emph{rate} enters twice, through $w_0$ and through the linear part, a distribution that no plunge can produce. If the
+response is linear, superposition therefore needs one kernel for each part:
+\begin{equation}
+  \boxed{\;C_L(t)=m\,\dot w_0(t)+2\pi\int_0^t\Kv(u)\,\dot w_0(t-u)\dd u+2\pi\int_0^t\Kt(u)\,\ddot\theta(t-u)\dd u\;}
+  \label{eq:model}
+\end{equation}
+where $u$ is the age of an input increment. Two remarks fix its meaning.
+\begin{itemize}
+  \item \textbf{The pitch axis is kinematics.} Any rigid-body motion is a translation of a reference point plus a rotation
+        about it. With mid-chord as the reference, $\Kt$ is a property of the plate alone; pitch about any other point only
+        changes $w_0$ through $-ab\dot\theta$. Two kernels therefore serve every axis and every combination of pitch and plunge,
+        whereas data-driven models are identified separately for each axis.
+  \item \textbf{Inviscid limit.} With $\Kv=\phi(2u)$ and $\Kt=\frac b2\phi(2u)$, \eqref{eq:model} is exactly
+        \eqref{eq:am}+\eqref{eq:wagner}: the linear part then acts as a uniform downwash $\frac b2\dot\theta$, its value at
+        $x=\frac34$. That is why the effective downwash is sampled at the three-quarter chord.
+\end{itemize}
+The \emph{three-quarter-chord rule} is therefore the testable statement $\Kt=\frac b2\Kv$. A viscous rule with another
+reference point $x^*=\frac12+a_0b$ would be $\Kt=a_0b\Kv$ with a constant $a_0$, so we measure
+\begin{equation}
+  a_0(u)=\Kt(u)/\big(b\,\Kv(u)\big),
+  \label{eq:a0}
+\end{equation}
+which is $\frac12$ in inviscid theory. A constant $a_0$ means a viscous rule with one number; a drifting $a_0$ means there is
+none. The criterion, fixed before the first pitch simulation, was constancy within $\pm5\%$ over $0.1\le u\le10$.
+
+%======================================================================================================================
+\section{Method}
+\label{sec:method}
+
+\paragraph{Flow and mesh.} The plate has unit chord and zero thickness; the flow is two-dimensional, incompressible and laminar
+at $\Re=500$. To avoid the highly skewed cells that a conventional mesh produces at the two sharp edges, the mesh follows the
+conformal map $z=\frac12+\frac12\cosh(\mu+\mathrm i\nu_e)$, whose coordinate lines are confocal ellipses and hyperbolas with
+foci at the edges: it is orthogonal except at the edges and clusters cells there by itself. The production mesh has $800$
+cells around the plate and $210$ layers out to $30$ chords ($168\,000$ cells, maximum non-orthogonality $4.5^\circ$). The
+equations are solved with OpenFOAM \citep{Weller1998}: second-order backward differencing in time, linear-upwind convection
+and PISO pressure--velocity coupling at a fixed time step, every transient starting from the steady solution at zero
+incidence.
+
+\paragraph{Imposing the motion.} Plunge is solved in the plate's accelerating frame, with a tilted far-field velocity and a
+uniform body force; pitch by rigid rotation of the whole mesh in the inertial frame. A moving-mesh translation reproduces the
+plate-frame plunge to $10^{-5}$ in $C_L$.
+
+\paragraph{Inputs.} All motions are small, $0.5^\circ$, and start from rest at $t_0=0.1$.
+\begin{itemize}
+  \item \emph{Plunge ramps} $v=V\,S\big((t-t_0)/T_p\big)$, with the smootherstep $S(\xi)=\xi^3(6\xi^2-15\xi+10)$ and
+        $T_p=0.05$ to $1$, carry $\Kv$ over the whole record. $\Kv$ is obtained from four of them by regularised least squares,
+        with a penalty on the curvature of the kernel against log-age \citep{Hansen1998}; the fifth is held out.
+  \item \emph{Rate steps}, in which the acceleration is switched on over $\tau=0.01$ and held (figure~\ref{fig:kin}c). While
+        it is held, the added mass is a constant and the slope of the lift is the kernel itself,
+        $\dd C_L/\dd t=2\pi\vd_0\Kv(u)$, which reads $\Kv$ directly down to $u\approx\tau$ with no inversion.
+  \item \emph{Pitch with a plunge twin.} For mid-chord pitch $w_0=\theta$, so a plunge with $v=\tan\theta(t)$ has the same
+        $w_0$. By \eqref{eq:model} the difference of the two lifts is the pitch term alone,
+        \begin{equation}
+          C_L^{\rm pitch}-C_L^{\rm twin}=2\pi\int_0^t\Kt(u)\,\ddot\theta(t-u)\dd u ,
+          \label{eq:twin}
+        \end{equation}
+        free of the added mass and of $\Kv$. A pitch-rate step reads $\Kt$ directly for $u\le1$; a pitch ramp gives the rest
+        by deconvolution.
+\end{itemize}
+The added mass $m=1.567$ is that of the discrete mesh, from a potential-flow solution, $0.2\%$ below $\pi/2$.
+
+\paragraph{Verification.} The static lift curve is linear to $0.02\%$ at $0.5^\circ$ (figure~\ref{fig:static}), and doubling
+the amplitude of the dynamic inputs changes the normalised lift by less than $10^{-3}$: the response is linear. Halving the
+time step and refining the mesh by $\sqrt2$ in every direction change the pitch kernel by at most $1\%$ of its early value on
+$u\le0.5$ and leave its zero crossing at $u=0.149$; the plunge kernel is mesh-converged to $0.2\%$ for
+$u\ge0.05$. Beyond $u\approx2.5$ the pitch kernel is biased high by up to $5\%$ by the time step of the ramp, which does not
+affect any conclusion below. Kernel values beyond $u\approx10$ are affected by the 30-chord domain.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig1_static.pdf}
+\caption{Static lift of the zero-thickness plate at $\Re=500$. (a) $C_L$ against $\alpha$ with the odd cubic fit
+$C_L=a_1\alpha+a_3\alpha^3$, $a_1=4.935$ ($79\%$ of $2\pi$), and the thin-airfoil $2\pi\alpha$. (b) Departure from
+linearity; at the amplitude used here, $0.5^\circ$, it is $0.02\%$.}
+\label{fig:static}
+\end{figure}
+
+%======================================================================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{The plunge kernel: a viscous Wagner function}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig3_plunge_kernel.pdf}
+\caption{(a) The viscous plunge kernel $\Kv$ at $\Re=500$ (shading: spread of the regularised fit) and Wagner's function
+$\phi(2u)$. (b) Their ratio. Below $u=0.1$ the kernel is the rate-step reading. Grey: the tail affected by the domain size.}
+\label{fig:Kv}
+\end{figure}
+
+Figure~\ref{fig:Kv} shows $\Kv$. For $0.02\le u\le10$ it lies $14$--$42\%$ below Wagner's function, and it settles to the
+static lift slope, $a_1/2\pi=0.785$, not to $1$. It has a minimum, $0.298$ at $u=0.071$, where Wagner's function rises
+monotonically from $\frac12$, and it rises steeply at the earliest times. Fitted to four ramps, the kernel predicts the fifth
+with a relative rms error of $1.1\times10^{-4}$: the plunge response is linear and time-invariant.
+
+\subsection{The pitch kernel: no viscous three-quarter-chord rule}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig4_pitch_kernel.pdf}
+\caption{(a) The viscous pitch kernel $\Kt$, the three-quarter-chord rule built from the measured plunge kernel,
+$\frac b2\Kv$, and the inviscid $\frac14\phi(2u)$. (b) The reference-point parameter $a_0=\Kt/(b\Kv)$; a three-quarter-chord
+rule is the horizontal line $a_0=\frac12$, any other single-point rule another horizontal line.}
+\label{fig:Kt}
+\end{figure}
+
+Figure~\ref{fig:Kt} is the central result: the pitch kernel is not a multiple of the plunge kernel.
+\begin{itemize}
+  \item \textbf{$\Kt$ starts negative}, the opposite sign to inviscid theory, crosses zero at $u=0.149$, and stays far below
+        $\frac b2\Kv$: $0.050$ against $0.142$ at $u=1$.
+  \item \textbf{$a_0$ drifts}, from $-0.24$ near $u=0.04$ to $0.26$ at $u=40$; over $0.1\le u\le10$ it varies from $-0.10$
+        to $0.24$, against the $\pm5\%$ that a rule would require. No single reference point --- the three-quarter chord or
+        any other --- makes the circulatory lift blind to the angular acceleration.
+  \item \textbf{The slow limit is not the three-quarter chord either.} $\Kt/\Kv\to0.13$ (inviscid $0.25$), which places the
+        rule point for a slow, steady pitch rate at $x^*\approx0.63$.
+\end{itemize}
+A negative early $\Kt$ means that the rotation of the plate first produces lift of the opposite sign. One candidate mechanism
+is that, with a thick boundary layer, the part of the plate near the trailing edge, which moves opposite to the leading part,
+controls the first vorticity shed.
+
+\subsection{Predicting motions the model was not fitted to}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig5_P1_validation.pdf}
+\caption{Mid-chord pitch ramp. (a) Lift of the pitching plate and of its plunge twin; a prediction with the three-quarter-chord
+rule, made before any pitch simulation; and the two-kernel model with $\Kt$ taken from the pitch-rate step alone. (b) Errors
+as a percentage of the peak lift; grey: the tolerance set in advance.}
+\label{fig:ramp}
+\end{figure}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig11_quarter_chord.pdf}
+\caption{Pitch about the quarter chord, predicted blind from kernels measured with mid-chord pitch. (a) Lift from CFD and the
+predictions of the two-kernel model, the three-quarter-chord rule, and the mid-chord response reused without the change of
+axis. (b) Errors as a percentage of the peak lift; grey: the $\pm2\%$ tolerance set before the simulation.}
+\label{fig:qc}
+\end{figure}
+
+\paragraph{The rule fails a prediction.} Before any pitch simulation, the measured $\Kv$ and the three-quarter-chord rule were
+used to predict a mid-chord pitch ramp, and the prediction was frozen. It misses by $21\%$ of the peak lift, against a
+tolerance of $1.5\%$ (figure~\ref{fig:ramp}); the pitching plate produces \emph{less} lift than its plunge twin, whereas the rule
+says more. With $\Kt$ read from a pitch-rate step instead, the two-kernel model reproduces the ramp to $0.6\%$ with no fitting.
+
+\paragraph{A new pitch axis, blind.} The claim that the pitch axis is mere kinematics was tested by predicting pitch about the
+quarter chord from kernels measured only with mid-chord pitch, and freezing the prediction before the simulation was run. It
+is met to $1.2\%$ of the peak lift ($0.3\%$ after the ramp), against a $2\%$ tolerance set in advance (figure~\ref{fig:qc}). The
+three-quarter-chord rule misses by $16\%$; reusing the mid-chord response without the change of axis misses by $50\%$.
+
+\paragraph{Which model structures can serve both motions?} Table~\ref{tab:cross} compares model \emph{structures} rather than
+particular kernels. Every row has the same added mass and the form \eqref{eq:model}, and differs only in how $\Kt$ is tied to
+$\Kv$ and which records fix the kernels. The three-quarter-chord rows include every model with a single transfer function on
+the three-quarter-chord downwash --- the empirical Theodorsen model and any state-space realisation of it --- with the kernel
+fitted to plunge, to pitch, or to both. Each fits the class it was trained on; none serves both. Fitted to plunge it misses
+pitch by $20$--$65\%$; fitted to pitch it misses plunge by $17\%$; the best compromise misses both. Freeing the reference point
+(the best constant $a_0$) still misses the pitch-rate step by $29\%$. The two-kernel model predicts every motion it did not
+see to within $1.2\%$.
+
+\begin{table}[t]
+\centering\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}cccc@{}}
+\toprule
+model & fitted to & plunge & mid-chord & mid-chord & quarter-chord \\
+ & & ramp & pitch ramp & rate step & pitch ramp \\
+\midrule
+two kernels, $\Kt$ independent & plunge; pitch-rate step & $\mathbf{0.51}$ & $\mathbf{0.39}^{a}$ & $(1.5)$ & $\mathbf{1.19}$ \\
+$\frac34$ rule, $\Kt=\frac b2K$ & plunge & $0.51$ & $20.3$ & $64.9$ & $16.0$ \\
+$\frac34$ rule, $\Kt=\frac b2K$ & pitch ramp & $17.3$ & $(0.21)$ & $4.9$ & $9.4$ \\
+$\frac34$ rule, $\Kt=\frac b2K$ & plunge and pitch ramp & $6.5$ & $(12.1)$ & $26.9$ & $5.9$ \\
+constant $a_0=0.172$, $\Kt=a_0b\Kv$ & plunge; $a_0$ to pitch ramp & $0.51$ & $(7.7)$ & $29.1$ & $6.9$ \\
+\midrule
+triple-deck theory, $\kappa=0.409$ & nothing & $70.6$ & $86.7$ & $1934^{b}$ & $99.6$ \\
+its circulatory part, $\kappa=0.215$ & static slope & $5.0$ & $6.9$ & $13.4^{b}$ & $8.9$ \\
+\bottomrule
+\end{tabularx}
+\caption{Maximum lift error over each motion as a percentage of its peak lift. Parentheses: the motion was used to fit the
+model. The plunge ramp shown was never used in any fit, and the quarter-chord ramp was simulated after every prediction in the
+table was fixed. $^{a}$Over the interval $t\le1.1$ in which the pitch-rate step defines $\Kt$. $^{b}$Outside the range of the
+theory (\S\ref{sec:TR}). Lower block: the linearised theory of \citet{TahaRezaei2019}, with its constant from the theory and
+fitted to the static lift slope; ``circulatory part'' uses the potential added mass in place of the theory's impulsive terms.}
+\label{tab:cross}
+\end{table}
+
+\subsection{Comparison with the viscous triple-deck theory}
+\label{sec:TR}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig10_TR_D.pdf}
+\caption{(a) Departure from the three-quarter-chord rule, $D(u)=\Kt-\frac b2\Kv$, zero in inviscid theory; (b) the rule point
+$a_0(u)$, $\frac12$ in inviscid theory. Black: measured. Coloured: the linearised theory of \citet{TahaRezaei2019}, with
+$\kappa=0.409$ (its value at $\Re=500$), $\kappa=0.215$ (fitted to the static slope) and $\kappa=0.134$ (fitted to $D$).}
+\label{fig:TR}
+\end{figure}
+
+\citet{TahaRezaei2019} relax the Kutta condition by a trailing-edge singularity whose strength is fixed by the triple deck. For
+small motion the theory has one viscous constant,
+\begin{equation}
+  \kappa=2\Re^{-3/8}\lambda^{-5/4}B_e(0),
+\end{equation}
+with $\lambda=0.332$ and $B_e(0)\approx0.53$ from the lower-deck solution of \citet{ChowMelnik1976}, and a steady lift slope
+$2\pi(1-\kappa)$. Linearised
+and written in the variables of \eqref{eq:model} --- in which the pitch axis cancels, as it does in our model --- it gives two
+kernels,
+\begin{equation}
+  \hat K_v=\frac{C(1-\kappa C)}{s}-2b\kappa C,\qquad
+  \Kt-\tfrac b2\Kv=-\tfrac{3b}{2}\,\kappa\,\phi(2u),
+  \label{eq:TRD}
+\end{equation}
+in Laplace form with $C$ Theodorsen's function. The triple-deck theory therefore also breaks the three-quarter-chord rule, by
+a negative term of Wagner's shape. It is valid for $\Re^{-1/8}\ll1$, for incidences below trailing-edge stall and for
+$k\ll\Re^{1/4}$, i.e.\ ages $u\gtrsim0.1$ at $\Re=500$.
+
+Figure~\ref{fig:TR} compares \eqref{eq:TRD} with the measurement. The sign is right: the measured departure is negative at
+every age, and the theory's mechanism --- a viscous trailing-edge singularity that responds to the pitch rate differently from
+the three-quarter-chord downwash --- is a candidate explanation of the second kernel. The size is not. At $\Re=500$ the theory's
+constant, $\kappa=0.409$, gives a steady lift slope of $0.59\times2\pi$ against the measured $0.785\times2\pi$, and a departure
+from the rule two to three times the measured one; no single $\kappa$ fits both the static slope and the departure, and the
+loss of added mass that the theory predicts, a factor $1-2\kappa$, is not observed. Its circulatory kernels, with $\kappa$ set by
+the static slope, still predict the pitch motions to $7$--$13\%$ without any pitch data --- far better than the rule --- but an
+order of magnitude less accurately than the two measured kernels (table~\ref{tab:cross}).
+
+\subsection{The empirical Theodorsen function}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\textwidth]{fig7_Chat.pdf}
+\caption{Empirical Theodorsen functions $\hat C(k)$ at $\Re=500$, defined as by \citet{BruntonRowley2013}, computed from the two
+kernels for plunge and for pitch about mid-chord and about the leading edge, with Theodorsen's $C(k)$. Grey: outside the range
+the kernels support.}
+\label{fig:chat}
+\end{figure}
+
+Writing the lift, as \citet{BruntonRowley2013} do, as the added mass plus $2\pi\hat C(k)$ times the three-quarter-chord downwash,
+the two kernels give $\hat C$ for any motion in closed form. If $\Kt=\frac b2\Kv$, every pitch curve collapses onto the plunge
+curve. Figure~\ref{fig:chat} shows that they separate from $k\approx0.2$: at $k=1$ the phase is $-19^\circ$ for plunge,
+$-36^\circ$ for mid-chord pitch and $-28^\circ$ for leading-edge pitch, against Theodorsen's $-11^\circ$. This is the pattern
+found at $\Re=100$ --- plunge near Theodorsen, pitch lower and lagging for $k\gtrsim1$. The ``different wake models for pitch
+and plunge'' invoked there are, in the present language, the second kernel.
+
+%======================================================================================================================
+\section{Conclusions}
+\label{sec:conclusions}
+
+\begin{enumerate}
+  \item For small rigid-body motion, the lift of a viscous flat plate is described by the potential added mass and two kernels,
+        one for the uniform and one for the linear part of the plate's normal velocity. The pitch axis is kinematics, so two
+        kernels serve every axis and every combination of pitch and plunge.
+  \item At $\Re=500$ the plunge kernel, a viscous Wagner function, lies $14$--$42\%$ below Wagner's and settles to the
+        static lift slope.
+  \item The pitch kernel is negative at early times and is not a multiple of the plunge kernel. There is no viscous
+        three-quarter-chord rule, with any reference point; Theodorsen's single-input structure, which both first-principles
+        and data-driven extensions retain, does not survive at this Reynolds number.
+  \item The two-kernel model predicts motions it was not fitted to within $1.2\%$ of the peak lift, including a blind test of
+        a new pitch axis; every single-kernel model misses pitch or plunge by $17$--$65\%$.
+  \item The linearised triple-deck theory predicts the failure of the rule with the right sign but two to three times too
+        large at $\Re=500$, below the range of its asymptotics. The two kernels explain the pitch--plunge discrepancy of the
+        empirical Theodorsen function at $\Re=100$.
+\end{enumerate}
+Whether the pitch kernel approaches the three-quarter-chord rule as the Reynolds number increases, where the triple-deck theory
+becomes valid, is the natural next question.
+
+%======================================================================================================================
+\begin{thebibliography}{99}
+\bibitem[Brown \& Cheng(1981)]{BrownCheng1981} S.~N. Brown and H.~K. Cheng. Correlated unsteady and steady laminar trailing-edge
+  flows. \emph{J. Fluid Mech.} 108, 171--183, 1981.
+\bibitem[Brown \& Stewartson(1970)]{BrownStewartson1970} S.~N. Brown and K. Stewartson. Trailing-edge stall. \emph{J. Fluid
+  Mech.} 42(3), 561--584, 1970.
+\bibitem[Brunton \& Rowley(2013)]{BruntonRowley2013} S.~L. Brunton and C.~W. Rowley. Empirical state-space representations for
+  Theodorsen's lift model. \emph{J. Fluids Struct.} 38, 174--186, 2013.
+\bibitem[Brunton et~al.(2013)]{BruntonRowleyWilliams2013} S.~L. Brunton, C.~W. Rowley and D.~R. Williams. Reduced-order
+  unsteady aerodynamic models at low Reynolds numbers. \emph{J. Fluid Mech.} 724, 203--233, 2013.
+\bibitem[Chow \& Melnik(1976)]{ChowMelnik1976} R. Chow and R.~E. Melnik. Numerical solutions of the triple-deck equations for
+  laminar trailing-edge stall. In \emph{Proc. 5th Int. Conf. Numerical Methods in Fluid Dynamics}, Lecture Notes in Physics 59,
+  pp.~135--144. Springer, 1976.
+\bibitem[Dawson \& Brunton(2022)]{DawsonBrunton2022} S.~T.~M. Dawson and S.~L. Brunton. Improved approximations to the Wagner
+  function using sparse identification of nonlinear dynamics. \emph{AIAA J.} 60(3), 1691--1707, 2022.
+\bibitem[Ghoreyshi et~al.(2014)]{Ghoreyshi2014} M. Ghoreyshi, A. Jir\'asek and R.~M. Cummings. Reduced order unsteady aerodynamic
+  modeling for stability and control analysis using computational fluid dynamics. \emph{Prog. Aerosp. Sci.} 71, 167--217, 2014.
+\bibitem[Hansen(1998)]{Hansen1998} P.~C. Hansen. \emph{Rank-Deficient and Discrete Ill-Posed Problems}. SIAM, 1998.
+\bibitem[Leishman(2006)]{Leishman2006} J.~G. Leishman. \emph{Principles of Helicopter Aerodynamics}, 2nd ed. Cambridge University
+  Press, 2006.
+\bibitem[Mueller \& DeLaurier(2003)]{MuellerDeLaurier2003} T.~J. Mueller and J.~D. DeLaurier. Aerodynamics of small vehicles.
+  \emph{Annu. Rev. Fluid Mech.} 35, 89--111, 2003.
+\bibitem[Ramesh et~al.(2014)]{Ramesh2014} K. Ramesh, A. Gopalarathnam, K. Granlund, M.~V. Ol and J.~R. Edwards. Discrete-vortex
+  method with novel shedding criterion for unsteady aerofoil flows with intermittent leading-edge vortex shedding. \emph{J. Fluid
+  Mech.} 751, 500--538, 2014.
+\bibitem[Shyy et~al.(2010)]{Shyy2010} W. Shyy, H. Aono, S.~K. Chimakurthi, P. Trizila, C.-K. Kang, C.~E.~S. Cesnik and H. Liu.
+  Recent progress in flapping wing aerodynamics and aeroelasticity. \emph{Prog. Aerosp. Sci.} 46(7), 284--327, 2010.
+\bibitem[Taha \& Rezaei(2019)]{TahaRezaei2019} H. Taha and A.~S. Rezaei. Viscous extension of potential-flow unsteady
+  aerodynamics: the lift frequency response problem. \emph{J. Fluid Mech.} 868, 141--175, 2019.
+\bibitem[Theodorsen(1935)]{Theodorsen1935} T. Theodorsen. General theory of aerodynamic instability and the mechanism of flutter.
+  NACA Report 496, 1935.
+\bibitem[Wagner(1925)]{Wagner1925} H. Wagner. \"Uber die Entstehung des dynamischen Auftriebes von Tragfl\"ugeln. \emph{Z. Angew.
+  Math. Mech.} 5(1), 17--35, 1925.
+\bibitem[Weller et~al.(1998)]{Weller1998} H.~G. Weller, G. Tabor, H. Jasak and C. Fureby. A tensorial approach to computational
+  continuum mechanics using object-oriented techniques. \emph{Comput. Phys.} 12(6), 620--631, 1998.
+\end{thebibliography}
+
+\end{document}
