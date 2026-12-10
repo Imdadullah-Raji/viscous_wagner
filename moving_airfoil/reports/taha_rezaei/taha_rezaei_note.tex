@@ -1,0 +1,304 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,mathpazo,graphicx,booktabs,tabularx,xcolor,microtype}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\graphicspath{{figs/}}
+\newcommand{\Kv}{K_v}
+\newcommand{\Kt}{K_\theta}
+\renewcommand{\Re}{\mathit{Re}}
+\newcommand{\note}[1]{\par\smallskip\noindent\fcolorbox{gray!60}{gray!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small #1}}\smallskip\par}
+\title{Taha \& Rezaei (2019) read as a two-kernel model\\[2pt]
+\large what their viscous theory says about the three-quarter-chord rule, and how it compares with our kernels at $\Re=500$}
+\author{Internal note for the rigid-body paper}
+\date{10 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}\noindent
+Taha \& Rezaei (J.\ Fluid Mech.\ 868, 2019; ``T\&R'') replace the Kutta condition with a trailing-edge singularity whose
+strength comes from triple-deck boundary-layer theory, and derive a Reynolds-number-dependent Theodorsen function. They
+apply it only to pitching. This note linearises their theory and rewrites it in the variables of our paper: the
+mid-chord normal velocity $w_0$ and the pitch rate $\dot\theta$. Three things follow. (i) The pivot drops out exactly, so
+T\&R has the same two-input kinematic structure as our model. (ii) Their viscous correction responds to the pitch rate
+separately from the three-quarter-chord downwash, so it \emph{breaks the three-quarter-chord rule}, by
+$\Kt-\tfrac b2\Kv=-\tfrac{3b}{2}\kappa\,\phi(2u)$, where $\phi$ is Wagner's function and $\kappa$ is the singularity strength;
+T\&R never state this. (iii) Against our measured kernels the sign is right and the pitch-lags-plunge ordering of the
+empirical Theodorsen functions is right, but the magnitude is not: T\&R's own $\kappa$ at $\Re=500$ is twice what our
+static lift slope implies, no single $\kappa$ fits both the static slope and the pitch--plunge difference, and the theory
+predicts a large loss of added mass and a positive early pitch kernel, both contradicted by the data. The derivation in
+\S\ref{sec:lin} is ours, not theirs.
+\end{abstract}
+
+\tableofcontents
+
+%=====================================================================================================================
+\section{Why this paper matters to us}
+
+Our paper's central claim is that, in viscous flow at $\Re=500$, the pitch kernel $\Kt$ is not $\tfrac b2\Kv$: there is no
+viscous three-quarter-chord rule. If an existing viscous theory already implies that, a reviewer will say so. T\&R is the
+obvious candidate: it is the only published theory we know of that derives a viscous correction to Theodorsen's function
+from first principles rather than fitting one. Its abstract does not mention pitch versus plunge, and its examples are all
+pitching motions, so the question can only be settled by working through its equations. That is what this note does.
+
+\paragraph{Notation.} As in our paper: chord $c=1$, $U=1$, semichord $b=\tfrac12$, age $u=Ut/c$. Our model is
+\begin{equation}
+C_L(t)=m\,\dot w_0+2\pi\,(\Kv*\dot w_0)(t)+2\pi\,(\Kt*\ddot\theta)(t),\qquad w_0=v+\theta-ab\dot\theta ,
+\label{eq:ours}
+\end{equation}
+with $v$ the plunge velocity (positive giving positive lift), $\theta$ the pitch angle, $a$ the pivot position in
+semichords from mid-chord (Theodorsen's convention), $m=\pi b$ the potential added mass. The three-quarter-chord rule is
+$\Kt=\tfrac b2\Kv$, equivalently $a_0(u)\equiv\Kt/(b\Kv)=\tfrac12$. Wagner's function is $\phi(s)$ with $s=2u$ (semichords
+travelled), $\phi(0)=\tfrac12$, $\phi(\infty)=1$.
+
+%=====================================================================================================================
+\section{What Taha \& Rezaei do}
+
+\subsection{The idea: relax the Kutta condition}
+Thin-airfoil theory writes the pressure jump as a series in an angle $\vartheta$ (with $x=b\cos\vartheta$, so $\vartheta=0$ is the trailing
+edge; not to be confused with the pitch angle $\theta$) that \emph{vanishes at the trailing edge} --- that is the Kutta condition. T\&R add one extra term,
+\begin{equation}
+P-P_\infty=\rho\Big[\tfrac12 a_0\tan\tfrac\vartheta2+\sum_{n\ge1}a_n\sin n\vartheta+\underbrace{B_v\cot\tfrac\vartheta2}_{\text{new}}
++\tfrac12 a_{0v}\tan\tfrac\vartheta2\Big]\qquad\text{(their 3.8)},
+\end{equation}
+which is singular at the trailing edge. $B_v$ is an extra circulation $\Gamma_v$ beyond Kutta's ($B_v=U\Gamma_v/2\pi b$);
+$a_{0v}$ is its wake-induced leading-edge counterpart, $a_{0v}=2C(k)-1$ for harmonic motion. Potential flow cannot fix
+$B_v$; Kutta sets it to zero. T\&R fix it by matching to the boundary layer near the trailing edge.
+
+\subsection{Where $B_v$ comes from: the triple deck}
+Near a sharp trailing edge the no-slip boundary layer on the plate turns into the free-shear wake. Over a streamwise
+distance $O(R^{-3/8})$ this transition is described by triple-deck theory (Stewartson 1968, Messiter 1970). Brown \&
+Stewartson (1970) showed that at a small steady incidence $\alpha_s$ the triple deck requires a small departure from the
+Kutta condition, $B_s$, and Chow \& Melnik (1976) computed it numerically. In T\&R's notation (their 2.4):
+\begin{equation}
+\alpha_e=\alpha_s\,\epsilon^{-1/2}\lambda^{-9/8},\qquad B_s=2\epsilon^3\lambda^{-5/4}B_e(\alpha_e)\,\alpha_s,\qquad
+\epsilon=R^{-1/8},\ \lambda=0.332,
+\label{eq:Bs}
+\end{equation}
+where $B_e(\alpha_e)$ is the Chow--Melnik curve (their fig.~3b): $B_e(0)\approx0.53$, rising to about $1.05$ at
+trailing-edge stall, $\alpha_e=0.47$. The steady lift is then (their 2.5)
+\begin{equation}
+C_L=2\pi(\alpha_s-B_s)=2\pi\big(1-\kappa\big)\alpha_s\ \ \text{(small }\alpha_s),\qquad
+\boxed{\kappa\equiv2R^{-3/8}\lambda^{-5/4}B_e(0)}.
+\label{eq:kappa}
+\end{equation}
+$\kappa$ is the only viscous number in the linearised theory. It is fixed by $R$; nothing is fitted.
+
+\subsection{The unsteady extension}
+For $0<k\ll R^{1/4}$ the time derivative drops out of the lower-deck equations, so the steady triple-deck solution applies
+instantaneously with an \emph{equivalent steady angle} built from the unsteady pressure near the trailing edge. That
+angle is (their 3.13 and 4.9)
+\begin{equation}
+\alpha_s(t)\ \hat=\ -\big(\tfrac12a_0+2a_1+4a_2\big)/U^2,\qquad B_v=\kappa\,\alpha_s\ \text{(linearised)},
+\label{eq:S}
+\end{equation}
+and the lift is (their 3.12, 4.6)
+\begin{equation}
+C_L=-\pi\big[a_0+a_1+B_v(1+a_{0v})\big]=\underbrace{-\pi b\dot v_{1/2}}_{\text{added mass}}+\underbrace{2\pi C(k)\,\alpha_{3/4}}_{\text{Theodorsen}}
+-\underbrace{2\pi C(k)\,B_v}_{\text{viscous}}.
+\label{eq:TRlift}
+\end{equation}
+The coefficients $a_n$ follow from the plate's normal velocity by the usual thin-airfoil relations (their 3.3, 3.5, 4.4).
+T\&R evaluate this for a harmonically pitching plate, with the Chow--Melnik nonlinearity, as a describing function, and
+present $C_v(k;R)=C_{LC}/(2\pi\alpha_{3/4})$ (their fig.~9: more lag than Theodorsen, growing with $k$ and falling $R$). They
+validate against Fluent simulations of a NACA~0012 pitching about the quarter chord at $R=10^4$ (laminar) and $10^5$
+(RANS). They do not treat plunge, and they do not discuss the three-quarter-chord rule.
+
+\note{Two points to keep in mind. (1) The theory is asymptotic in $\epsilon=R^{-1/8}$ and assumes $k\ll R^{1/4}$. At
+$R=10^4$, $\epsilon=0.32$; at $R=500$, $\epsilon=0.46$ and $R^{1/4}=4.7$. (2) The viscous term in \eqref{eq:TRlift} is
+filtered by $C(k)$ \emph{and} $B_v$ itself contains $a_0$, which already carries a $C(k)$; so the circulatory lift contains
+$C(k)^2$. This is in their equations as written; we keep it.}
+
+%=====================================================================================================================
+\section{The steady check: what ``their constant is too big'' means}
+\label{sec:steady}
+
+Equation \eqref{eq:kappa} gives a parameter-free steady lift slope, which we can compare directly with our measured static
+slope $a_1=4.935$, i.e.\ $0.785\times2\pi$:
+
+\begin{center}\small
+\begin{tabular}{lccc}\toprule
+& $\kappa$ & lift slope & fraction of $2\pi$\\\midrule
+T\&R, $R=10^4$ (their lowest test) & 0.133 & 5.45 & 0.867\\
+T\&R, $R=500$ & \textbf{0.409} & 3.71 & 0.591\\
+measured, $R=500$ & $\kappa_s=0.215$ (implied) & 4.935 & 0.785\\\bottomrule
+\end{tabular}
+\end{center}
+
+At $\Re=500$ the formula predicts roughly twice the viscous lift loss we measure (figure~\ref{fig:static}). This is not a
+flaw in T\&R so much as a statement about range: the expansion parameter is not small, the boundary layer at the trailing edge has displacement thickness $\approx0.08c$ (Blasius),
+and the triple-deck region, $R^{-3/8}\approx0.1c$, is no longer a thin region near the edge. Below we therefore use
+$\kappa$ in three ways: T\&R's value $\kappa_{TR}=0.409$ (a blind test of the full theory); $\kappa_s=0.215$, chosen so the
+theory reproduces our static slope (a test of the theory's \emph{structure} with its one number calibrated in steady flow);
+and $\kappa_D=0.134$, fitted to our measured pitch--plunge difference (\S\ref{sec:compare}).
+
+\begin{figure}[h]\centering\includegraphics[width=0.52\textwidth]{tr1_static.pdf}
+\caption{Steady lift slope from T\&R's linearised theory, $2\pi(1-\kappa(R))$, against the measured slope at $\Re=500$.
+Shaded: the Reynolds numbers at which T\&R validated the theory.}\label{fig:static}\end{figure}
+
+%=====================================================================================================================
+\section{T\&R linearised, in our variables}
+\label{sec:lin}
+
+\subsection{Kinematics}
+T\&R's plate normal velocity is $v_p(x,t)=\dot h-\dot\alpha(x-ab)-U\alpha$ (their 4.1), with $h$ up, $\alpha$ nose-up,
+$x$ from mid-chord. Its Chebyshev coefficients are $b_0=2v_{1/2}$, $b_1=-b\dot\alpha$, $b_{n\ge2}=0$, where
+$v_{1/2}=\dot h+ab\dot\alpha-U\alpha$ is the mid-chord normal velocity. The dictionary to our variables ($U=1$):
+\begin{equation}
+\theta=\alpha,\qquad v=-\dot h,\qquad w_0=-v_{1/2}=v+\theta-ab\dot\theta,\qquad
+\alpha_{3/4}=-v_{3/4}=w_0+\tfrac b2\dot\theta .
+\end{equation}
+
+\subsection{The thin-airfoil coefficients}
+From their 3.3 and 3.5, for harmonic motion with Theodorsen's $C=C(k)$:
+\begin{align}
+a_0&=-2C\,\alpha_{3/4}+b\dot\theta, \\
+a_1&=\tfrac b2\dot b_0+b_1=b\dot v_{1/2}-b\dot\theta=-b\dot w_0-b\dot\theta, \\
+a_2&=\tfrac b4\dot b_1=-\tfrac{b^2}{4}\ddot\theta .
+\end{align}
+As a check, the potential part of \eqref{eq:TRlift} is $-\pi(a_0+a_1)=2\pi C\alpha_{3/4}+\pi b\dot w_0$: Theodorsen's
+circulatory lift plus our added mass $m\dot w_0$ with $m=\pi b$.
+
+\subsection{The equivalent angle, and the pivot cancelling}
+Substituting into \eqref{eq:S}:
+\begin{equation}
+S\equiv-\big(\tfrac12a_0+2a_1+4a_2\big)
+= C\,\alpha_{3/4}-\tfrac b2\dot\theta+2b\dot w_0+2b\dot\theta+b^2\ddot\theta
+= C\,\alpha_{3/4}+2b\,\dot w_0+\tfrac{3b}{2}\,\dot\theta+b^2\ddot\theta .
+\label{eq:Sours}
+\end{equation}
+Written in T\&R's own variables, $S$ contains $a$ in several places (through $\dot v_{1/2}$ and through $\alpha_{3/4}$).
+Written in $(w_0,\dot\theta)$, every explicit $a$ cancels. So the triple-deck correction, like the potential flow, sees the
+motion only through the mid-chord normal velocity and the pitch rate --- the same reduction we use, obtained independently.
+This is a useful consistency check on the algebra as well as on our model.
+
+\subsection{Two kernels}
+With $B_v=\kappa S$, the circulatory lift $2\pi C(\alpha_{3/4}-\kappa S)$ becomes, in Laplace form ($s=i\omega$, inputs
+$w_0$ and $q=\dot\theta$),
+\begin{align}
+C_L&=m s\,\hat w_0+2\pi C\Big[(1-\kappa C)\hat w_0-2b\kappa\,s\hat w_0\Big]
++2\pi C\Big[\tfrac b2(1-\kappa C)-\tfrac{3b}{2}\kappa-b^2\kappa s\Big]\hat q .
+\end{align}
+Matching to \eqref{eq:ours}, whose Laplace form is $ms\hat w_0+2\pi s\hat K_v\hat w_0+2\pi s\hat K_\theta\hat q$:
+\begin{align}
+\hat K_v&=\frac{C(1-\kappa C)}{s}-2b\kappa\,C, \label{eq:Kv}\\
+\hat K_\theta&=\tfrac b2\hat K_v-\tfrac{3b}{2}\kappa\,\frac{C}{s}. \label{eq:Kt}
+\end{align}
+For $\kappa=0$ these reduce to Wagner, $\Kv=\phi$, and the three-quarter-chord rule, $\Kt=\tfrac b2\Kv$.
+
+\subsection{What the two kernels say}
+\paragraph{The three-quarter-chord rule fails.} Since $C/s$ is the transform of the Wagner step response $\phi(2u)$,
+\begin{equation}
+\boxed{\ D(u)\equiv\Kt(u)-\tfrac b2\Kv(u)=-\tfrac{3b}{2}\,\kappa\,\phi(2u)\ }
+\label{eq:D}
+\end{equation}
+The pitch kernel is the rule's value minus a Wagner-shaped term proportional to $\kappa$. Physically: the trailing-edge
+singularity responds to the pitch rate through $a_0$ and $a_1$ in a combination that is \emph{not} the three-quarter-chord
+combination, so it adds lift that depends on $\dot\theta$ separately. In T\&R's paper this is hidden because they normalise
+by $2\pi\alpha_{3/4}$ for each motion separately; their $C_v$ is therefore implicitly motion-dependent, exactly as Brunton
+\& Rowley's empirical $\hat C$ is.
+
+\paragraph{The rule point moves forward.} Late in time, $\Kv\to1-\kappa$ and
+$a_0(\infty)=\tfrac12-\tfrac32\kappa/(1-\kappa)$: $0.089$ for $\kappa_s$, $0.27$ for $\kappa_D$, $-0.54$ for $\kappa_{TR}$; we measure $0.26$ at $u=40$.
+
+\paragraph{The added mass falls.} $C\to\tfrac12$ at high frequency, so $-2b\kappa C$ in \eqref{eq:Kv} contains an impulse
+$-b\kappa\,\delta(u)$: an instantaneous lift $-2\pi b\kappa\,\dot w_0$. The effective added mass is $\pi b(1-2\kappa)$:
+$0.90$ for $\kappa_s$, $0.29$ for $\kappa_{TR}$, against $\pi/2=1.571$. (This is T\&R's ``viscosity decreases the virtual
+mass''.) Note that it sits at $k\to\infty$, outside the theory's range $k\ll R^{1/4}$.
+
+\paragraph{In the time domain.} With $C\leftrightarrow\tfrac12\delta+w(u)$, $w=\mathrm d\phi(2u)/\mathrm du$, the regular parts
+are $\Kv=\phi-\kappa(\tfrac12\phi+w*\phi)-2b\kappa\,w$ and $\Kt$ from \eqref{eq:Kt}. These are what the figures plot.
+
+\note{Caveats on this section. The derivation is ours. T\&R work with harmonic motion and a describing function; we drop the
+Chow--Melnik nonlinearity ($B_e\to B_e(0)$, valid at our $0.5^\circ$, far below trailing-edge stall at $\approx5^\circ$
+for $R=500$) and extend the harmonic result to transients by the Laplace transform, which is the linear-systems extension
+T\&R themselves recommend (Fourier synthesis). $B_e(0)\approx0.53$ is read off their figure~3(b).}
+
+%=====================================================================================================================
+\section{Comparison with our measured kernels}
+\label{sec:compare}
+
+\subsection{The pitch--plunge difference $D(u)$ and the rule point $a_0(u)$}
+Figure~\ref{fig:D}(a) is the key comparison: our measured $D(u)=\Kt-\tfrac b2\Kv$ against \eqref{eq:D}.
+\begin{itemize}
+\item \textbf{Sign: right.} Measured $D<0$ at every age, as T\&R predicts. Without viscosity it would be zero.
+\item \textbf{Magnitude: T\&R's own $\kappa$ fails.} $\kappa_{TR}$ gives $D\approx-0.15\to-0.30$, two to three times too
+negative; $a_0$ would be $-0.5$ throughout (figure~\ref{fig:D}b). This is the same factor that shows up in the steady slope.
+\item \textbf{One $\kappa$ cannot do both jobs.} $\kappa_s$ (which reproduces the static slope) makes $D$ about $60\%$ too
+large late; fitting the late shape needs $\kappa_D=0.134$ (rms misfit $8\%$ on $u\ge0.5$), which then gives the wrong
+static slope ($2\pi(1-\kappa_D)=5.44$, against $4.935$).
+\item \textbf{Shape: partly.} For $u\gtrsim2$ the measured $D$ is flat at $-0.095$ whereas T\&R's grows with $\phi$; for
+$u\lesssim0.1$ the measured $D$ plunges to $-0.28$ while T\&R's sits at $-\tfrac{3b}{4}\kappa$. The measured $a_0(u)$ wanders
+from $-0.24$ to $+0.26$; T\&R's is nearly constant.
+\end{itemize}
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{tr2_D_a0.pdf}
+\caption{(a) Departure from the three-quarter-chord rule, $D(u)=\Kt-\tfrac b2\Kv$; zero in inviscid theory. (b) The rule
+point $a_0(u)=\Kt/(b\Kv)$; $\tfrac12$ in inviscid theory. Black: our kernels at $\Re=500$. Coloured: linearised T\&R with
+three values of $\kappa$.}\label{fig:D}\end{figure}
+
+\subsection{The kernels themselves}
+Figure~\ref{fig:K}(a): with $\kappa_s$, T\&R's plunge kernel follows ours closely for $u\gtrsim0.5$ (within $3\%$: $0.489$
+vs $0.493$ at $u=0.5$, $0.750$ vs $0.757$ at $u=10$). That is the viscous Wagner function doing what T\&R designed it to do.
+It misses the early behaviour entirely: our $\Kv$ starts above Wagner and dips to $0.30$ at $u\approx0.07$; T\&R's is flat
+near $0.40$, because T\&R moved that part of the early response into the (reduced) added mass instead.
+
+Figure~\ref{fig:K}(b): the pitch kernel is where T\&R fails most clearly. Our $\Kt$ is \emph{negative} for $u<0.15$
+($-0.054$ at $u=0.005$); T\&R's is positive for $\kappa_s$ and $\kappa_D$. Its late value is $\tfrac b2(1-4\kappa)$, so it
+can only be negative for $\kappa>\tfrac14$ --- T\&R's own $\kappa$ --- and then it is negative \emph{everywhere}, which is also wrong. Late, $\kappa_s$ gives
+a third of the measured $\Kt$, $\kappa_D$ is close.
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{tr3_kernels.pdf}
+\caption{(a) Plunge kernel, (b) pitch kernel. Black: measured. Grey: inviscid (Wagner, and the three-quarter-chord rule).
+Coloured: linearised T\&R. The impulsive (added-mass) parts are not shown.}\label{fig:K}\end{figure}
+
+\subsection{Empirical Theodorsen functions: Brunton \& Rowley's observation}
+Brunton \& Rowley (2013) saw that $\hat C(k)$ extracted from pitch lies below and lags the one from plunge. Both T\&R and
+our kernels give a motion-dependent $\hat C$, each normalised by its own static slope (figure~\ref{fig:C}):
+
+\begin{center}\small
+\begin{tabular}{lcccc}\toprule
+& \multicolumn{2}{c}{measured} & \multicolumn{2}{c}{T\&R, $\kappa_D$}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$k$ & plunge & mid-chord pitch & plunge & mid-chord pitch\\\midrule
+0.5 & $-3.3$\,dB, $-17^\circ$ & $-3.3$\,dB, $-27^\circ$ & $-3.6$\,dB, $-21^\circ$ & $-3.7$\,dB, $-28^\circ$\\
+1   & $-4.8$\,dB, $-19^\circ$ & $-5.0$\,dB, $-36^\circ$ & $-4.3$\,dB, $-26^\circ$ & $-4.5$\,dB, $-36^\circ$\\
+2   & $-6.9$\,dB, $-15^\circ$ & $-5.9$\,dB, $-48^\circ$ & $-3.9$\,dB, $-36^\circ$ & $-4.2$\,dB, $-52^\circ$\\\bottomrule
+\end{tabular}
+\end{center}
+
+T\&R reproduces the \emph{ordering} (pitch lags plunge) and, with $\kappa_D$, the pitch phase almost exactly, but puts too
+much lag into plunge, so the split is $7$--$16^\circ$ against our $10$--$33^\circ$ over $0.5\le k\le2$. Its magnitude rises at high $k$ because
+of the reduced added mass, beyond its range of validity.
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{tr4_Chat.pdf}
+\caption{Empirical Theodorsen functions in Brunton \& Rowley's sense, each normalised by its own static slope. Black:
+from our kernels. Green: linearised T\&R with $\kappa_D$. Shaded: $k>R^{1/4}$, outside T\&R's theory.}\label{fig:C}\end{figure}
+
+%=====================================================================================================================
+\section{What this means for the paper}
+
+\begin{enumerate}
+\item \textbf{The novelty claim has to change wording.} ``Viscosity breaks the three-quarter-chord rule'' is implicit in
+T\&R once linearised and written for general motion. They did not notice it, but a careful reviewer could. The defensible
+claims are: (a) we \emph{measure} the break, as a kernel, for the first time; (b) its size and time dependence at
+$\Re=500$ are not what the asymptotic theory gives --- wrong by a factor of two with T\&R's own constant, and not fixable by
+recalibrating that constant; (c) the early pitch kernel is negative, which the theory cannot produce with any $\kappa$
+that also gives a positive late kernel.
+\item \textbf{It strengthens the paper.} It gives a physical mechanism for the break (the trailing-edge condition responds
+to pitch rate independently of the three-quarter-chord downwash) and independent theoretical support for the two-input
+kinematic reduction (the pivot cancels in T\&R too).
+\item \textbf{It is the natural competitor model.} Linearised T\&R is a physics-based, one-parameter two-kernel model. It
+belongs in the cross-motion table as a row (with $\kappa_{TR}$ and with $\kappa_s$), which answers the ``compare with other
+models'' question better than an ERA fit.
+\item \textbf{The added-mass claim is testable and our data contradict it at $\Re=500$.} We measure the potential added mass
+to $0.2\%$; T\&R predicts a $43\%$ reduction with $\kappa_s$. Since it lies outside their stated range ($k\ll R^{1/4}$) this is
+a limitation of applicability, not a refutation, and should be phrased so.
+\end{enumerate}
+
+\paragraph{Open items before this goes in the paper.} Check $B_e(0)$ against Chow \& Melnik (1976) directly rather than
+reading it off T\&R's figure; check the $C(k)^2$ structure of \eqref{eq:TRlift} against Brown \& Cheng (1981); decide whether
+to show the derivation in an appendix; and add linearised T\&R as a row in the cross-motion table.
+
+\paragraph{Files.}\leavevmode\\ Numbers: \texttt{analysis/taha\_rezaei\_compare.py}\\
+Figures: \texttt{reports/taha\_rezaei/make\_figs\_tr.py} (output \texttt{make\_figs\_tr.out})
+
+\end{document}
