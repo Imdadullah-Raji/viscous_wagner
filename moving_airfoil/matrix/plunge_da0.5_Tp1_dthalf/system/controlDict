@@ -5,11 +5,11 @@ solver          incompressibleFluid;
 startFrom       latestTime;
 startTime       0;
 stopAt          endTime;
-endTime         2;
-deltaT          5e-4;
+endTime         5;
+deltaT          1.25e-3;
 
 writeControl    runTime;
-writeInterval   2;
+writeInterval   5;
 
 purgeWrite      0;
 writeFormat     binary;

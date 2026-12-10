@@ -1,0 +1,17 @@
+m = 1.5852;  peak |C_L| two-kernel 5.02161e-02 at t = 0.532
+  t 0.15  two-kernel +1.02543e-02  3/4 rule +1.10004e-02  no shift +8.09768e-04
+  t 0.20  two-kernel +1.95826e-02  3/4 rule +2.16636e-02  no shift +3.08853e-03
+  t 0.30  two-kernel +3.48758e-02  3/4 rule +3.99656e-02  no shift +1.09227e-02
+  t 0.50  two-kernel +4.99153e-02  3/4 rule +5.85564e-02  no shift +3.09460e-02
+  t 0.60  two-kernel +4.89563e-02  3/4 rule +5.73149e-02  no shift +3.85638e-02
+  t 0.80  two-kernel +3.40412e-02  3/4 rule +3.83570e-02  no shift +4.21418e-02
+  t 1.00  two-kernel +2.29333e-02  3/4 rule +2.28398e-02  no shift +3.29474e-02
+  t 1.10  two-kernel +3.35129e-02  3/4 rule +3.37546e-02  no shift +2.97556e-02
+  t 1.50  two-kernel +3.25982e-02  3/4 rule +3.39969e-02  no shift +3.07457e-02
+  t 2.00  two-kernel +3.50068e-02  3/4 rule +3.56008e-02  no shift +3.38778e-02
+  t 3.00  two-kernel +3.71759e-02  3/4 rule +3.72032e-02  no shift +3.66516e-02
+  t 5.00  two-kernel +3.93772e-02  3/4 rule +3.94048e-02  no shift +3.91483e-02
+max|3/4 rule - two-kernel| = 8.707e-03 (17.3 % of peak);  max|no shift - two-kernel| = 2.484e-02 (49.5 %)
+pass band: 2 % of peak = 1.004e-03
+wrote /home/raji/Research/Thesis/moving_airfoil/analysis/pitch/prediction_P4.dat
+sha256 da1f312dc10e3b9fc8258cf4a3695b4454d7a781293d78184f847c9194f41ede
