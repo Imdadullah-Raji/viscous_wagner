@@ -1,0 +1,10 @@
+record to t = 10.0000 (6 full periods; restart dirs ['0'])
+harmonic window s in [3.1416, 9.4248]
+   measured: amplitude 6.10378e-02  phase  +61.21 deg  mean -9.09e-05
+ two-kernel: amplitude 6.17735e-02  phase  +60.20 deg
+   3/4 rule: amplitude 7.31777e-02  phase  +70.90 deg
+1. amplitude error -1.19 %  (<= 2 %)     PASS
+2. phase error     +1.01 deg (<= 2 deg)   PASS
+3. time-domain max |err| 2.231e-03 at t = 3.586 (3.64 % of peak 6.1289e-02; <= 2 %)  FAIL
+   3/4 rule time-domain max |err| 1.718e-02
+VERDICT: FAIL

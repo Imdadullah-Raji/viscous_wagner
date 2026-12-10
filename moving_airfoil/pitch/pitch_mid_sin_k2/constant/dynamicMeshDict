@@ -1,0 +1,38 @@
+FoamFile { format ascii; class dictionary; location "constant"; object dynamicMeshDict; }
+
+// Mid-chord pitch SINUSOID, validation run V-k2 (PITCH_DESIGN.md §10), inertial frame: the whole mesh rotates rigidly.
+//   theta(t) = 0.5 deg * E(s) * sin(4 s), s = t - 0.1, E = smootherstep(s/T) over the first period T = pi/2.  Nose UP for theta > 0.
+//   Blind prediction: analysis/pitch/prediction_sin_k2.dat (analysis/predict_sin_pitch.py), written before launch.
+// sixDoFMotion: rotation = XYZ Euler angles, read in DEGREES (units::degrees, v14 sixDoFMotion.C).
+// Sign: negative yaw about +z = nose up against the fixed +x freestream (checked for P1 with moveMesh).
+
+mover
+{
+    type            motionSolver;
+    motionSolver    solidBody;
+    libs            ("libpointMeshMovers.so");
+    cellZone        internal;
+
+    solidBodyMotionFunction sixDoFMotion;
+
+    CofG        (0.5 0 0);              // pivot: mid-chord (plate spans x = 0..1)
+    translation constant (0 0 0);
+
+    rotation
+    {
+        type    coded;
+        name    sinPitchK2;
+
+        code
+        #{
+            const scalar thAdeg = 0.5;                                  // pitch amplitude, DEGREES
+            const scalar t0 = 0.1, w = 4.0;                             // start, circular frequency (k = w b/U = 2)
+            const scalar T = 2*3.14159265358979324/w;           // one period: amplitude eased in over it
+            const scalar s = x - t0;
+            if (s <= 0) return vector::zero;
+            const scalar X = min(s/T, 1.0);
+            const scalar E = X*X*X*(6*X*X - 15*X + 10);                 // smootherstep envelope (theta is C2)
+            return vector(0, 0, -thAdeg*E*sin(w*s));
+        #};
+    }
+}

@@ -1,0 +1,4 @@
+measured: amplitude 6.10378e-02 phase +61.21
+frozen (base P1 tail)    amp err +1.21 %  phase err -1.01 deg  max|err|  3.64 % (t 1-4: 3.64, t>=5: 2.16)
+P1-h tail (dt-checked)   amp err +1.37 %  phase err -0.83 deg  max|err|  3.59 % (t 1-4: 3.59, t>=5: 2.12)
+base P1 at P1-h nodes    amp err +1.24 %  phase err -0.90 deg  max|err|  3.65 % (t 1-4: 3.65, t>=5: 2.17)

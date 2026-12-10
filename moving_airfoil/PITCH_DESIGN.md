@@ -286,9 +286,10 @@ The scope is u ≤ 0.5: every run ends at t = 0.61, and fields are written only 
 | id | case | machine | status |
 |---|---|---|---|
 | T-P3 | `pitch/pitch_mid_rs_da0.5_tau0.01_dt2.5e-5`: P3 at dt 2.5e-5 | machine B `$REMOTE_B_DIR/ztp_pitch`, 6 ranks, TP3.pid | DONE 21:24, max Co 0.076; forces pulled (md5 checked) |
-| M-P3 | `pitch/pitch_mid_rs_da0.5_tau0.01_E1120`: P3 on E1120 (331k cells), dt 5e-5 | cfd-test `~/cases/ztp_pitch`, 8 ranks, MP3.pid | running since 09:30; about 6.7 s/step, so ETA about 03:00–05:00 on 12-10 |
+| M-P3 | `pitch/pitch_mid_rs_da0.5_tau0.01_E1120`: P3 on E1120 (331k cells), dt 5e-5 | cfd-test, 8 ranks | DONE 2026-12-10 02:11 (max Co 0.21, no errors). `analysis/pitch_convergence.py` against R10 on E1120: **PASS**. max|dB| 3.2e-3 at u = 0.01 (<= 1e-3 for u >= 0.02), max|da0| 5.4e-3; zero crossing 0.1485 (E800) vs 0.1490 (E1120); pre-motion |dC_L| 2.3e-5 |
 | T-R10 | `ratestep/rs_da0.5_tau0.01_dt2.5e-5`: R10 at dt 2.5e-5 | local, 6 ranks, TR10.pid | DONE 18:55. Twin is dt-converged: C_L differs ≤ 1.1e-6 for u ≥ 0.01 (moves B by ≤ 6e-5); A_c −0.7 % at u = 0.01, ≤ 0.05 % for u ≥ 0.05; pre-motion 1.2e-5 |
-| TW1-h | `matrix/plunge_da0.5_Tp1_dthalf`: T_p = 1 plunge twin (P1's twin) at dt/2: 2.5e-4 to 1.6, 5e-4 to 2, 1.25e-3 to 5 | local, 6 ranks, `matrix/TW1h.pid` | phase 2, started 2026-12-09 about 19:20; pairs with P1 at dt/2 (not yet built) |
+| TW1-h | `matrix/plunge_da0.5_Tp1_dthalf`: T_p = 1 plunge twin (P1's twin) at dt/2: 2.5e-4 to 1.6, 5e-4 to 2, 1.25e-3 to 5 | local, 6 ranks, `matrix/TW1h.pid` | DONE 2026-12-09 23:08. Against `matrix_cfdtest/plunge_da0.5_Tp1` for t ≤ 5: max |ΔC_L| 1.1e-4 (t = 0.331, 0.26 % of peak C_L 0.040), elsewhere ≤ 6e-5. The twin is dt-converged; pairs with P1 at dt/2 (not yet built or approved) |
+| P1-h | `pitch/pitch_mid_da0.5_Tp1_dthalf`: P1 at dt/2 (2.5e-4 to 1.6, 5e-4 to 2, 1.25e-3 to 5) | local, 6 ranks | DONE 2026-12-10 07:47. `analysis/pitch_P1_dtcheck.py` (B deconvolved on 1 < u <= 4.9 from each pair, same operator): **FAILS the §9 rule past u ~ 2.5**: dB = -0.0008 (u 1.5), -0.0073 (2.5), -0.0119 (3), -0.0193 (4), **-0.0241 (4.9)**; da0 max 0.0107 at u 4.9 (a0 0.225 -> 0.215). u <= 2: |dB| <= 0.0015, passes. The change is in the PITCH run in the hold phase (dP up to 1.1e-4 at t = 3, twin <= 3e-5): base P1 ran dt 2.5e-3 after t = 2, max Co 7.5 on the moving mesh. If 2nd order, the dt/2 B is within ~0.008 of converged. Conclusions (a0 far from 0.5, no 3/4 rule) unaffected; late B from base P1 is biased high by ~5 % at u ~ 5, and the u > 5 tail (dt 2.5e-3 to 40) is unchecked |
 
 - The mesh twin is `ratestep_B/rs_da0.5_tau0.01_E1120_partial`: R10 on E1120, dt 5e-5, to t = 0.669.
 - M-P3 0/U is `plunge_frame_E1120/0/U` plus the P3 text edit. That same edit applied to `plunge_frame/0/U` reproduces P3's 0/U byte for byte, and the internalField is unchanged.
@@ -317,3 +318,75 @@ P3 − R10 (dt 5e-5) against T-P3 − T-R10 (dt 2.5e-5), both E800:
 - **A_c filter:** pointwise twin slopes carry single-sample spikes at restart seams (e.g. t = 0.313, A_c 0.95 instead of
   2.36). A 21-sample (5e-4) running median removes them; it is applied to both pairs alike.
 - Verdict: **B is dt-converged for u ≥ 0.01** to well inside the 0.01 tolerance (30× margin).
+
+## 10. Validation run V-k2: mid-chord pitch sinusoid at k = 2 (blind; written 2026-12-09 before launch)
+
+**Purpose.** Test, with no free parameters, whether the two kernels (A_c from plunge ramps and rate steps, B from
+P3 and P1) predict a periodic pitching response. It is also one Re 500 point to set beside Brunton & Rowley's
+(2013) Fig. 4a. k = 2 is chosen because the models separate there: B ≠ (b/2)·A_c moves the phase most.
+
+**Case** `pitch/pitch_mid_sin_k2` (copied from P3: same E800 mesh, steady 0° start, inertial-frame rigid rotation).
+- θ(t) = 0.5° · E(s) · sin(4s), with s = t − 0.1, ω = 4 (k = ωb/U = 2), period T = π/2.
+- E = smootherstep(s/T) over the first period, then 1, so θ is C².
+- dt 1e-3 fixed, to t = 10 (6 full periods), fields every 1. machine B, 6 ranks.
+- The `moveMesh` check at t = 0.2 … 2: the mesh angle equals −θ (nose up) to 2e-15°, and the radius drift is 5e-14.
+
+**Prediction** (`analysis/predict_sin_pitch.py` → `analysis/pitch/prediction_sin_k2.dat`,
+sha256 `f55e1d031dd769db16fc53a0423f161aae5e3e886bb783d6ebd65d2b205cc377`).
+C_L = m θ̇ + A_c∗θ̇ + B∗θ̈, with the kernels of `empirical_C.py`. The first harmonic is fitted over the last 4 periods
+(s ∈ [π, 3π]), and the phase is the lead over θ:
+
+| model | amplitude | phase |
+|---|---|---|
+| **two kernels (A_c, B)** | **6.177e-2** | **+60.2°** |
+| ¾-chord rule, B = (b/2)·A_c | 7.318e-2 | +70.9° |
+| Theodorsen (inviscid) | 8.571e-2 | +68.6° |
+
+The time-domain prediction agrees with the frequency-domain formula θ̂·[iωm + H_c + iω·G_B] to 0.04 % in amplitude and 0.05° in phase.
+Peak |C_L| = 6.19e-2. The ¾ rule differs from the two-kernel prediction by up to 1.8e-2 in time, which is 27 % as a complex first harmonic.
+
+**Pass rule (fixed now).** All three must hold:
+1. First-harmonic amplitude within **2 %** of 6.177e-2.
+2. Phase within **2°** of +60.2°.
+3. Time-domain max |C_L − prediction| for t ≥ 0.1 within **2 % of peak** (1.24e-3).
+
+The ¾ rule and Theodorsen fail all three by a wide margin. A miss would point to B beyond u ≈ 1, from P1, whose
+early pitch-minus-twin gap is dt-sensitive (10–19 %, §9 phase 2). It could also point to dt 1e-3 in this run itself.
+
+**Result (2026-12-10, run locally, 6 ranks, finished 19:38; max Co 3.0): FAIL on the time-domain criterion, PASS on amplitude
+and phase.** Prediction sha256 verified (`analysis/vk2_check.py` -> `vk2_check.out`). Harmonic fit over the last 4 periods:
+measured amplitude 6.104e-2, phase +61.21 deg; two-kernel 6.177e-2 (+1.19 %), +60.20 deg (-1.01 deg) -> PASS, PASS;
+time-domain max error 3.64 % of peak at t = 3.59 (rule 2 %) -> FAIL. 3/4 rule: 7.318e-2 (+19.9 %), +70.9 deg (+9.7 deg), time
+domain 28 %. Diagnosis (post hoc, does not change the verdict): (i) in the periodic state the error is pure first harmonic,
+2.15 % of peak, = the vector sum of the 1.2 % amplitude and 1.0 deg phase misses -- a 1 deg phase error alone is 1.75 %, so the
+time-domain rule was the strictest of the three and is failed even without the transient; (ii) the excess to 3.6 % is in
+periods 1-2, the turn-on transient (CFD 2nd harmonic 8 % of peak there), gone by period 3; (iii) not the P1 tail dt bias:
+the dt-checked P1-h tail moves the error 3.64 -> 3.59 % (`analysis/vk2_posthoc.py`).
+
+## 11. P4: blind test of the pivot kinematics (quarter-chord pitch ramp), 2026-12-10
+
+**Why.** Every pitch run so far pivots at mid-chord. The paper claims one pitch kernel serves every axis, with the pivot
+entering only through w0 = theta + (1/2 - x_p) thetadot. P4 tests that claim blind on a second axis (reviewer catch: "only one pivot").
+
+**Case.** `pitch/pitch_qc_da0.5_Tp1` = P1-h with `CofG (0.25 0 0)`, nothing else changed (diff checked). 0.5 deg smootherstep,
+T_p = 1, t0 = 0.1, E800, same half-step schedule as P1-h (2.5e-4 to 1.6, 5e-4 to 2, 1.25e-3 to 5). moveMesh check (t 0.1 -> 0.6):
+x = 0.25 fixed to 5e-6, LE/mid/TE displacement = -(x - 1/4) sin(theta) to 7 digits. cfd-test, 8 ranks (--oversubscribe),
+`~/cases/ztp_pitch/P4.pid`, `P4.run.log`; launched 2026-12-10 ~08:35 at the user's request (machine B unreliable).
+
+**Prediction (written and hashed BEFORE launch).** `analysis/predict_P4.py` -> `analysis/pitch/prediction_P4.dat`,
+sha256 `da1f312dc10e3b9fc8258cf4a3695b4454d7a781293d78184f847c9194f41ede`. Kernels: A_c (deconv + R10 splice); B from P3 (u <= 1)
+and from P1-h - TW1-h (1 < u <= 4.9, half time step). Peak C_L 5.02e-2 at t = 0.532.
+- 3/4-chord rule with the same A_c differs by 8.7e-3 (17.3 % of peak); reusing mid-chord response without the pivot shift differs by 49.5 %.
+
+**Pass rule (fixed now).** Two-kernel max|C_L,CFD - C_L,pred| over t in [0.1, 5] <= 2 % of peak |C_L,CFD|.
+
+**Result (2026-12-10, run on cfd-test, 8 ranks, finished 14:35): PASS.** Prediction sha256 verified before scoring
+(`analysis/score_P4.py` -> `score_P4.out`). CFD peak 5.082e-2 at t = 0.533 (predicted 5.02e-2 at 0.532).
+| model | max err (% of peak) | rms (%) |
+|---|---|---|
+| two kernels (blind) | **1.19** (t = 0.565) | 0.53 |
+| 3/4-chord rule, same A_c | 15.95 (t = 0.528) | 6.69 |
+| mid-chord response, no pivot shift | 49.74 (t = 0.354) | 19.81 |
+Two-kernel error by window: 1.19 % on [0.1, 1.1], 0.32 % on [1.1, 2.5], 0.07 % on [2.5, 5]. The miss is systematic
+(prediction ~1.2 % low through the ramp), consistent with the ~1 % P3->P1 superposition gap; the tail is clean.
+Pre-motion C_L ~1e-8. Max Co 3.7 in the dt 1.25e-3 phase (P1-h schedule).
