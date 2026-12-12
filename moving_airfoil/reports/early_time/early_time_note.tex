@@ -1,0 +1,242 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,xcolor,booktabs,hyperref}
+\usepackage[font=small,labelfont=bf]{caption}
+\renewcommand{\Re}{\mathit{Re}}
+\newcommand{\note}[1]{\par\smallskip\noindent\fcolorbox{gray!60}{gray!8}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small #1}}\smallskip\par}
+\setlength{\parskip}{4pt}
+
+\title{Where does the plate lose its lift?\\[1mm]\large Reading the pressure on the plate at early times, and what it says about Taha \& Rezaei}
+\author{Working note for the rigid-body paper}
+\date{12 December 2026}
+
+\begin{document}
+\maketitle
+
+\section{The question}
+
+At $\Re=500$ our measured kernels depart from inviscid theory, and from the viscous theory of Taha \& Rezaei (T\&R), most
+strongly in the first fraction of a chord of travel after the motion starts. You suggested two possible reasons:
+\begin{enumerate}
+  \item T\&R's theory assumes the flow near the trailing edge adjusts \emph{instantly} (they drop the time-derivative term in
+        the triple-deck equations), and that assumption fails early on; or
+  \item a different physical mechanism, one their theory does not contain.
+\end{enumerate}
+The forces alone cannot tell these apart: a force is one number. The pressure \emph{distribution} along the plate can, because
+different mechanisms put the lift in different places. This note explains how, and what we found.
+
+\section{Three ideas needed}
+
+\paragraph{Loading.} The lift comes from the pressure difference between the lower and the upper side of the plate. Plotted
+along the chord this difference is called the \emph{loading}. Its area is the lift.
+
+\paragraph{The Kutta condition.} An inviscid theory of a sharp-edged plate has many possible solutions, one for each amount of
+circulation. The Kutta condition picks one: the flow must leave the trailing edge smoothly, so the loading falls to zero there.
+Every loading that inviscid theory allows is then a combination of a few standard shapes (figure~\ref{fig:shapes}):
+\begin{itemize}
+  \item the \textbf{leading-edge shape}, infinite at the leading edge and zero at the trailing edge. This is the shape of the
+        lift that circulation produces when the Kutta condition holds;
+  \item \textbf{``bump'' shapes}, zero at both edges. The simplest one is the added mass in plunge, and, in pitch, the lift from the
+        plate's rotation (a rotating plate in a stream behaves like a slightly curved plate);
+  \item the \textbf{trailing-edge shape}, infinite at the trailing edge. Inviscid theory with the Kutta condition \emph{never}
+        contains it. Its presence is what ``the Kutta condition is violated'' means.
+\end{itemize}
+
+\begin{figure}[h]\centering\includegraphics[width=0.75\textwidth]{figs/f1_shapes.pdf}
+\caption{The three shapes the loading on a flat plate is built from. Each has its own physical meaning; the trailing-edge shape
+appears only if the Kutta condition is broken.}\label{fig:shapes}\end{figure}
+
+\paragraph{What Taha \& Rezaei change.} In a real fluid the boundary layer near the trailing edge lets the outer flow break the
+Kutta condition slightly. Brown \& Stewartson (1970) worked out by how much, for steady flow, and T\&R extended it to unsteady
+motion. In their theory \textbf{all the effect of viscosity on the lift is carried by the trailing-edge shape} (plus an echo of it
+at the leading edge through the wake). Everything else --- the leading-edge shape from circulation, the bumps --- is
+inviscid and fixed by the motion. So their theory makes a definite, testable prediction: the trailing-edge shape should be
+present, with a strength that is tied to the motion.
+
+\note{\textbf{A subtlety that matters.} In any real, viscous flow the pressure difference \emph{at} the trailing edge is zero:
+the pressure is continuous into the wake. So looking right at the edge cannot test anything. ``The Kutta condition is
+violated'' is a statement about the \emph{outer} flow, seen from more than about a tenth of a chord away from the edge (at
+$\Re=500$ the viscous edge region is about $0.1c$ long). That is why all the tests below use the loading between $0.1c$ and $0.9c$,
+and ask whether, \emph{there}, it contains the trailing-edge shape.}
+
+\section{How the test works}
+
+\paragraph{Splitting the loading into shapes.} We take the loading from the simulation, keep the part between $0.1c$ and
+$0.9c$, and find the combination of the three kinds of shape that matches it best. The amount of each shape needed is the
+measurement. To compare the shapes on one scale we quote each as the lift it would carry. We repeat the split with slightly
+different end regions ($0.05$--$0.95$, $0.15$--$0.85$) and show the spread as a grey band: where the band is wide, the split is
+uncertain.
+
+So, to answer your question directly: \textbf{the statement ``the Kutta condition holds'' means that the best split needs
+essentially none of the trailing-edge shape}, whereas T\&R's theory needs a definite amount of it. The ``lift contribution'' is
+only the unit we use to say how much.
+
+\paragraph{Is the split trustworthy?} Two checks. (i) In plunge the bump term should, at the first instant, be exactly the
+inviscid added mass; it is, to within 1\%. (ii) In the steady case we also forced T\&R's amount of trailing-edge shape into the
+fit and let everything else adjust: the misfit becomes ten times larger (figure~\ref{fig:steady}b). The other shapes can imitate
+the trailing-edge shape only partly, so the test is not knife-edge, but it is clear.
+
+\paragraph{The pitch-plunge twin.} To see what belongs to pitch alone we use the same trick as in the paper. The pitch run (a
+sudden constant pitch rate about mid-chord) and its twin, a plunge run in which the mid-chord moves in exactly the same way,
+share everything that depends on the motion of the mid-chord --- including the added mass. Subtracting the twin from the pitch
+run leaves only the response to the rotation.
+
+\section{What we found}
+
+\subsection*{Steady flow: no trailing-edge shape at all}
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{figs/f3_steady.pdf}
+\caption{Steady plate at $0.5^\circ$, $\Re=500$. (a) The loading (black) and two best fits on $0.1<x/c<0.9$ (outside the grey
+end regions): without a trailing-edge term (blue, dashed) and with the trailing-edge term T\&R's theory requires (red, dotted).
+(b) The misfit of each: forcing in T\&R's term makes the fit about ten times worse.}\label{fig:steady}\end{figure}
+
+This is the case Brown \& Stewartson's theory was built for, so it is the cleanest test. Our steady lift is about $20\%$ below
+the inviscid value, but the loading contains \textbf{no trailing-edge shape} (figure~\ref{fig:steady}). The lost lift shows up
+instead as a \textbf{weaker leading-edge shape}: less circulation, with the Kutta condition still satisfied, and some change
+inside the two edge regions.
+
+\paragraph{Repeated at larger angles.} The same split at $2^\circ$, $4^\circ$ and $8^\circ$ (plunge runs at $t=40$, fields already saved)
+gives the same answer: the trailing-edge amount stays within $\pm0.04$ per radian at every angle, whereas T\&R's theory predicts
+$-0.67$ per radian at small angles, \emph{growing} with angle (their Chow--Melnik factor roughly doubles by $4^\circ$; $8^\circ$ is beyond
+their trailing-edge stall). If anything the measured amount drifts slightly \emph{positive} with angle. At $8^\circ$ the lift
+falls below the linear value, and that loss too appears in the leading-edge shape, not at the trailing edge.
+
+\begin{center}\small
+\begin{tabular}{lcccc}\toprule
+angle & $0.5^\circ$ & $2^\circ$ & $4^\circ$ & $8^\circ$ \\\midrule
+trailing-edge amount per radian, CFD (window $0.1$--$0.9$) & $-0.01$ & $-0.01$ & $0.00$ & $+0.02$ \\
+same, T\&R (small-angle value) & $-0.67$ & $-0.67$ & $-0.67$ & --- \\\bottomrule
+\end{tabular}
+\end{center}
+
+In words: at this Reynolds number the plate does not lose lift by breaking the Kutta condition; it loses it by carrying less
+circulation, as if it were set at a smaller angle. A natural candidate is the thickening of the boundary layer towards the
+trailing edge, which makes the plate look slightly less inclined to the outer flow. This is our interpretation, not yet
+tested.
+
+\subsection*{Plunge and pitch after a sudden start}
+
+\begin{figure}[h]\centering\includegraphics[width=\textwidth]{figs/f4_terms.pdf}
+\caption{The lift carried by each shape after a sudden start of plunge (top) and of pitch, pitch-only part (bottom). Black:
+simulation, grey band: spread over the choice of end regions. Blue: inviscid theory. Red dashed: T\&R (with its constant chosen to
+give our steady lift). Time $u$ is in chords travelled.}\label{fig:terms}\end{figure}
+
+\paragraph{Plunge (top row).} The trailing-edge shape stays near zero throughout, while T\&R predict a large negative amount
+from the very start --- their theory ties it to the plunge acceleration. The leading-edge shape is close to inviscid theory, a
+little above it. The difference is in the \textbf{bump}: it starts exactly at the inviscid added mass and then \emph{shrinks}
+over the first half chord. Inviscid theory and T\&R keep it constant. Most of the early shortfall of our plunge kernel below
+Wagner's function comes from this shrinking bump.
+
+\paragraph{Pitch only (bottom row).} The rotation's bump --- the lift a rotating plate gets from acting like a curved plate --- is
+\textbf{about half} its inviscid value from the start and stays well below it. The trailing-edge shape is present but small
+early on, and uncertain in size. The leading-edge shape wanders around the inviscid value.
+
+\subsection*{Taha \& Rezaei's own pressure data say the same}
+
+T\&R show one pressure comparison (their figure~11): a plate pitching about the quarter chord, $3^\circ$, $k=1$, at the instant when
+the angle is zero and the pitch rate is largest, at $\Re=10^5$ (turbulence model) and $\Re=10^4$ (laminar). Their simulations use a
+NACA~0012 with a sharpened trailing edge. The figure is stored as vector graphics in the PDF, so we extracted the three curves
+exactly (figure~\ref{fig:tr11}) and applied the same shape split.
+
+\begin{figure}[h]\centering\includegraphics[width=0.85\textwidth]{figs/f6_tr_fig11.png}
+\caption{T\&R's figure~11, re-plotted from the vector data in their PDF: inviscid theory (red), their viscous theory (blue), their
+simulation (green circles). At this instant almost all the inviscid loading is the rotation ``bump''.}\label{fig:tr11}\end{figure}
+
+\begin{center}\small
+\begin{tabular}{lccc}\toprule
+amount of each shape (their units) & leading edge & trailing edge (Kutta violation) & bump \\\midrule
+inviscid theory & $-0.02$ & $0$ & $0.33$ \\
+their viscous theory, $\Re=10^4$ & $-0.04$ & $\mathbf{-0.14}$ & $0.33$ \\
+their simulation, $\Re=10^4$ & $-0.04$ & $\mathbf{0.00}$ & $\mathbf{0.23}$ \\\midrule
+their viscous theory, $\Re=10^5$ & $-0.03$ & $-0.07$ & $0.33$ \\
+their simulation, $\Re=10^5$ & $-0.04$ & $-0.02$ to $-0.07$ & $0.29$ \\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}
+  \item \textbf{The method passes on their curves.} Applied to their inviscid curve it finds no trailing-edge shape; applied to their
+        viscous-theory curve it recovers exactly the trailing-edge term their theory put in, whatever end regions are used.
+  \item \textbf{At $\Re=10^4$ their own simulation contains no trailing-edge shape.} Their theory puts all the viscous loss there.
+        The simulation instead has a \emph{smaller bump}, about $30\%$ below inviscid --- the same pattern we see at $\Re=500$,
+        where the rotation bump is roughly halved. The visual agreement in their figure comes from the front and middle of the
+        chord; near the trailing edge their theory bends down and the simulation does not, which they attribute to the
+        singularity itself. At $\Re=10^4$ the trailing-edge viscous region is only about $0.03c$ long, so the last points of
+        their figure ($0.05c$ from the edge) lie outside it, where the theory should already apply.
+  \item \textbf{At $\Re=10^5$ the picture is not clear-cut.} The trailing-edge amount in their simulation depends on which part of the
+        curve is used, between a third of and the full amount their theory predicts; the bump is about $10\%$ low.
+\end{itemize}
+So the trend with Reynolds number is: bump reduced by about $10\%$ at $10^5$, $30\%$ at $10^4$, about half at $500$; a trailing-edge
+shape possibly present at $10^5$, absent at $10^4$ and $500$. This is a comparison across different shapes (thick airfoil there,
+flat plate here) and different motions (an oscillation there, a sudden start here), so it is a trend, not a measurement.
+
+\subsection*{The flow picture}
+
+\begin{figure}[h]\centering\includegraphics[width=0.85\textwidth]{figs/f5_vorticity.png}
+\caption{Vorticity that belongs to pitch alone (pitch run minus its plunge twin) at three times. Besides the patch at the
+leading edge and the vortex shed from the trailing edge, there is a band along most of the chord, inside the boundary
+layer, that grows with time.}\label{fig:vort}\end{figure}
+
+Figure~\ref{fig:vort} shows where the pitch-only vorticity sits. Besides the expected patch at the leading edge and the
+starting vortex shed at the trailing edge, there is a band along most of the chord, inside the boundary layer. That is
+consistent with the bump being reduced: a bump spread along the chord is changed by something spread along the chord.
+
+\subsection*{Does triple-deck theory say the trailing-edge shape should appear?}
+
+Only in the limit of large Reynolds number. The theory is an expansion in the small number $\epsilon=\Re^{-1/8}$. At leading order the
+outer flow is the ordinary inviscid flow \emph{with} the Kutta condition. The first viscous correction to the lift, at relative size
+$\Re^{-3/8}$, is the singular term of Brown \& Stewartson: it comes from the short region near the trailing edge where the boundary
+layer turns into the wake. The next correction, at relative size $\Re^{-1/2}$, comes from the displacement of the boundary layer
+\emph{along the whole chord}, and it is a smooth, distributed change --- a change in the bump and leading-edge shapes, not a
+singularity. The ratio of the two is $\Re^{-1/8}$, which falls painfully slowly:
+\begin{center}\small
+\begin{tabular}{lccccc}\toprule
+$\Re$ & $500$ & $10^4$ & $10^5$ & $10^6$ & $10^8$\\\midrule
+$\epsilon=\Re^{-1/8}$ & $0.46$ & $0.32$ & $0.24$ & $0.18$ & $0.10$\\\bottomrule
+\end{tabular}
+\end{center}
+So the theory itself promises that the trailing-edge shape dominates the viscous correction only when $\epsilon$ is small, and says
+nothing about which shape dominates at $\Re=500$, where the ``next'' term is nominally only half as small and its coefficient is
+not known. At such Reynolds numbers a more natural picture is the one used in viscous--inviscid interaction methods: the outer
+flow passes around the plate \emph{plus} its boundary layer and wake, and satisfies the Kutta condition there. Seen on the plate
+itself, a thick displacement body changes the smooth shapes, which is what we find. The triple-deck singularity is what this
+picture shrinks to when the boundary layer becomes thin. (This paragraph is our reading of the asymptotic structure as described
+by T\&R and the triple-deck literature they cite; we have not checked the size of the $\Re^{-1/2}$ term against Brown \& Stewartson
+directly.)
+
+\section{What this means}
+
+\begin{itemize}
+  \item \textbf{Your first explanation is not the main one.} T\&R's viscous effect lives entirely in the trailing-edge shape. At
+        $\Re=500$ that shape is essentially absent in steady flow and in plunge, and small in pitch. Putting the time derivative
+        back into their trailing-edge analysis would refine a term that is hardly there.
+  \item \textbf{The departures sit in parts of the loading T\&R hold fixed.} The bumps (added-mass-like and rotation-like) and
+        the strength of the ordinary circulation are, in their theory, given by inviscid flow. Here viscosity changes them. The
+        most likely agent is the boundary layer along the whole plate, which at this Reynolds number is thick (Blasius gives a
+        displacement thickness of about $8\%$ of the chord at the trailing edge, and a full thickness of about $20\%$).
+  \item \textbf{Their own data agree.} In T\&R's laminar simulation at $\Re=10^4$ the trailing-edge shape is also absent and the
+        rotation bump is also reduced.
+  \item \textbf{Why T\&R can still match our steady lift.} Their single constant can be chosen to remove the right amount of lift,
+        but it removes it through the wrong shape. That is why the same constant cannot also reproduce the pitch kernel.
+  \item \textbf{This is not a refutation of T\&R.} Their theory is built for large Reynolds numbers, where the boundary layer is
+        thin and the trailing-edge region small; at $\Re=500$ neither is true. The result says that at low Reynolds number a
+        different mechanism dominates.
+\end{itemize}
+
+\section{Caveats and next checks}
+
+\begin{itemize}
+  \item The split uses only $0.1c$--$0.9c$; what happens inside the edge regions is not described by the three shapes.
+  \item The earliest twin comparison is at $u=0.05$; the pitch and plunge runs saved fields at different times, so at most
+        pitch points the plunge twin is interpolated in time. Short reruns saving fields at matching, closely spaced early
+        times would fix both.
+  \item The steady result rests on one small angle ($0.5^\circ$). Repeating it at $2^\circ$ (fields already exist) would show
+        that the missing trailing-edge shape is a real zero and not a small signal lost in noise.
+  \item The decambering interpretation of the steady lift loss is a suggestion; it could be tested by computing the boundary-layer
+        displacement thickness on both sides near the trailing edge.
+\end{itemize}
+
+\paragraph{Files.} \texttt{analysis/early\_fields.py}, \texttt{analysis/early\_decomp.py}, \texttt{analysis/tr\_fig11.py} (their figure 11), \texttt{analysis/steady\_decomp.py} (numbers);
+\texttt{reports/early\_time/make\_figs\_early.py} (figures). Data: P3 fields pulled from the remote run; plate pressure sampled per
+side with \texttt{system/sampleSides}.
+
+\end{document}

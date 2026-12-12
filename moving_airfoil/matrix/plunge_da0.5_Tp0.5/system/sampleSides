@@ -1,0 +1,17 @@
+FoamFile { format ascii; class dictionary; object sampleSides; }
+// 2026-12-12: post-processing only. Per-side plate p/wallShearStress and mid-plane vorticity for the early-time study.
+    vorticity1 { type vorticity; libs ("libfieldFunctionObjects.so"); field U; result vorticity; executeControl writeTime; writeControl writeTime; }
+    sides
+    {
+        type surfaces; libs ("libsampling.so");
+        executeControl writeTime; writeControl writeTime;
+        surfaceFormat raw; interpolationScheme cell;
+        fields (p wallShearStress vorticity U);
+        surfaces
+        {
+            upper { type patch; patches (plate_upper); interpolate false; }
+            lower { type patch; patches (plate_lower); interpolate false; }
+            mid   { type cutPlane; planeType pointAndNormal; point (0 0 0.05); normal (0 0 1); interpolate false; }
+        }
+    }
+
