@@ -1,0 +1,15 @@
+prediction sha256 OK (fc006350bdea...)
+CFD: 20001 samples, t 0..10 (6 full periods), restart dirs ['0'];  pre-motion max|C_L| 1.92e-09
+harmonic window s in [3.1416, 9.4248]
+   measured: amplitude 6.51001e-02  phase  +61.46 deg  mean -9.26e-05  2nd harmonic 8.10e-06
+ two-kernel: amplitude 6.53914e-02  phase  +61.11 deg
+   3/4 rule: amplitude 7.53747e-02  phase  +68.82 deg
+1. amplitude error -0.45 %  (<= 2 %)     PASS
+2. phase error     +0.34 deg (<= 2 deg)   PASS
+3. time-domain max |err| 1.004e-03 at t = 1.326 (1.54 % of peak 6.5271e-02; <= 2 %)  PASS
+   window t in [0.100, 1.671]: max |err| 1.54 % of peak
+   window t in [1.671, 3.242]: max |err| 0.73 % of peak
+   window t in [3.242, 10.000]: max |err| 0.76 % of peak
+   3/4 rule time-domain max |err| 1.417e-02 (21.7 %);  3/4 amplitude error -13.6 %, phase error -7.36 deg
+
+VERDICT (two-kernel): PASS
