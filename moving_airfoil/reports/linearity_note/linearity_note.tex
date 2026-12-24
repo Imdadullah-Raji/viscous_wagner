@@ -1,0 +1,357 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,bm}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\newcommand{\Uinf}{U_\infty}
+\newcommand{\dd}{\mathrm{d}}
+\renewcommand{\Re}{\mathit{Re}}
+\newcommand{\vu}{\bm u}
+\newcommand{\vU}{\bm U}
+\newtheorem*{statement}{Statement}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\title{Why small inputs give linear lift kernels:\\ the mathematical statements behind the LTI model, and their limits}
+\author{Internal note (not part of the kernels paper)}
+\date{24 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The kernel model of the viscous flat plate treats the lift response to small plunge and pitch inputs as a linear,
+time-invariant (LTI) functional. This note collects the mathematical results that justify that structure, states
+precisely what each one guarantees, and records what none of them gives: the amplitude below which the linear model is
+accurate. There is no single named theorem. The justification has three layers: (i)~smooth dependence of the
+Navier--Stokes solution on its data, which makes the response linear to leading order on any finite time window;
+(ii)~the principle of linearized stability, which makes that statement uniform in time when the base flow is a stable
+steady state; and (iii)~the Volterra-series representation of input--output maps, which identifies the first-order
+Volterra kernel with the linear impulse response. Section~\ref{sec:shedding} records how the picture changes when
+the base flow is a periodic shedding cycle. References are split into research literature and textbooks; all were
+checked against publisher or repository records (see the note at the end of the bibliography).
+\end{abstract}
+
+\section{Setting}\label{sec:setting}
+
+Consider two-dimensional incompressible flow of density $\rho$ and kinematic viscosity $\nu$ in the fluid domain
+$\Omega\subset\mathbb R^2$ around a flat plate of chord $c$, with free stream $\Uinf$ and $\Re = \Uinf c/\nu$. In the
+frame of the plate, the velocity $\vu(\bm x,t)$ and pressure $p(\bm x,t)$ satisfy
+\begin{equation}
+  \frac{\partial\vu}{\partial t} + (\vu\cdot\nabla)\vu = -\frac{1}{\rho}\nabla p + \nu\nabla^2\vu + \bm f(t),
+  \qquad \nabla\cdot\vu = 0 ,
+  \label{eq:ns}
+\end{equation}
+with no slip on the plate and a prescribed velocity on the far boundary. In the simulations the plunge input enters
+through the far-field velocity (inflow tilt) together with the frame-acceleration body force $\bm f(t)$, and the pitch
+input through the rotation of the plate relative to the stream. All these inputs are collected in a vector
+$\bm w(t)$ of small amplitude $\varepsilon = \sup_t|\bm w(t)|/\Uinf$ (for the campaign, $\varepsilon \approx
+\tan 0.5^\circ \approx 8.7\times10^{-3}$).
+
+Let $(\vU_b, P_b)$ be a steady solution of \eqref{eq:ns} for $\bm w = 0$ (the base flow; here the plate at zero
+incidence). Writing $\vu = \vU_b + \vu'$, $p = P_b + p'$ gives
+\begin{equation}
+  \frac{\partial\vu'}{\partial t} + (\vU_b\cdot\nabla)\vu' + (\vu'\cdot\nabla)\vU_b + \frac{1}{\rho}\nabla p'
+  - \nu\nabla^2\vu' \;=\; -(\vu'\cdot\nabla)\vu' + \bm f(t),
+  \qquad \nabla\cdot\vu' = 0 ,
+  \label{eq:pert}
+\end{equation}
+with boundary data linear in $\bm w$. Dropping the quadratic term on the right gives the linearized Navier--Stokes
+(LNS) equations. Their operator,
+$\mathcal L\vu' = -(\vU_b\cdot\nabla)\vu' - (\vu'\cdot\nabla)\vU_b - \rho^{-1}\nabla p'(\vu') + \nu\nabla^2\vu'$
+(with $p'$ the pressure that keeps $\vu'$ solenoidal), has coefficients that do not depend on time, because the base
+flow is steady.
+
+The output is the lift coefficient, a linear functional of the wall stress,
+\begin{equation}
+  C_L(t) = \frac{1}{\tfrac12\rho\Uinf^2 c}\oint_{\rm plate}\bigl(-p\,\bm n + 2\rho\nu\,\mathsf S(\vu)\,\bm n\bigr)\cdot\bm e_L\,\dd s ,
+  \label{eq:cl}
+\end{equation}
+with $\mathsf S$ the rate-of-strain tensor, $\bm n$ the unit normal out of the plate and $\bm e_L$ the lift direction.
+Because \eqref{eq:cl} is linear in $(\vu,p)$, any statement about the perturbation field passes to the lift.
+
+The kernel model of the paper is the claim that, to leading order in $\varepsilon$,
+\begin{equation}
+  C_L(t) = m\,\frac{c}{\Uinf^2}\,\dot w_0(t)
+  + \frac{1}{\Uinf}\int_0^t K_h\!\Bigl(\frac{\Uinf(t-t')}{c}\Bigr)\,\dot w_0(t')\,\dd t'
+  + \frac{c}{\Uinf}\int_0^t K_\theta\Bigl(\frac{\Uinf(t-t')}{c}\Bigr)\,\ddot\theta(t')\,\dd t' ,
+  \label{eq:model}
+\end{equation}
+with $w_0$ the normal velocity at mid-chord and $\theta$ the pitch angle. Equation~\eqref{eq:model} contains three
+separate assertions: the response is \emph{linear} in the input, it is \emph{time-invariant} (the kernels depend only
+on the age $u = \Uinf(t-t')/c$), and the memory \emph{fades} so that the integrals converge as $t\to\infty$. The
+three layers below address them in turn.
+
+\section{Layer 1: smooth dependence on the data (linearity on a finite window)}\label{sec:layer1}
+
+\begin{statement}
+Fix a time horizon $T$. In two dimensions the Navier--Stokes equations have a unique global solution for data in the
+energy spaces, and the map from the data (initial state, forcing, boundary data) to the solution on $[0,T]$ is
+Fréchet differentiable---in fact analytic---in the natural norms. Its derivative at the base state is the solution
+operator of the LNS equations. Consequently, for inputs of size $\varepsilon$,
+\begin{equation}
+  C_L(t) - C_{L,b} = \bigl(\text{LNS response to } \bm w\bigr)(t) + R(t), \qquad
+  \sup_{0\le t\le T}|R(t)| \le C(T)\,\varepsilon^2 .
+  \label{eq:taylor}
+\end{equation}
+\end{statement}
+
+\paragraph{Where it comes from.} Global existence and uniqueness in two dimensions go back to Leray's work on plane
+motions \cite{Leray1934} and were completed by Ladyzhenskaya \cite{Ladyzhenskaya1959} and Lions \& Prodi
+\cite{LionsProdi1959}; the key tool is the two-dimensional Ladyzhenskaya inequality
+$\|\vu\|_{L^4}^2 \le C\|\vu\|_{L^2}\|\nabla\vu\|_{L^2}$. Local well-posedness by semigroup methods is due to Kato \&
+Fujita \cite{KatoFujita1962,FujitaKato1964}. Differentiable dependence on the data is the infinite-dimensional
+counterpart of the classical theorem on differentiable dependence of ODE solutions on initial conditions and
+parameters (textbook form: Hartman \cite{Hartman2002}, ch.~V); for Navier--Stokes it is treated in the monographs of
+Temam \cite{Temam2001,Temam1997}, Constantin \& Foias \cite{ConstantinFoias1988} and Robinson \cite{Robinson2001},
+and, for semilinear parabolic problems in general, by Henry \cite{Henry1981}. Differentiability of the nonlinear
+semigroup is also the hypothesis that the modern statements of Lyapunov's indirect method rest on
+\cite{AlJamalMorris2018}.
+
+\paragraph{Time invariance.} Because $\vU_b$ is steady, $\mathcal L$ is autonomous, so the LNS response to an input
+applied at $t'$ is the response to the same input applied at $0$, shifted by $t'$. The LNS response is therefore a
+convolution, $\int_0^t h(t-t')\,\bm w(t')\,\dd t'$, with $h$ the (matrix-valued) impulse response. Writing it with
+$\dot w_0$ and $\ddot\theta$ as inputs and separating the memoryless part gives exactly the structure of
+\eqref{eq:model}; the indicial (step) responses $K_h$, $K_\theta$ are integrals of $h$.
+
+\paragraph{Symmetry.} About the symmetric base state (plate at zero incidence) the lift is an odd functional of the
+input: reversing the motion reverses the lift. The quadratic term in the expansion therefore vanishes and the remainder
+in \eqref{eq:taylor} is in fact $O(\varepsilon^3)$, i.e.\ a relative error $O(\varepsilon^2)$. This matches the static
+observation that the departure from proportionality of the pressure jump scales with $\alpha^2$ away from the edges.
+
+\paragraph{What it does not give.} The constant $C(T)$ may grow with $T$. On its own, Layer~1 guarantees linearity
+only on a finite window; it says nothing about $t\to\infty$, nor about the size of $C(T)$.
+
+\section{Layer 2: linearized stability (uniformity in time, fading memory)}\label{sec:layer2}
+
+\begin{statement}[principle of linearized stability]
+If the spectrum of $\mathcal L$ lies in $\{\operatorname{Re}\lambda \le -\sigma\}$ for some $\sigma>0$, the base flow
+is (nonlinearly) asymptotically stable: perturbations that start small decay like $e^{-\sigma' t}$ for any
+$\sigma'<\sigma$. The bound \eqref{eq:taylor} then holds with a constant independent of $T$, the impulse response
+$h$ is integrable, and the convolution in \eqref{eq:model} converges for bounded inputs (fading memory).
+\end{statement}
+
+\paragraph{Where it comes from.} This is Lyapunov's first (indirect) method. Its finite-dimensional textbook form---a
+Hurwitz Jacobian implies local exponential stability---is in Khalil \cite{Khalil2002}, ch.~4. For the Navier--Stokes
+equations in bounded domains it was proved by Prodi \cite{Prodi1962} and Sattinger \cite{Sattinger1970}, and is the
+subject of Yudovich's monograph \cite{Yudovich1989}, which also treats periodic motions. Textbook treatments for
+semilinear parabolic equations are Henry \cite{Henry1981} and Smoller \cite{Smoller1983} (ch.~11, ``Linearization''); the
+semigroup background is Pazy \cite{Pazy1983}. Classical hydrodynamic-stability context: Drazin \& Reid
+\cite{DrazinReid2004}, Schmid \& Henningson \cite{SchmidHenningson2001}.
+
+\begin{remark}[the hypotheses matter in infinite dimensions]
+In infinite dimensions ``the linearization is stable'' does not by itself imply nonlinear stability: Robinson
+\cite{RobinsonM2007} gives a parabolic equation whose linearization at an equilibrium is negative definite but whose
+spectrum touches zero, and the equilibrium is unstable. A spectral \emph{gap} ($\sigma>0$) and differentiability in
+the right function space are what make the principle work \cite{AlJamalMorris2018}.
+\end{remark}
+
+\begin{remark}[bounded vs.\ exterior domain]
+The simulations use a bounded domain (outer radius $R$ of a few hundred chords), where the spectrum of $\mathcal L$ is
+discrete and a gap is possible. The physical problem is posed in the exterior of the plate. There the linearized
+operator has continuous spectrum reaching the imaginary axis, there is no spectral gap, and decay is algebraic rather
+than exponential; the theory of steady and time-dependent exterior flows is in Heywood \cite{Heywood1980} and Galdi
+\cite{Galdi2011}. This is consistent with the slow, algebraic approach of the indicial responses to their final values,
+and is one reason the domain radius was tested in the campaign: the tail of the kernel is where the bounded and
+exterior problems differ.
+\end{remark}
+
+\begin{remark}[the plate edges]
+A zero-thickness plate makes $\Omega$ a slit domain, which is not Lipschitz. The energy-space existence and
+uniqueness theory of Layer~1 still holds in an arbitrary two-dimensional open set (the Ladyzhenskaya inequality holds for
+functions vanishing on the boundary of any planar domain, by extension by zero). Higher regularity, and with it the
+pointwise wall stress at the edges, is reduced. I have not located a reference that proves the linearized-stability
+principle for this specific geometry; the classical statements assume a smooth boundary.
+\end{remark}
+
+\section{Layer 3: Volterra series (the input--output statement)}\label{sec:layer3}
+
+\begin{statement}
+For a finite-dimensional system $\dot{\bm x} = \bm f(\bm x) + \bm g(\bm x)\,w(t)$, $y = \eta(\bm x)$ with analytic
+$\bm f,\bm g,\eta$ and an equilibrium at $\bm x_b$, the output has, for inputs with $\sup_{[0,T]}|w| < \rho_T$, a convergent
+Volterra series
+\begin{equation}
+  y(t) = y_b + \int_0^t h_1(t-s_1)\,w(s_1)\,\dd s_1
+         + \int_0^t\!\!\int_0^t h_2(t-s_1,t-s_2)\,w(s_1)w(s_2)\,\dd s_1\dd s_2 + \cdots ,
+  \label{eq:volterra}
+\end{equation}
+whose first kernel $h_1$ is the impulse response of the linearization at $\bm x_b$.
+\end{statement}
+
+\paragraph{Where it comes from.} Brockett \cite{Brockett1976} established the Volterra representation for analytic
+systems linear in the control; Lesiak \& Krener \cite{LesiakKrener1978} gave a constructive proof (with Cauchy estimates
+for the kernels) and discussed uniqueness. Boyd \& Chua \cite{BoydChua1985} showed that time-invariant operators with
+\emph{fading memory} can be approximated uniformly by Volterra series on bounded input sets, which is the infinite-time
+counterpart and connects to Layer~2. The standard textbook is Rugh \cite{Rugh1981}.
+
+\paragraph{How it applies here.} The cited Volterra theorems are for finite-dimensional systems; I know of no
+reference that establishes \eqref{eq:volterra} directly for the Navier--Stokes input--output map, although Layers~1--2
+give its first term and the size of the remainder. The \emph{discretized} solver is finite-dimensional, and the
+finite-volume Navier--Stokes system with linear interpolation is a quadratic ODE, to which the theorems apply directly.
+The campaign uses linear-upwind convection, which selects the upwind cell by the sign of each face flux: the
+semi-discrete system is then piecewise quadratic, analytic about the base state as long as no face flux of the base flow
+is exactly zero, and only Lipschitz otherwise. This is a property of the numerics, not of the flow, but it is worth
+knowing when the linear range is measured from simulations.
+
+\paragraph{Connection to the tests in the campaign.} In the language of \eqref{eq:volterra}, the kernel model keeps
+$h_1$ only. The cross-convolution identity used in the campaign, $y_a * \dot x_b = y_b * \dot x_a$ for two runs $a,b$
+with inputs $x_a, x_b$, holds exactly when $h_2, h_3,\ldots$ vanish and fails at the order of the first nonzero higher
+kernel ($h_3$ here, by the symmetry of Layer~1). The amplitude test (the same input at $0.5^\circ$ and $1^\circ$)
+measures the same higher kernels directly. Both are therefore tests of the size of the neglected Volterra terms over
+the input class actually used.
+
+\section{What the theorems do not give: the size of the linear range}\label{sec:range}
+
+All three layers guarantee that \emph{some} $\varepsilon_0>0$ exists below which the linear model holds to a given
+accuracy. None gives a usable estimate of $\varepsilon_0$. In shear flows it can be very small even when the base flow
+is stable, because $\mathcal L$ is non-normal: perturbations can be amplified by large factors transiently before they
+decay, so the quadratic term in \eqref{eq:pert} becomes important at amplitudes far below what the eigenvalues suggest
+\cite{Trefethen1993,TrefethenEmbree2005,SchmidHenningson2001}.
+
+For this reason the size of the linear range in the campaign is a measured result, not a consequence of the theory:
+\begin{itemize}[nosep]
+\item static lift: departure from linearity $0.011$--$0.023\,\%$ at $0.5^\circ$ and $0.04$--$0.09\,\%$ at $1^\circ$
+  ($\Re = 100$--$1000$), concentrated at the sharp edges and growing with $\Re$;
+\item plunge kernel near its early minimum: the cross-convolution mismatch between rate steps of switch-on time
+  $0.005$ and $0.02$ is below $0.3\,\%$ at the minimum up to $\Re = 1000$, and below $0.05\,\%$ past $u\approx0.08$; it is of
+  the same order as the mesh sensitivity at the earliest ages, so it is not attributable to physical nonlinearity;
+\item amplitude: at $\Re = 500$ the $0.5^\circ$ and $1^\circ$ inputs give the same minimum age ($0.0708$ and $0.0709$).
+\end{itemize}
+
+\section{Periodic base flows (vortex shedding)}\label{sec:shedding}
+
+If the base flow is a stable limit cycle of period $T_s$ (shedding), the linearization about it,
+$\partial_t\vu' = \mathcal L(t)\vu'$, has coefficients periodic in $t$. The response is then \emph{linear
+time-periodic} (LTP) rather than LTI:
+\begin{enumerate}[nosep]
+\item \textbf{Floquet structure.} The stability of the cycle is governed by Floquet multipliers of the monodromy
+  operator; the standard computational treatment for wakes is Barkley \& Henderson \cite{BarkleyHenderson1996}, and the
+  analytical linearization method for periodic motions is part of Yudovich's monograph \cite{Yudovich1989}.
+\item \textbf{Two-time kernel.} The impulse response depends on the phase at which the input is applied,
+  $h(t,t') = h(t+T_s,t'+T_s)$. In the frequency domain an input at frequency $\omega$ produces output at
+  $\omega + n\,2\pi/T_s$; the corresponding object is the harmonic transfer function of Wereley \cite{Wereley1991}.
+\item \textbf{Neutral phase direction.} Every limit cycle of an autonomous system has a Floquet multiplier equal to
+  one: the direction along the cycle. A perturbation can permanently shift the shedding phase, so that part of the
+  response never decays and Layer~2 fails in that direction. The linear model holds only until the phase drift becomes
+  comparable to the response. The reduced description of this direction is phase reduction; for fluid flows see Taira
+  \& Nakao \cite{TairaNakao2018}. Lock-in and synchronization are the nonlinear continuation of the same effect.
+\item \textbf{Mean-flow linearization.} A widely used, non-rigorous alternative is to linearize about the time-averaged
+  flow. For the cylinder wake the mean flow is marginally stable and its eigenfrequency tracks the shedding frequency
+  \cite{Barkley2006}; Sipp \& Lebedev \cite{SippLebedev2007} explain when this works (close to onset, cylinder) and show
+  that it fails in general (open cavity).
+\end{enumerate}
+
+%=====================================================================
+\renewcommand{\refname}{References}
+\section*{References}
+\subsection*{Research literature (numbered [1], [2], \dots)}
+\begingroup\renewcommand{\section}[2]{}%
+\begin{thebibliography}{99}
+\small
+\bibitem{Leray1934} J. Leray, Essai sur les mouvements plans d'un liquide visqueux que limitent des parois,
+  \emph{J. Math. Pures Appl.} (9) \textbf{13} (1934) 331--418.
+\bibitem{Ladyzhenskaya1959} O. A. Ladyzhenskaya, Solution ``in the large'' of the nonstationary boundary value problem
+  for the Navier--Stokes system with two space variables, \emph{Comm. Pure Appl. Math.} \textbf{12} (1959) 427--433,
+  doi:10.1002/cpa.3160120303.
+\bibitem{LionsProdi1959} J.-L. Lions, G. Prodi, Un théorème d'existence et unicité dans les équations de Navier--Stokes
+  en dimension 2, \emph{C. R. Acad. Sci. Paris} \textbf{248} (1959) 3519--3521.
+\bibitem{KatoFujita1962} T. Kato, H. Fujita, On the nonstationary Navier--Stokes system, \emph{Rend. Sem. Mat. Univ.
+  Padova} \textbf{32} (1962) 243--260.
+\bibitem{FujitaKato1964} H. Fujita, T. Kato, On the Navier--Stokes initial value problem.~I, \emph{Arch. Rational Mech.
+  Anal.} \textbf{16} (1964) 269--315, doi:10.1007/BF00276188.
+\bibitem{Prodi1962} G. Prodi, Teoremi di tipo locale per il sistema di Navier--Stokes e stabilità delle soluzioni
+  stazionarie, \emph{Rend. Sem. Mat. Univ. Padova} \textbf{32} (1962) 374--397.
+\bibitem{Sattinger1970} D. H. Sattinger, The mathematical problem of hydrodynamic stability, \emph{J. Math. Mech.}
+  \textbf{19} (1970) 797--817, doi:10.1512/iumj.1970.19.19064.
+\bibitem{Heywood1980} J. G. Heywood, The Navier--Stokes equations: on the existence, regularity and decay of solutions,
+  \emph{Indiana Univ. Math. J.} \textbf{29} (1980) 639--681.
+\bibitem{RobinsonM2007} M. Robinson, Instability of an equilibrium with negative definite linearization,
+  arXiv:math/0702560 (2007).
+\bibitem{AlJamalMorris2018} R. Al Jamal, K. Morris, Linearized stability of partial differential equations with
+  application to stabilization of the Kuramoto--Sivashinsky equation, \emph{SIAM J. Control Optim.} \textbf{56} (2018)
+  120--147, doi:10.1137/140993417 (preprint arXiv:1509.05792).
+\bibitem{Brockett1976} R. W. Brockett, Volterra series and geometric control theory, \emph{Automatica} \textbf{12}
+  (1976) 167--176, doi:10.1016/0005-1098(76)90080-7; addendum (with E. G. Gilbert), \emph{Automatica} \textbf{12} (1976)
+  635.
+\bibitem{LesiakKrener1978} C. Lesiak, A. J. Krener, The existence and uniqueness of Volterra series for nonlinear
+  systems, \emph{IEEE Trans. Automat. Control} \textbf{23} (1978) 1090--1095.
+\bibitem{BoydChua1985} S. Boyd, L. O. Chua, Fading memory and the problem of approximating nonlinear operators with
+  Volterra series, \emph{IEEE Trans. Circuits Syst.} \textbf{32} (1985) 1150--1161, doi:10.1109/TCS.1985.1085649.
+\bibitem{Trefethen1993} L. N. Trefethen, A. E. Trefethen, S. C. Reddy, T. A. Driscoll, Hydrodynamic stability without
+  eigenvalues, \emph{Science} \textbf{261} (1993) 578--584, doi:10.1126/science.261.5121.578.
+\bibitem{BarkleyHenderson1996} D. Barkley, R. D. Henderson, Three-dimensional Floquet stability analysis of the wake of
+  a circular cylinder, \emph{J. Fluid Mech.} \textbf{322} (1996) 215--241.
+\bibitem{Wereley1991} N. M. Wereley, \emph{Analysis and Control of Linear Periodically Time Varying Systems}, PhD
+  thesis, MIT, Dept.\ of Aeronautics and Astronautics (1991), hdl:1721.1/13761.
+\bibitem{Barkley2006} D. Barkley, Linear analysis of the cylinder wake mean flow, \emph{Europhys. Lett.} \textbf{75}
+  (2006) 750--756, doi:10.1209/epl/i2006-10168-7.
+\bibitem{SippLebedev2007} D. Sipp, A. Lebedev, Global stability of base and mean flows: a general approach and its
+  applications to cylinder and open cavity flows, \emph{J. Fluid Mech.} \textbf{593} (2007) 333--358,
+  doi:10.1017/S0022112007008907.
+\bibitem{TairaNakao2018} K. Taira, H. Nakao, Phase-response analysis of synchronization for periodic flows, \emph{J.
+  Fluid Mech.} \textbf{846} (2018) R2 (preprint arXiv:1804.01274).
+\end{thebibliography}
+\endgroup
+
+\subsection*{Textbooks and pedagogical references (numbered [T1], [T2], \dots)}
+\begingroup\renewcommand{\section}[2]{}%
+\begin{thebibliography}{T99}
+\small
+\bibitem[T1]{Hartman2002} P. Hartman, \emph{Ordinary Differential Equations}, SIAM Classics in Applied Mathematics 38,
+  2002 (reprint of the 2nd ed.), ch.~V ``Dependence on initial conditions and parameters''.
+  \emph{Use:} differentiable dependence in finite dimensions; the model for Layer~1.
+\bibitem[T2]{Khalil2002} H. K. Khalil, \emph{Nonlinear Systems}, 3rd ed., Prentice Hall, 2002, ch.~4.
+  \emph{Use:} Lyapunov's indirect method in finite dimensions, in control language.
+\bibitem[T3]{Rugh1981} W. J. Rugh, \emph{Nonlinear System Theory: The Volterra/Wiener Approach}, Johns Hopkins University
+  Press, 1981 (web edition 2002). \emph{Use:} Volterra kernels, their computation and convergence; Layer~3.
+\bibitem[T4]{Pazy1983} A. Pazy, \emph{Semigroups of Linear Operators and Applications to Partial Differential Equations},
+  Applied Mathematical Sciences 44, Springer, 1983. \emph{Use:} semigroup language for the LNS solution operator.
+\bibitem[T5]{Henry1981} D. Henry, \emph{Geometric Theory of Semilinear Parabolic Equations}, Lecture Notes in Mathematics
+  840, Springer, 1981. \emph{Use:} differentiable dependence and linearized stability for semilinear parabolic problems,
+  with Navier--Stokes as an example.
+\bibitem[T6]{Smoller1983} J. Smoller, \emph{Shock Waves and Reaction--Diffusion Equations}, Grundlehren der mathematischen
+  Wissenschaften 258, Springer, 1983 (2nd ed.\ 1994), ch.~11 ``Linearization''. \emph{Use:} a readable proof of the
+  linearized-stability theorem for PDEs.
+\bibitem[T7]{Ladyzhenskaya1969} O. A. Ladyzhenskaya, \emph{The Mathematical Theory of Viscous Incompressible Flow}, 2nd
+  English ed., Gordon and Breach, 1969. \emph{Use:} the original monograph on 2D well-posedness.
+\bibitem[T8]{Temam2001} R. Temam, \emph{Navier--Stokes Equations: Theory and Numerical Analysis}, AMS Chelsea, 2001
+  (reprint of the 1984 ed.; first ed.\ North-Holland 1977). \emph{Use:} well-posedness in two and three dimensions.
+\bibitem[T9]{ConstantinFoias1988} P. Constantin, C. Foias, \emph{Navier--Stokes Equations}, Chicago Lectures in Mathematics,
+  University of Chicago Press, 1988. \emph{Use:} a compact graduate course on the same material.
+\bibitem[T10]{Temam1997} R. Temam, \emph{Infinite-Dimensional Dynamical Systems in Mechanics and Physics}, 2nd ed., Applied
+  Mathematical Sciences 68, Springer, 1997, doi:10.1007/978-1-4612-0645-3. \emph{Use:} the Navier--Stokes semigroup, its
+  differentiability, and linearization about steady and time-dependent states.
+\bibitem[T11]{Robinson2001} J. C. Robinson, \emph{Infinite-Dimensional Dynamical Systems: An Introduction to Dissipative
+  Parabolic PDEs and the Theory of Global Attractors}, Cambridge Texts in Applied Mathematics 28, Cambridge University
+  Press, 2001. \emph{Use:} the most accessible introduction to the functional setting of Layers~1--2.
+\bibitem[T12]{Galdi2011} G. P. Galdi, \emph{An Introduction to the Mathematical Theory of the Navier--Stokes Equations:
+  Steady-State Problems}, 2nd ed., Springer Monographs in Mathematics, 2011, doi:10.1007/978-0-387-09620-9.
+  \emph{Use:} exterior-domain (unbounded) problems, including two-dimensional exterior domains.
+\bibitem[T13]{Yudovich1989} V. I. Yudovich, \emph{The Linearization Method in Hydrodynamical Stability Theory}, Translations
+  of Mathematical Monographs 74, American Mathematical Society, 1989. \emph{Use:} the rigorous linearization method for
+  steady and periodic fluid motions (Layer~2, Section~\ref{sec:shedding}).
+\bibitem[T14]{DrazinReid2004} P. G. Drazin, W. H. Reid, \emph{Hydrodynamic Stability}, 2nd ed., Cambridge University Press,
+  2004. \emph{Use:} classical hydrodynamic stability, including nonlinear stability.
+\bibitem[T15]{SchmidHenningson2001} P. J. Schmid, D. S. Henningson, \emph{Stability and Transition in Shear Flows}, Applied
+  Mathematical Sciences 142, Springer, 2001. \emph{Use:} non-normality and transient growth in shear flows.
+\bibitem[T16]{TrefethenEmbree2005} L. N. Trefethen, M. Embree, \emph{Spectra and Pseudospectra: The Behavior of Nonnormal
+  Matrices and Operators}, Princeton University Press, 2005. \emph{Use:} pseudospectra; why eigenvalues underestimate
+  transient amplification.
+\end{thebibliography}
+\endgroup
+
+\paragraph{How the references were checked (24 Dec 2026).} Bibliographic data (authors, title, journal, volume, pages,
+year, DOI) were checked against publisher, repository or catalogue records. Remaining caveats:
+(i)~Boyd \& Chua: IEEE and Scilit give pages 1150--1161, the author's page gives 1150--1171; 1161 is used.
+(ii)~Taira \& Nakao: publication in \emph{J. Fluid Mech.} (Rapids, May 2018) is confirmed; the volume and article number
+(846, R2) are from memory and were not confirmed online.
+(iii)~Barkley \& Henderson: volume and pages confirmed; DOI not confirmed, so omitted.
+(iv)~Smoller: the 1983 first edition and its chapter~11 ``Linearization'' were confirmed; the 1994 second edition was not.
+(v)~The \emph{content} attributions are from abstracts, tables of contents and secondary descriptions, not from reading
+each full text; specific theorem numbers are deliberately not cited. In particular the precise hypotheses of Brockett's
+and Lesiak \& Krener's convergence results, and the chapter of Temam (1997) that treats differentiability of the
+semigroup, should be read in the originals before being quoted.
+\end{document}
