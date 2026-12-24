@@ -1,0 +1,28 @@
+FoamFile { version 2.0; format ascii; class dictionary; object fvSolution; }
+// Plunge test (2026-10-22).  The onset runs' PISO settings (marg_a*), plus the moving-mesh entries of the
+// user's working Sept/eldredgeramp case (correctPhi yes + pcorr, correctMeshPhi no), with two changes:
+//   - relTol is spelled relTol (eldredgeramp's "reltol 0" was silently ignored -> relTol 0.1, STEP_INPUT F9);
+//   - final tolerances tightened 10x: the added-mass load is set by the pressure solve, every step;
+//   - correctPhi NO (2026-10-22): with it on, pcorr took 450-490 GAMG iterations from an initial residual of 1
+//     at almost every step (3.2 s/step on 4 ranks).  For a pure TRANSLATION the face area vectors do not
+//     change, so the absolute flux stays divergence-free exactly and there is nothing to correct.  Rotation
+//     (pitch) turns the faces: revisit for pitch runs.
+solvers
+{
+    "pcorr.*" { solver GAMG; smoother GaussSeidel; tolerance 1e-08; relTol 0; }
+    p     { solver GAMG; tolerance 1e-07; relTol 0.01; smoother GaussSeidel; }
+    pFinal{ $p; tolerance 1e-09; relTol 0; }
+    U     { solver smoothSolver; smoother symGaussSeidel; tolerance 1e-08; relTol 0.01; }
+    UFinal{ $U; tolerance 1e-10; relTol 0; }
+}
+PIMPLE
+{
+    momentumPredictor yes;
+    nOuterCorrectors 1;
+    nCorrectors      2;
+    nNonOrthogonalCorrectors 1;
+    pRefCell 0;
+    pRefValue 0;
+    correctPhi      no;
+    correctMeshPhi  no;
+}

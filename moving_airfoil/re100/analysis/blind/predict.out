@@ -1,0 +1,28 @@
+kernels /home/raji/Research/Thesis/moving_airfoil/re100/analysis/kernels_final/kernels.npz  sha256 30aeb7660c0c87580e9e2aa148bc21ccc949e12b2b8db4037242b26bd3699175
+m = 1.57513, A_c(39.9) = 4.2130, B(39.9) = 0.4020, du = 0.00025
+
+PR1-x25: peak |C_L| two-kernel 4.83121e-02 at t = 0.487;  pass band 2 % of peak = 9.662e-04
+  t 0.15  two-kernel +1.08904e-02  3/4 rule +1.25969e-02  no shift +7.07676e-04
+  t 0.20  two-kernel +2.09025e-02  3/4 rule +2.52956e-02  no shift +2.79063e-03
+  t 0.30  two-kernel +3.66349e-02  3/4 rule +4.65445e-02  no shift +1.00524e-02
+  t 0.50  two-kernel +4.82582e-02  3/4 rule +6.32630e-02  no shift +2.84114e-02
+  t 0.60  two-kernel +4.45058e-02  3/4 rule +5.79381e-02  no shift +3.52265e-02
+  t 0.80  two-kernel +2.55304e-02  3/4 rule +2.98399e-02  no shift +3.80712e-02
+  t 1.00  two-kernel +1.55875e-02  3/4 rule +1.18740e-02  no shift +2.94420e-02
+  t 1.10  two-kernel +2.89488e-02  3/4 rule +2.67428e-02  no shift +2.65556e-02
+  t 1.50  two-kernel +2.98297e-02  3/4 rule +3.06043e-02  no shift +2.76597e-02
+  t 2.00  two-kernel +3.07445e-02  3/4 rule +3.10021e-02  no shift +2.98391e-02
+  t 3.00  two-kernel +3.23574e-02  3/4 rule +3.22597e-02  no shift +3.19385e-02
+  t 5.00  two-kernel +3.40670e-02  3/4 rule +3.39996e-02  no shift +3.38894e-02
+  max|3/4 rule - two-kernel| = 1.501e-02 (31.1 % of peak);  max|no shift - two-kernel| = 2.747e-02 (56.9 %)
+
+PK2-x50: 6 full periods to t = 10.0; harmonic window s in [3.1416, 9.4248];  peak |C_L| two-kernel 5.56347e-02
+   two-kernel: amplitude 5.55004e-02  phase  +61.12 deg  mean -6.34e-05
+     3/4 rule: amplitude 7.69231e-02  phase  +83.07 deg  mean -6.35e-05
+   Theodorsen: amplitude 8.57091e-02  phase  +68.59 deg
+  max|two-kernel - 3/4 rule| = 3.476e-02
+
+5c18d1a7b0d8e99d0830f45e8cb5ca74e220410834c3431152dbce8ef8d25ab1  prediction_PR1-x25.dat
+10194d04e37656ae3caeb61d4e903c3bb0aa386a70f6823f84e66708f7f9d40f  prediction_PK2-x50.dat
+30aeb7660c0c87580e9e2aa148bc21ccc949e12b2b8db4037242b26bd3699175  kernels.npz
+

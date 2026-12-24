@@ -1,0 +1,33 @@
+FoamFile { format ascii; class dictionary; location "constant"; object dynamicMeshDict; }
+
+// HR1-ALE (2026-12-19): moving-mesh plunge ramp in the inertial frame; built from PR1-x50 (same 0/, system/).
+
+mover
+{
+    type            motionSolver;
+    motionSolver    solidBody;
+    libs            ("libpointMeshMovers.so");
+    cellZone        internal;
+
+    solidBodyMotionFunction sixDoFMotion;
+
+    CofG        (0.5 0 0);              // reference point (pure translation: irrelevant)
+    // HR1-ALE: moving-mesh twin of the frame plunge ramp HR1 (inflow (1, V s(t))): the whole mesh translates with
+    // velocity (0, -V s(t)) in the fixed freestream (1 0 0).  Displacement y = -V [Tp F(xr) + max(t - t0 - Tp, 0)],
+    // F(x) = x^6 - 3x^5 + 5x^4/2 = integral of smootherstep (F(1) = 1/2).  No rotation.
+    translation
+    {
+        type    coded;
+        name    smootherstepPlungeDisp;
+
+        code
+        #{
+            const scalar V  = tan(0.5*3.14159265358979324/180);
+            const scalar Tp = 1, t0 = 0.1;
+            const scalar xr = min(max((x - t0)/Tp, 0.0), 1.0);
+            const scalar F  = xr*xr*xr*xr*(xr*xr - 3*xr + 2.5);
+            return vector(0, -V*(Tp*F + max(x - t0 - Tp, 0.0)), 0);
+        #};
+    }
+    rotation    constant (0 0 0);
+}
