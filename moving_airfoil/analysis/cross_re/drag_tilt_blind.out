@@ -1,0 +1,3 @@
+Re   100: C_D0 0.3580  C_D0/4 0.0895  fitted miss coeff 0.0860   max err 2.83 % -> 0.17 % of peak
+Re   500: C_D0 0.1422  C_D0/4 0.0355  fitted miss coeff 0.0381   max err 1.19 % -> 0.34 % of peak
+Re  1000: C_D0 0.0968  C_D0/4 0.0242  fitted miss coeff 0.0211   max err 0.61 % -> 0.36 % of peak

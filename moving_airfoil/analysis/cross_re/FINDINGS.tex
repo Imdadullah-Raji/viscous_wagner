@@ -1,0 +1,390 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,caption,enumitem}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=3pt}
+\newcommand{\Ac}{A_c}
+\newcommand{\F}[1]{figs_findings/#1}  % repo copy: no extension, so the committed PNGs are used when the PDFs are absent
+\title{Viscous indicial kernels of a flat plate at $Re = 100$ to $1000$:\\ findings to date}
+\date{20 December 2026 (updated: drag-tilt term, $Re$ 100 blind tests; 24 December: moment kernels, Section~\ref{sec:moment};
+26 December: $Re$ 200, 300 and 400 added)}
+\author{}
+\begin{document}
+\maketitle
+\vspace{-6ex}
+
+\paragraph{Setting.} Two-dimensional incompressible flow past a zero-thickness flat plate (chord $c=1$, semichord $b=1/2$,
+$U_\infty=1$), small motions ($0.5^\circ$). The lift is written with two kernels referred to mid-chord,
+\begin{equation*}
+C_L(t) = m\,\dot w_0 + (\Ac * \dot w_0)(t) + (B * \ddot\theta)(t), \qquad w_0 = \theta + \bigl(\tfrac12 - x_p\bigr)\dot\theta + \dot h,
+\end{equation*}
+the plunge kernel $A = m\,\delta + \Ac$ and the mid-chord pitch kernel $B$; inviscidly $m=\pi/2$, $\Ac = 2\pi\phi(2u)$
+(Wagner) and $B = (b/2)\Ac$ (the $\tfrac34$-chord rule). Time after a step is $u = (t-t_0)U_\infty/c$.
+$\Ac$ comes from five plunge ramps deconvolved together, with the earliest times read directly from plunge rate steps;
+$B$ from a pitch rate step and two pitch ramps, each minus its plunge twin. The same set of runs and the same recipe are used at
+$Re$ = 100, 200, 300, 400, 500 and 1000 (blind tests only at 100, 500 and 1000). The pitching moment about mid-chord has two kernels of
+its own, recovered from the same runs (Section~\ref{sec:moment}). Uncertain or provisional results are in the appendix.
+
+\paragraph{Axes and the drag-tilt term.} $\Ac$ is built from plunge lift taken normal to the \emph{relative} wind (wind axes); for
+pitch, rotating the plate and rotating the inflow are the same, so $B$ is axis-free. For a motion that translates mid-chord, the lift in
+fixed (body-frame) axes contains in addition the steady drag tilted by the induced angle,
+\begin{equation*}
+C_L^{\rm fixed}(t) = C_L^{\rm wind}(t) + C_{D,0}\,\bigl[w_0(t)-\theta(t)\bigr] = C_L^{\rm wind}(t) + C_{D,0}\bigl[\dot h + \bigl(\tfrac12 - x_p\bigr)\dot\theta\bigr],
+\end{equation*}
+with $C_{D,0}$ the drag at zero incidence (0.358, 0.239, 0.190, 0.161, 0.142, 0.0968 at $Re$ 100, 200, 300, 400, 500, 1000). It is quasi-steady and known from the
+static solution; it is zero for pitch about mid-chord. It was missing from the model statement used for the blind predictions
+(Section~\ref{sec:blind}). All transfer functions below are in wind axes; in fixed axes the plunge transfer function $C_L/w_0$ gains the
+real constant $+C_{D,0}$ (8.5, 5.3, 4.0, 3.3, 2.9 and 1.9\,\% of $A_\infty$, $Re$ 100 to 1000).
+
+\section{Linearity}
+At each $Re$ the five plunge ramps ($T_p$ = 0.05--1) predict one another through a common kernel
+(cross-convolution of every pair). Largest mismatch, relative to the lift:
+\begin{center}\small
+\begin{tabular}{lccc}\toprule
+ & $t < 2.5$ & $2.5 \le t < 10$ & $t \ge 10$\\\midrule
+$Re$ 100 & $9.2\times10^{-4}$ & $2.6\times10^{-4}$ & $2.3\times10^{-5}$\\
+$Re$ 200 & $9.5\times10^{-4}$ & $3.2\times10^{-4}$ & $1.1\times10^{-5}$\\
+$Re$ 300 & $1.3\times10^{-3}$ & $3.6\times10^{-4}$ & $7.6\times10^{-6}$\\
+$Re$ 400 & $1.5\times10^{-3}$ & $3.9\times10^{-4}$ & $1.2\times10^{-5}$\\
+$Re$ 500 & $2.4\times10^{-3}$ & $7.8\times10^{-4}$ & $2.2\times10^{-5}$\\
+$Re$ 1000 & $2.4\times10^{-3}$ & $5.7\times10^{-4}$ & $2.2\times10^{-5}$\\
+\bottomrule\end{tabular}\end{center}
+The response is linear at $0.5^\circ$ to $\le 0.25\,\%$ at every $Re$, so the kernels are well defined. With one ramp
+held out of the fit, the deconvolved kernel predicts it to a relative rms of $5.7\times10^{-5}$, $8.0\times10^{-5}$,
+$1.0\times10^{-4}$, $1.2\times10^{-4}$, $1.1\times10^{-4}$ and $1.7\times10^{-4}$ ($Re$ 100, 200, 300, 400, 500, 1000).
+
+\section{Static lift}
+\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth]{\F{F1_static}}
+\caption{Steady lift of the plate. (a) $C_L(\alpha)$; (b) secant slope $C_L/\alpha$.}\label{fig:st}\end{figure}
+\begin{itemize}
+\item Lift slope at $0.5^\circ$: 4.205, 4.530, 4.716, 4.841, 4.934 and 5.192 per rad at $Re$ 100, 200, 300, 400, 500, 1000,
+  i.e.\ 67, 72, 75, 77, 79 and 83\,\% of $2\pi$.
+\item The secant slope falls only 3.4--4.1\,\% between $0.5^\circ$ and $6^\circ$: the lift is close to linear over this range.
+\item Every plunge ramp ends at the steady lift: to $4\times10^{-5}$ at $Re$ 500 and 1000. At lower $Re$ the ramps end slightly
+  above it, by 0.18, 0.11, 0.08 and 0.06\,\% at $Re$ 100, 200, 300, 400; at $Re$ 100 the time-dependent solver started from the steady
+  solution itself sits $0.21\,\%$ above it at $t = 40$, so the offset is a solver level, not an overshoot of the flow.
+\end{itemize}
+
+\section{Plunge kernel}
+\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth]{\F{F2_plunge_kernel}}
+\caption{(a) Circulatory plunge kernel $\Ac(u)$; dashed: inviscid Wagner kernel. (b) Divided by its final value.}\label{fig:A}\end{figure}
+\begin{center}\small
+\begin{tabular}{lccccccccc}\toprule
+$u$ & 0.01 & 0.05 & 0.1 & 0.25 & 0.5 & 1 & 2 & 5 & 39.9\\\midrule
+$Re$ 100 & 7.59 & 3.05 & 2.30 & 2.12 & 2.51 & 3.13 & 3.52 & 3.90 & 4.213\\
+$Re$ 200 & 5.53 & 2.40 & 2.02 & 2.22 & 2.79 & 3.36 & 3.76 & 4.18 & 4.535\\
+$Re$ 300 & 4.60 & 2.15 & 1.95 & 2.34 & 2.95 & 3.46 & 3.89 & 4.34 & 4.719\\
+$Re$ 400 & 4.05 & 2.01 & 1.93 & 2.44 & 3.04 & 3.52 & 3.98 & 4.44 & 4.844\\
+$Re$ 500 & 3.70 & 1.93 & 1.92 & 2.52 & 3.10 & 3.56 & 4.04 & 4.52 & 4.936\\
+$Re$ 1000 & 2.76 & 1.77 & 2.01 & 2.79 & 3.22 & 3.68 & 4.20 & 4.73 & 5.192\\
+inviscid & 3.16 & 3.22 & 3.29 & 3.49 & 3.77 & 4.21 & 4.76 & 5.50 & 6.20\\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}
+\item The viscous kernel starts above Wagner's, falls to a minimum well below it, then recovers to the static lift slope
+  ($\Ac(39.9)$ = steady slope to 0.04\,\% at $Re$ 500/1000; 0.06--0.18\,\% above it at $Re$ 400 down to 100, the solver level above).
+\item The lower $Re$, the higher the early kernel and the lower the final one, monotonically over the six $Re$.
+\item The early lift impulse $I(0.02) = m + \int_0^{0.02}\Ac\,du$ is 1.806, 1.744, 1.716, 1.699, 1.689, 1.657 ($Re$ 100 to 1000)
+  against 1.634 inviscid: viscosity adds early lift, more at lower $Re$.
+\end{itemize}
+
+\section{The early minimum of the plunge kernel}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{\F{F3_dip}}
+\caption{(a) $\Ac$ divided by its minimum against $u/u_{\min}$. (b) Position of the minimum; solid: power-law fit to the six
+$Re$, dotted: $Re^{-1/2}$ through $Re$ 500. (c) $\Ac$ divided by its final value for $u \ge 0.2$.}\label{fig:dip}\end{figure}
+\begin{center}\small
+\begin{tabular}{lcccc}\toprule
+ & $u_{\min}$ & $A_{\min}$ & $A_{\min}/A_\infty$ & curvature $\frac{1}{A_{\min}}\frac{d^2\Ac}{d(\ln u)^2}$\\\midrule
+$Re$ 100 & 0.191 & 2.085 & 0.495 & 0.481\\
+$Re$ 200 & 0.124 & 1.999 & 0.441 & 0.470\\
+$Re$ 300 & 0.097 & 1.945 & 0.412 & 0.468\\
+$Re$ 400 & 0.081 & 1.906 & 0.393 & 0.466\\
+$Re$ 500 & 0.071 & 1.873 & 0.380 & 0.466\\
+$Re$ 1000 & 0.047 & 1.768 & 0.341 & 0.467\\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}
+\item \textbf{One shape.} Scaled by $A_{\min}$ and $u_{\min}$ the dip is the same at all six $Re$: within 4\,\% for
+  $0.2 \le u/u_{\min} \le 3$, same curvature (0.466--0.481), same width (the band $\Ac < 1.05A_{\min}$ spans
+  $u/u_{\min}$ = 0.63--1.59 at every $Re$).
+\item \textbf{Position.} The minimum moves later as $Re$ falls: $u_{\min} = 3.20\,Re^{-0.613}$ fits all six $Re$ to 0.5\,\%.
+  The law from $Re$ 100, 500 and 1000 alone, $u_{\min} \approx 3.22\,Re^{-0.614}$, was written into the run plan before the
+  $Re$ 200, 300 and 400 runs were made and predicts 0.1245, 0.0970, 0.0813 there; the measured values are 0.1241, 0.0967, 0.0811
+  (within 0.3\,\%).
+\item \textbf{Depth.} Relative to the final lift the dip is shallower at lower $Re$ (minimum at 0.50, 0.44, 0.41, 0.39, 0.38,
+  0.34 of the final value, $Re$ 100 to 1000), but not wider: with the shape fixed relative to $A_{\min}$, its curvature relative
+  to the final value is larger at lower $Re$ (0.24, 0.21, 0.19, 0.18, 0.18, 0.16).
+\item \textbf{Recovery.} After the dip, $\Ac/A_\infty$ depends little on $Re$ in plain convective time: 0.742 to 0.709
+  at $u = 1$ and 0.926 to 0.911 at $u = 5$ over $Re$ 100--1000. The dip runs on a viscous clock, the recovery on the convective one.
+\end{itemize}
+
+\section{Pitch kernel}
+\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth]{\F{F4_pitch_kernel}}
+\caption{(a) Mid-chord pitch kernel $B(u)$; dashed: inviscid. (b) $B$ divided by the
+$\tfrac34$-chord rule $(b/2)\Ac$.}\label{fig:B}\end{figure}
+\begin{center}\small
+\begin{tabular}{lcccccc}\toprule
+ & $B(0.005)$ & $B(0.1)$ & $B(1)$ & sign change & $B_\infty$ & $B_\infty/A_\infty$\\\midrule
+$Re$ 100 & $-0.617$ & $-0.420$ & $+0.033$ & $u = 0.77$ & 0.402 & 0.095\\
+$Re$ 200 & $-0.487$ & $-0.275$ & $+0.164$ & $u = 0.337$ & 0.482 & 0.106\\
+$Re$ 300 & $-0.417$ & $-0.195$ & $+0.230$ & $u = 0.231$ & 0.532 & 0.113\\
+$Re$ 400 & $-0.371$ & $-0.139$ & $+0.276$ & $u = 0.180$ & 0.571 & 0.118\\
+$Re$ 500 & $-0.338$ & $-0.095$ & $+0.312$ & $u = 0.149$ & 0.640 & 0.130\\
+$Re$ 1000 & $-0.247$ & $+0.044$ & $+0.420$ & $u = 0.084$ & 0.702 & 0.135\\
+inviscid & $+0.787$ & $+0.823$ & $+1.051$ & --- & 1.571 & 0.25\\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}
+\item $B$ is \emph{negative} at early times at every $Re$, where the inviscid kernel is positive: an early pitch rate lowers lift.
+\item $B$ has no interior minimum: it is most negative at the earliest resolved time ($u=0.005$) and rises monotonically.
+\item It changes sign later as $Re$ falls: $u$ = 0.084, 0.149, 0.180, 0.231, 0.337, 0.77 ($Re$ 1000 down to 100).
+\item Late, $B$ stays well below the $\tfrac34$-chord rule: 0.38, 0.43, 0.45, 0.47, 0.52 and 0.54 of it at $u = 39.9$ ($Re$ 100 to 1000).
+  The rule therefore overstates the pitch-rate lift at all times, more so at lower $Re$. The final ratio $B_\infty/A_\infty$
+  (inviscid $b/2 = 0.25$) is 0.095, 0.106, 0.113, 0.118, 0.130, 0.135.
+\item At $Re$ 100, $B$ is recovered for $u > 1$ from two pitch ramps ($T_p$ = 1, 0.5) against their plunge twins. Each ramp,
+  fitted alone, predicts the other to $7.5\times10^{-6}$ rms ($\le 1\,\%$ of the largest pitch--plunge lift difference);
+  the result moves by at most 0.008 over a 30-fold change of smoothing. At $Re$ 200, 300 and 400 the same procedure leaves a
+  joint residual of at most $1.0\times10^{-4}$ on the $T_p = 1$ ramp.
+\end{itemize}
+
+\section{Blind tests}\label{sec:blind}
+\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth]{\F{F5_blind_re1000}}
+\caption{$Re$ 1000 motions not used to build the kernels, predicted before the runs were made (predictions hashed first).}\label{fig:blind}\end{figure}
+\begin{center}\small
+\resizebox{\linewidth}{!}{\begin{tabular}{llcccc}\toprule
+ & motion & two kernels (frozen) & $+$ drag tilt (post hoc) & $\tfrac34$-chord rule & verdict (rule: 2\,\%)\\\midrule
+$Re$ 100 & quarter-chord ramp, $T_p = 1$ & 2.83\,\% & 0.17\,\% & 27.7\,\% & fail\\
+$Re$ 100 & mid-chord sinusoid, $k = 2$ & 1.21\,\% (ampl.\ $-0.81\,\%$, phase $+0.16^\circ$) & (no term) & 63\,\% & pass\\
+$Re$ 500 & quarter-chord ramp, $T_p = 1$ & 1.19\,\% & 0.34\,\% & --- & pass\\
+$Re$ 500 & mid-chord sinusoid, $k = 2$ & 3.64\,\% (ampl.\ $-1.19\,\%$, phase $+1.0^\circ$) & (no term) & --- & fail\\
+$Re$ 1000 & quarter-chord ramp, $T_p = 1$ & 0.61\,\% & 0.36\,\% & 12.7\,\% & pass\\
+$Re$ 1000 & mid-chord sinusoid, $k = 2$ & 1.54\,\% (ampl.\ $-0.45\,\%$, phase $+0.34^\circ$) & (no term) & 21.7\,\% & pass\\
+\bottomrule\end{tabular}}\end{center}
+Errors are the largest time-domain error as a fraction of the peak lift; verdicts are those of the frozen predictions under the rules
+fixed in advance and are not revised. No blind runs were made at $Re$ 200, 300 and 400.
+\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth]{\F{F5b_qc_dragtilt}}
+\caption{Quarter-chord ramps: error of (a) the frozen two-kernel prediction and (b) the same prediction plus the drag-tilt term
+$C_{D,0}\dot\theta/4$. Grey band: the 2\,\% pass rule.}\label{fig:qc}\end{figure}
+\begin{itemize}
+\item \textbf{Mid-chord sinusoids} pass at $Re$ 100 and 1000 (amplitude within 0.8\,\%, phase within $0.4^\circ$); the $Re$ 500 one fails
+  only the time-domain rule (appendix A.5). The $\tfrac34$-chord rule misses by 22--63\,\%, more at lower $Re$.
+\item \textbf{Quarter-chord ramps} miss by 2.83, 1.19, 0.61\,\% ($Re$ 100, 500, 1000), always low during the ramp, growing as $Re$ falls;
+  $Re$ 100 fails. The miss is not in the kernels: the CFD record alone violates pivot superposition, $C_L(x_p{=}\tfrac14) = C_L(x_p{=}\tfrac12)
+  + \tfrac14\,dC_L^{\rm plunge}/dt$, by the same amount when the plunge lift is taken in wind axes.
+\item The miss is the drag-tilt term: fitted to $\dot\theta$ its coefficient is 0.086, 0.038, 0.021 against $C_{D,0}/4$ = 0.090, 0.036, 0.024.
+  Adding $C_{D,0}\dot\theta/4$ to the frozen predictions leaves 0.17, 0.34, 0.36\,\% (Fig.~\ref{fig:qc}).
+\item A moving-mesh plunge ramp at $Re$ 100 (the mesh translated instead of the inflow tilted) gives the fixed-axis lift of the
+  inflow-tilt run to $7.5\times10^{-5}$ ($\le 0.2\,\%$) and the drag to $10^{-6}$: the two realisations of plunge agree, and the
+  numerical treatment of plunge is excluded as the cause.
+\end{itemize}
+
+\section{Frequency response}
+For harmonic motion at reduced frequency $k = \omega b/U_\infty$, the kernels give the lift transfer functions
+$C_L/w_0 = i\omega m + H_c$ (plunge) and $C_L/\theta = i\omega m + H_c + i\omega G_B$ (mid-chord pitch), with $H_c$, $G_B$ the
+transforms of $\Ac$ and $B$. The empirical Theodorsen function removes the inviscid added mass and divides by the steady slope:
+$\hat C = (C_L/w_0 - i\pi k)/A_\infty$ (plunge), $\hat C = (C_L/\theta - i\pi k)/[A_\infty(1+ik/2)]$ (pitch). Shown for
+$0.05 \le k \le 5$ (Figs.~\ref{fig:fp}, \ref{fig:fpi}) and, for the plunge $\hat C$, $0.02 \le k \le 10$ (Fig.~\ref{fig:chs}).
+All are wind-axis responses; for plunge in fixed axes add $C_{D,0}$ to $C_L/w_0$ (and $C_{D,0}/A_\infty$ to $\hat C$).
+\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth]{\F{F6_freq_plunge}}
+\caption{Plunge. (a) Lift per unit $w_0$; (b) empirical $\hat C(k)$. Dashed: Theodorsen.}\label{fig:fp}\end{figure}
+\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth]{\F{F6b_Chat_scaling}}
+\caption{Plunge $\hat C$ for $0.02 \le k \le 10$ against (a) $k$ and (b) $k\,u_{\min}$, with $u_{\min}$ the position of the kernel's
+minimum (Section 4). Short bars in (b): $A_{\min}/A_\infty$ of each kernel. Dotted: $k\,u_{\min} = 0.3$.}\label{fig:chs}\end{figure}
+\begin{center}\small
+\begin{tabular}{lcccccc}\toprule
+ & $Re$ 100 & 200 & 300 & 400 & 500 & 1000\\\midrule
+$|\hat C|$ at $k = 0.1$ & 0.903 & 0.900 & 0.898 & 0.896 & 0.894 & 0.889\\
+minimum of $|\hat C|$ at $k$ & 1.75 & 2.44 & 3.58 & 4.13 & 4.54 & 6.99\\
+\quad as $k\,u_{\min}$ & 0.334 & 0.303 & 0.346 & 0.335 & 0.322 & 0.326\\
+phase turns from lag to lead at $k$ & 1.40 & 2.08 & 2.80 & 3.56 & 4.09 & 6.28\\
+\quad as $k\,u_{\min}$ & 0.267 & 0.258 & 0.270 & 0.289 & 0.289 & 0.293\\
+minimum of $|\hat C|$ / ($A_{\min}/A_\infty$) & 0.88 & 0.90 & 0.87 & 0.85 & 0.84 & 0.82\\
+\bottomrule\end{tabular}\end{center}
+(The minimum of $|\hat C|$ is flat and is located on a grid of 4.9\,\% steps in $k$.)
+\textbf{Two regimes in the plunge response} (Fig.~\ref{fig:chs}), the frequency-domain image of the two clocks of Section 4:
+\begin{itemize}
+\item For $k \lesssim 1$ the magnitude of $\hat C$ is the same at all six $Re$ in plain $k$ (within 1.6\,\% at $k = 0.1$):
+  convective scaling. It lies above Theodorsen's $C(k)$.
+\item At high $k$ the response collapses in $k\,u_{\min}$ instead: $|\hat C|$ reaches its minimum at $k\,u_{\min} = 0.30$--$0.35$
+  and the phase turns from lag to lead at $k\,u_{\min} = 0.26$--$0.29$ at every $Re$; beyond that $|\hat C|$ rises again, without
+  the inviscid plateau at $1/2$. The depth of that minimum follows the depth of the kernel's dip ($|\hat C|_{\min} \approx 0.8$--$0.9\,A_{\min}/A_\infty$).
+\item So the frequency at which viscosity changes the character of the response is set by the viscous time $u_{\min}\propto Re^{-0.61}$:
+  $k \approx 1.4$, 2.1, 2.8, 3.6, 4.1 and 6.3 at $Re$ 100, 200, 300, 400, 500, 1000.
+\end{itemize}
+\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth]{\F{F7_freq_pitch}}
+\caption{Pitch about mid-chord. (a) Lift per unit $\theta$; (b) empirical $\hat C(k)$. Dashed: Theodorsen.}\label{fig:fpi}\end{figure}
+\begin{center}\small
+\begin{tabular}{l|cccccc|cccccc}\toprule
+ & \multicolumn{6}{c|}{plunge $|C_L/w_0|$ / Theodorsen} & \multicolumn{6}{c}{pitch $|C_L/\theta|$ / Theodorsen}\\
+$k$ & 100 & 200 & 300 & 400 & 500 & 1000 & 100 & 200 & 300 & 400 & 500 & 1000\\\midrule
+0.1 & 0.71 & 0.76 & 0.79 & 0.81 & 0.83 & 0.86 & 0.72 & 0.77 & 0.80 & 0.81 & 0.83 & 0.86\\
+0.5 & 0.78 & 0.82 & 0.84 & 0.85 & 0.86 & 0.89 & 0.74 & 0.78 & 0.79 & 0.81 & 0.82 & 0.84\\
+1 & 0.84 & 0.82 & 0.82 & 0.82 & 0.82 & 0.84 & 0.67 & 0.69 & 0.70 & 0.71 & 0.72 & 0.75\\
+2 & 1.07 & 0.96 & 0.93 & 0.92 & 0.91 & 0.91 & 0.65 & 0.67 & 0.69 & 0.71 & 0.72 & 0.76\\
+5 & 1.17 & 1.10 & 1.06 & 1.04 & 1.02 & 0.98 & 0.58 & 0.58 & 0.59 & 0.60 & 0.60 & 0.66\\
+\bottomrule\end{tabular}\\[4pt]
+\begin{tabular}{l|cccccc}\toprule
+ & \multicolumn{6}{c}{plunge $\hat C$: $|\cdot|$, phase}\\
+$k$ & 100 & 200 & 300 & 400 & 500 & 1000\\\midrule
+0.1 & 0.90, $-8^\circ$ & 0.90, $-9^\circ$ & 0.90, $-9^\circ$ & 0.90, $-10^\circ$ & 0.89, $-10^\circ$ & 0.89, $-10^\circ$\\
+0.5 & 0.68, $-13^\circ$ & 0.69, $-16^\circ$ & 0.69, $-16^\circ$ & 0.68, $-17^\circ$ & 0.68, $-17^\circ$ & 0.67, $-17^\circ$\\
+1 & 0.55, $-10^\circ$ & 0.57, $-16^\circ$ & 0.57, $-18^\circ$ & 0.58, $-18^\circ$ & 0.57, $-19^\circ$ & 0.57, $-19^\circ$\\
+2 & 0.45, $+22^\circ$ & 0.40, $-1^\circ$ & 0.42, $-9^\circ$ & 0.44, $-12^\circ$ & 0.45, $-14^\circ$ & 0.48, $-15^\circ$\\
+5 & 0.87, $+48^\circ$ & 0.55, $+40^\circ$ & 0.42, $+31^\circ$ & 0.36, $+22^\circ$ & 0.32, $+13^\circ$ & 0.33, $-11^\circ$\\
+\bottomrule\end{tabular}\end{center}
+(Theodorsen's $C(k)$: 0.85, $-12^\circ$; 0.62, $-14^\circ$; 0.55, $-11^\circ$; 0.52, $-6^\circ$; 0.50, $-3^\circ$.)
+\begin{itemize}
+\item \textbf{Plunge.} At low $k$ the lift is below Theodorsen by the ratio of steady slopes. Normalised by that slope, the
+  viscous $\hat C$ stays closer to 1 than $C(k)$ up to $k\approx0.5$, and lags more near $k = 1$ at $Re \ge 200$
+  ($-16^\circ$ to $-19^\circ$ against $-11^\circ$). At higher $k$ the extra early lift takes over: the plunge lift exceeds
+  Theodorsen's from $k \approx$ 1.7, 2.3, 3.3, 3.9, 4.3 and 6.7 ($Re$ 100 to 1000; by 17\,\% at $k = 5$ at $Re$ 100) and $\hat C$
+  turns to a phase lead.
+\item \textbf{Pitch.} The mid-chord pitch lift is below Theodorsen's at every $k$ and every $Re$, more so at lower $Re$ and
+  higher $k$ (14--28\,\% low at $k = 0.1$, 25--33\,\% at $k = 1$, 34--42\,\% at $k = 5$). Its $\hat C$ is the same at all six
+  $Re$ in plain $k$ up to $k \approx 0.5$ (0.89--0.91 at $k = 0.1$, phase $-11^\circ$) and follows the plunge one there.
+  Beyond that it lags the plunge $\hat C$, increasingly at lower $Re$: by 30, 23, 20, 18, 17, $13^\circ$ at $k = 1$ and
+  81, 54, 43, 37, 34, $26^\circ$ at $k = 2$ ($Re$ 100 to 1000). The pitch response is not the plunge response evaluated at the $\tfrac34$-chord point, and,
+  unlike the plunge one, its high-$k$ part does not collapse in $k\,u_{\min}$.
+\end{itemize}
+
+\section{Moment about mid-chord}\label{sec:moment}
+The moment about mid-chord (nose-up positive, $C_m = M/(\tfrac12\rho U_\infty^2c^2)$) is written with the same two inputs as the lift:
+\begin{equation*}
+C_m(t) = m_M\,\dot w_0 + (M_h * \dot w_0)(t) + n_M\,\ddot\theta + (M_\theta * \ddot\theta)(t).
+\end{equation*}
+A pivot other than mid-chord enters only through $w_0$, i.e.\ as an added plunge of mid-chord, so these two kernels give the moment for
+any pivot (and the moment about any other point follows by moving the force). Inviscidly (Theodorsen with the axis at mid-chord)
+$m_M = 0$, $n_M = -\pi/64$, $M_h = \tfrac14\Ac = (\pi/2)\phi(2u)$ (the circulatory lift acts at the quarter chord) and
+$M_\theta = \tfrac14 B - \pi/8 = -(\pi/8)[1-\phi(2u)]$. The moment about a point is the same in wind and fixed axes, so the drag-tilt term
+of the lift has no counterpart here. Recipe as for the lift: $M_h$ from the five plunge ramps deconvolved together with the earliest times
+read from the plunge rate steps; $M_\theta$ up to $u = 0.97$ from the pitch rate step minus its twin, beyond from the pitch ramps minus
+their twins; $m_M$ free in the ramp fit, $n_M$ from the impulse of the pitch rate step at its switch-on.
+\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth]{\F{F8_moment_kernels}}
+\caption{(a) Plunge moment kernel $M_h$ and (b) mid-chord pitch moment kernel $M_\theta$; dashed: inviscid. (c) Centre of pressure of the
+plunge memory lift, $x_{cp} = \tfrac12 - M_h/\Ac$. (d) Quarter-chord pitch ramp, moment about mid-chord: CFD and kernel prediction (this run
+was not used to build the kernels; made at $Re$ 100, 500, 1000 only).}\label{fig:M}\end{figure}
+\begin{center}\small
+\begin{tabular}{lcccccc}\toprule
+ & $m_M$ & $n_M$ & $M_h(39.9)$ & static $dC_m/d\alpha$ & $x_{cp}$, steady & $M_\theta(39.9)$\\\midrule
+$Re$ 100 & $-0.0001$ & $-0.0544$ & 1.032 & 1.030 & 0.2551 & $-0.091$\\
+$Re$ 200 & $-0.0002$ & $-0.0530$ & 1.111 & 1.110 & 0.2550 & $-0.079$\\
+$Re$ 300 & $-0.0002$ & $-0.0524$ & 1.161 & 1.160 & 0.2541 & $-0.073$\\
+$Re$ 400 & $-0.0002$ & $-0.0520$ & 1.195 & 1.195 & 0.2532 & $-0.070$\\
+$Re$ 500 & $-0.0004$ & $-0.0517$ & 1.222 & 1.221 & 0.2525 & $-0.079$\\
+$Re$ 1000 & $-0.0004$ & $-0.0510$ & 1.298 & 1.298 & 0.2500 & $-0.060$\\
+inviscid & 0 & $-0.0491$ & $\to 1.571$ & 1.571 & 0.25 & $\to 0$\\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}
+\item \textbf{Feedthroughs are the inviscid ones.} Plunge acceleration gives no moment about mid-chord ($|m_M| \le 4\times10^{-4}$, also from the
+  switch-on of each plunge rate step); the pitch feedthrough $n_M$ is within 4--11\,\% of $-\pi/64$.
+\item \textbf{Steady state.} $M_h(39.9)$ equals the static slope $dC_m/d\alpha$ at $0.5^\circ$ to within 0.2\,\% at every $Re$ (0.01\,\% at
+  $Re$ 1000). The steady lift acts at the quarter chord at $Re$ 1000 and slightly aft of it at lower $Re$ (0.2525$c$ to 0.2551$c$).
+\item \textbf{The early lift excess of the plunge kernel carries no moment about mid-chord.} At $Re$ 100, where $\Ac$ is 11.6 at $u = 0.005$,
+  $M_h$ is 0.76, close to the inviscid 0.79: that early lift acts near mid-chord ($x_{cp} = 0.43$ at $u = 0.005$), like an added-mass load.
+  The early centre of pressure moves forward as $Re$ rises: $x_{cp}(0.005)$ = 0.43, 0.40, 0.37, 0.34, 0.33, 0.24 ($Re$ 100 to 1000).
+\item \textbf{Around the early lift minimum the memory lift acts near the leading edge}: the lowest $x_{cp}$ is $+0.10$, $+0.05$, $+0.02$,
+  $-0.01$, $-0.03$, $-0.10$ at $u$ = 0.18, 0.115, 0.088, 0.074, 0.063, 0.041 ($Re$ 100 to 1000), each just before $u_{\min}$
+  (0.88--0.95\,$u_{\min}$). It reaches the leading edge between $Re$ 300 and 400. The lift missing at the minimum is missing behind the
+  leading edge.
+\item \textbf{$M_h$ has its own extrema}: a maximum at $u$ = 0.015, 0.028, 0.034, 0.045, 0.067, 0.14 and a minimum at $u$ = 0.30, 0.38, 0.42,
+  0.46, 0.53, 0.74 ($Re$ 1000 down to 100).
+  Divided by its final value (Fig.~\ref{fig:Ms}a) it starts at 0.74--0.83 (inviscid 0.51; higher at higher $Re$), dips to 0.77 ($Re$ 100)
+  down to 0.65 ($Re$ 1000) and then follows the inviscid rise from above: 5--10\,\% above $\phi(2u)/\phi(79.8)$ at $u = 2$, 3--5\,\% at
+  $u = 5$, 1--2\,\% at $u = 10$.
+\item \textbf{A steady pitch rate leaves a nose-down moment about mid-chord}, $M_\theta(39.9) = -0.091$, $-0.079$, $-0.073$, $-0.070$, $-0.079$, $-0.060$
+  ($Re$ 100 to 1000), where the inviscid one vanishes; it shrinks as $Re$ rises, except at $Re$ 500, whose tail rests on a single pitch ramp
+  (A.6). $M_\theta$ is strongly negative at the earliest times, the more so the lower $Re$ ($-0.76$, $-0.54$, $-0.44$, $-0.38$, $-0.34$,
+  $-0.24$ at $u = 0.005$), the moment counterpart of the negative start of $B$. With the final value removed (Fig.~\ref{fig:Ms}c) its transient is about half the inviscid one
+  for $0.05 \lesssim u \lesssim 3$ (from $u \approx 0.02$ at $Re$ 500 and 1000) and close to it from $u \approx 5$.
+\end{itemize}
+\begin{figure}[!htb]\centering\includegraphics[width=\linewidth]{\F{F8b_moment_scaled}}
+\caption{Moment kernels against their final values ($u = 39.9$). (a) $M_h/M_h(39.9)$, dashed: $\phi(2u)/\phi(79.8)$. (b) $M_\theta/M_\theta(39.9)$;
+the inviscid $M_\theta$ tends to zero and has no scaled curve. (c) $M_\theta - M_\theta(39.9)$ against the inviscid counterpart.}\label{fig:Ms}\end{figure}
+\paragraph{Check on runs not used in the fit.} The quarter-chord pitch ramp and the mid-chord sinusoid ($k = 2$), moment about mid-chord:
+\begin{center}\small
+\begin{tabular}{lccc}\toprule
+ & quarter-chord ramp: max error & \multicolumn{2}{c}{mid-chord sinusoid: amplitude, phase; max error}\\\midrule
+$Re$ 100 & 0.99\,\% & $+1.6\,\%$, $+0.7^\circ$ & 2.2\,\%\\
+$Re$ 500 & 0.64\,\% & $+2.7\,\%$, $+1.0^\circ$ & 4.0\,\%\\
+$Re$ 1000 & 0.46\,\% & $+1.5\,\%$, $+0.7^\circ$ & 1.9\,\%\\
+\bottomrule\end{tabular}\end{center}
+Errors as fractions of the peak moment (no such runs at $Re$ 200--400). Without the pivot-shift plunge term the quarter-chord ramp is missed by 34--37\,\%: the pivot enters
+the moment exactly as the plunge of mid-chord it implies. These are post-hoc checks on existing runs, not frozen predictions (appendix A.6).
+
+\clearpage
+\appendix
+\section{Uncertain and provisional results}
+
+\paragraph{A.1 Trends without an established law.}
+\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth]{\F{X1_trends}}
+\caption{Quantities with a clear $Re$ trend but no established law (log axes).}\label{fig:tr}\end{figure}
+\begin{itemize}
+\item $u_{\min} = 3.20\,Re^{-0.613}$ fits six points to 0.5\,\% (Section 4), but there is no theory for $-0.61$, and the local
+  exponents drift slowly and monotonically ($-0.624$, $-0.615$, $-0.612$, $-0.609$, $-0.603$ from $Re$ 100--200 to 500--1000), so a single
+  power law is an approximation over this range; it is measurably not the diffusive $-1/2$.
+\item The early excess impulse $I(0.02) - I_{\rm inv}$ (0.173, 0.110, 0.082, 0.065, 0.055, 0.023) does not follow one power law (local
+  exponents $-0.65$, $-0.72$, $-0.82$, $-0.74$, $-1.23$).
+\item The sign change of $B$ (0.77, 0.337, 0.231, 0.180, 0.149, 0.084) does not follow one power law either: the local exponent is
+  $-1.18$ between $Re$ 100 and 200 and settles to $-0.83$--$-0.93$ above; the early depth $-B(0.005)$ scales roughly as $Re^{-0.4}$
+  (local exponents $-0.34$ to $-0.45$; a single power law fits the six points to 3\,\%).
+\end{itemize}
+
+\paragraph{A.2 Earliest times at $Re$ 100.}
+\begin{figure}[h]\centering\includegraphics[width=0.9\linewidth]{\F{X2_re100_readings}}
+\caption{$Re$ 100 plunge rate steps with rise times $\tau$ = 0.005, 0.01, 0.02: (a) the $\Ac$ readings, (b) their differences.}\label{fig:rd}\end{figure}
+\begin{itemize}
+\item The differences follow the $\tau^2$ blur of the rise: the $\tau = 0.01$ reading is about 2\,\% high at $u = 0.01$,
+  0.7\,\% at 0.015, 0.4\,\% at 0.02 and within 0.2\,\% from $u = 0.04$. The $\tau = 0.005$ reading, used up to $u = 0.025$, should
+  carry a quarter of that. This accuracy is inferred from the scaling, not independently checked (a $\tau = 0.0025$ step would check it).
+\item All three readings show 0.4--1\,\% local wiggles at $u = 0.044$--$0.062$ that differ in detail (reading noise), and the
+  $\tau = 0.005$ reading has an isolated 2\,\% glitch at $u = 0.030$. At $Re$ 1000 one $\tau = 0.02$ reading has a
+  $-1.6\,\%$ point at $u = 0.1$.
+\item Below $u = 0.005$ the kernel is not resolved at any $Re$.
+\end{itemize}
+
+\paragraph{A.3 Added mass versus early kernel.} The split of the early lift between $m$ and the first instants of $\Ac$ is not
+resolved: free fits give $m$ = 1.575, 1.576, 1.577, 1.575, 1.585, 1.591 ($Re$ 100, 200, 300, 400, 500, 1000), but at $Re$ 500 the individual ramps prefer
+1.545--1.625, at $Re$ 100 the smoothing choice moves it over 1.53--1.65, and holding $m = \pi/2$ changes the misfit little
+(ratio 0.87 at $Re$ 500) and $I(0.02)$ by $3\times10^{-4}$. Only $I(0.02)$ is resolved, which is enough for the total lift
+up to $k \approx 10$. The phase lead of the plunge $\hat C$ at high $k$ (from $k \approx 1.4$ at $Re$ 100 to 6.3 at $Re$ 1000) depends on removing the
+\emph{inviscid} added mass in its definition.
+
+\paragraph{A.4 Late tail.} Beyond $u\approx10$ the kernels carry the domain-size effect (radius $R = 30$): enlarging the
+domain to $R = 100$ raises the steady lift by 0.70\,\% ($Re$ 100) and 0.86\,\% ($Re$ 500). At $Re$ 100 the time-dependent
+solver's level was still moving by $\sim10^{-5}$ per unit time at $t = 40$. Frequency responses below $k\approx0.05$ depend on this tail.
+
+\paragraph{A.5 Pitch kernel, provisional parts.}
+\begin{itemize}
+\item $Re$ 500: the tail of $B$ beyond $u\approx2$ failed its time-step check (2.4\,\% at $u = 4.9$); $Re$ 1000 passed. At $Re$ 100--400
+  the check halves the time step of the held phase of the $T_p = 0.5$ pitch ramp and its plunge twin from $t = 2$ to 4: their difference
+  changes by at most 0.7, 1.0, 0.54 and 0.84\,\% ($Re$ 100, 200, 300, 400).
+\item In the $Re$ 100 pitch rate step, switching the mesh motion off after the motion ended left a decaying lift transient
+  ($1.1\times10^{-4}$, gone within 0.05 time units); the affected interval was replaced by a run with the motion kept on (likewise at
+  $Re$ 200, 300 and 400: $1.0\times10^{-4}$, $9.3\times10^{-5}$, $8.7\times10^{-5}$).
+  In the $Re$ 100 pitch ramps the same switch (at $t = 2$) gives a one-step dip of $1.1\times10^{-4}$, then the mover-off
+  run sits $\sim10^{-5}$ ($\approx2\,\%$ of the pitch--plunge difference) above a mover-on continuation to $t = 4$. Halving the
+  time step of the mover-off run and its plunge twin changes their difference by only 0.1--0.7\,\%, so the gap is the
+  mover-on scheme's time-step error (as found at $Re$ 1000) and the mover-off record is kept.
+\item The $Re$ 500 sinusoid blind test failed the time-domain rule (3.64\,\%) while passing amplitude ($-1.19\,\%$) and phase
+  ($+1.01^\circ$). The largest error is at $t = 3.59$, in the third period: $2.2\times10^{-3}$ against a peak lift of
+  $6.1\times10^{-2}$. Per period the maximum error is 3.00, 3.42, 3.64\,\% (periods 1--3), then 2.16, 2.15, 2.15, 2.15\,\%.
+  The settled part, 2.14\,\%, is the amplitude and phase misses combined (each within its own limit); the extra $\le1.5\,\%$
+  in the first three periods is a start-up transient. Replacing the pitch-kernel tail by the time-step-checked one changes the
+  maximum only to 3.59\,\%. The $Re$ 1000 test passed all three rules (settled error 0.75\,\%, start-up 1.54\,\%).
+\end{itemize}
+\paragraph{A.6 Moment kernels, provisional parts.}
+\begin{itemize}
+\item There is one pitch rate step ($\tau = 0.01$), so $M_\theta$ below $u \approx 0.01$ lies within the switch-on and is not resolved; the
+  strongly negative early values (most of all at $Re$ 100) are indicative only. The value of $n_M$ depends on separating the switch-on impulse
+  from the memory part over that same interval.
+\item $M_\theta$ has not settled at $u = 39.9$: it changes by 7.5, 7.7, 7.7, 7.8, 4.1 and 8.5\,\% between $u = 20$ and 39.9 ($Re$ 100 to 1000), so its final
+  value, and Fig.~\ref{fig:Ms}(b), carry that uncertainty. $M_h(39.9)$ does not (it equals the static slope).
+\item Data repairs: the step-down impulse of the pitch rate step at $u = 0.5$ is cancelled by the step-down recursion only to about
+  0.4\,\% of its peak and is bridged linearly over $|u-0.5| < 0.02$ (the rate-step $M_\theta$ is used to $u = 0.97$, not 1); at $Re$ 1000 the
+  mover-off transient of the pitch rate step ($t = 0.65$--0.70) is bridged linearly (no mover-on run exists there; $Re$ 100--400 use their mover-on
+  runs as for $B$); at $Re$ 500 the $T_p = 0.1$ plunge ramp has no moment record on $t = 0.26$--0.70 (its lift there was recovered from solver
+  logs), and those rows are left out of the fit.
+\item The $Re$ 500 $M_\theta$ tail comes from the single pitch ramp whose $B$ tail failed its time-step check (A.5).
+\item The checks on the quarter-chord ramp and the sinusoid were made after the kernels, on runs not used to build them; the data repairs above
+  were settled after the first scores and moved them by at most 0.5\,\% of the peak. The $Re$ 500 sinusoid again has the largest
+  time-domain error, as for the lift.
+\end{itemize}
+\end{document}

@@ -1,0 +1,90 @@
+Re 200: mid-chord moment kernels (nose-up positive).  Inviscid: m_M = 0, n_M = -pi/64 = -0.0491, M_h(0+) = pi/4 = 0.7854 -> pi/2, M_th(0+) = -pi/16 = -0.1963 -> 0
+
+== 1. plunge rate steps: M_h reading = (dC_m/dt)/vdot0 (21-sample median);  lift reading A_c alongside
+  HS0.005 (re200/HS0.005): to t 1.105;  pre-motion max|C_m| 1.1e-06;  C_m jump over the rise / vdot0 = +0.0038  (contains m_M + int M_h over ~tau)
+  HS0.01 (re200/HS0.01): to t 1.110;  pre-motion max|C_m| 7.5e-07;  C_m jump over the rise / vdot0 = +0.0060  (contains m_M + int M_h over ~tau)
+  HS0.02 (re200/HS0.02): to t 1.120;  pre-motion max|C_m| 4.9e-07;  C_m jump over the rise / vdot0 = +0.0103  (contains m_M + int M_h over ~tau)
+      u M_h HS0.005  M_h HS0.01  M_h HS0.02   A_c HS0.005  A_c HS0.01  A_c HS0.02  x_cp(HS.01)
+ 0.0050      0.8617      0.8579      0.7643        8.4092      9.0098     93.4122       0.4048
+ 0.0075      0.8675      0.8672      0.8470        6.5798      6.7095     36.7590       0.3708
+ 0.0100      0.8729      0.8726      0.8697        5.5272      5.5922      5.8836       0.3440
+ 0.0150      0.8818      0.8817      0.8804        4.3653      4.3882      4.4547       0.2991
+ 0.0200      0.8888      0.8887      0.8879        3.7147      3.7262      3.7545       0.2615
+ 0.0300      0.8986      0.8985      0.8980        3.0606      3.0328      3.0147       0.2037
+ 0.0500      0.9081      0.9081      0.9079        2.3978      2.3994      2.4029       0.1215
+ 0.0750      0.9098      0.9098      0.9097        2.1192      2.1192      2.1209       0.0707
+ 0.1000      0.9056      0.9056      0.9056        2.0208      2.0211      2.0218       0.0519
+ 0.1500      0.8901      0.8901      0.8901        2.0159      2.0160      2.0164       0.0585
+ 0.2000      0.8723      0.8723      0.8723        2.1051      2.1051      2.1052       0.0856
+ 0.3000      0.8420      0.8420      0.8421        2.3507      2.3504      2.3500       0.1417
+ 0.4500      0.8189      0.8189      0.8189        2.6941      2.6940      2.6938       0.1960
+
+== 2. five-ramp deconvolution of C_m (recipe of deconv5_re1000.py; m_M free)
+  HR0.05 (re200/results_cfdtest/HR0.05): to t 40; rows dropped (hole in the record): 0
+  HR0.1 (re200/results_cfdtest/HR0.1): to t 40; rows dropped (hole in the record): 0
+  HR0.2 (re200/results_B/HR0.2): to t 40; rows dropped (hole in the record): 0
+  HR0.5 (re200/results_B/HR0.5): to t 40; rows dropped (hole in the record): 0
+  HR1 (re200/results_B/HR1): to t 40; rows dropped (hole in the record): 0
+  C_m: LOO minimum 5.600e-05 at lambda 3.2e-11; chosen 3.2e-09
+  held-out HR0.5 from the other four: rel rms 4.32e-05
+  FINAL (all five): rel rms per run HR0.05 4.83e-05  HR0.1 4.21e-05  HR0.2 3.16e-05  HR0.5 3.71e-05  HR1 3.80e-05
+  m_M = -0.0002  (inviscid 0);   M_h(39.9) = 1.1113
+  C_L (check): LOO minimum 3.635e-04 at lambda 1.0e-14; chosen 1.0e-12
+  lift check: m = 1.5757, A_c(39.9) = 4.5350
+  lambda sensitivity of the C_m fit:   lambda    m_M      M(0.02)  M(0.05)   M(0.1)   M(0.2)   M(0.5)     M(1)     M(2)     M(5)    M(10)    M(20)  M(39.9)
+                                    3.2e-11 -0.0002    0.8863   0.9079   0.9056   0.8723   0.8165   0.8484   0.9283   1.0282   1.0749   1.1001   1.1113
+                                    3.2e-10 -0.0002    0.8874   0.9081   0.9056   0.8723   0.8166   0.8484   0.9283   1.0282   1.0749   1.1001   1.1113
+                                    3.2e-09 -0.0002    0.8882   0.9079   0.9056   0.8722   0.8166   0.8483   0.9283   1.0282   1.0749   1.1001   1.1113   <- chosen
+                                    3.2e-08 -0.0002    0.8895   0.9077   0.9054   0.8720   0.8169   0.8480   0.9282   1.0282   1.0749   1.1001   1.1113
+                                    3.2e-07 -0.0005    0.8978   0.9085   0.9032   0.8700   0.8185   0.8474   0.9277   1.0282   1.0749   1.1001   1.1114
+                                    3.2e-06 -0.0014    0.9283   0.9126   0.8927   0.8604   0.8232   0.8494   0.9268   1.0281   1.0749   1.1003   1.1120
+
+== 3. mid-chord pitch rate step PS0.01-x50 minus twin HS0.01
+  Re 200 mover-on splice (0.65, 0.70]: max|off - on| in C_m 1.28e-04
+  pre-motion max|DeltaC_m| 1.56e-06
+  mover-off switch t = 0.65: max|2nd diff| there 3.13e-09, median on [0.62, 1.1] 3.13e-11
+  n_M (switch-on impulse of DeltaC_m / thetadot0 minus memory part) = -0.0530   (inviscid -pi/64 = -0.0491)
+  step-down window |u - Tr| < 0.02 bridged linearly (largest departure removed 4.03e-02)
+  after the bridge: max |step| of M_th on u in (0.51, 0.62) 2.54e-05 at u 0.5950 (median 4.9e-07)
+  m_M from HS0.005 switch-on: -0.0000
+  m_M from HS0.01 switch-on: -0.0001
+  m_M from HS0.02 switch-on: -0.0002
+
+== 4. M_th tail from the mid-chord pitch ramps minus their twins
+  PR0.5-x50 (re200/results_cfdtest/PR0.5-x50) minus HR0.5: 3985 rows to t 39.99; max|DeltaC_m| 5.057e-03;  zero-fit check t <= 1.07 (rate-step M_th only): max|res| 2.74e-04
+  PR1-x50 (re200/results_B/PR1-x50) minus HR1: 3985 rows to t 39.99; max|DeltaC_m| 2.590e-03;  zero-fit check t <= 1.07 (rate-step M_th only): max|res| 7.70e-05
+  lam_rel   1e-05: held-out rms 1.577e-05
+  lam_rel   1e-04: held-out rms 1.577e-05
+  lam_rel   1e-03: held-out rms 1.577e-05
+  lam_rel   3e-03: held-out rms 1.576e-05
+  lam_rel   1e-02: held-out rms 1.575e-05
+  lam_rel   3e-02: held-out rms 1.574e-05
+  lam_rel   1e-01: held-out rms 1.573e-05
+  lam_rel   3e-01: held-out rms 1.585e-05
+  chosen lam_rel = 0.3
+  joint fit residual PR0.5: rms 2.09e-05, max 2.74e-04
+  joint fit residual PR1: rms 8.10e-06, max 7.70e-05
+
+  M_h splice HS0.005 on [0.005, 0.025]: jumps at ends -0.0026, +0.0009
+
+  M_h splice HS0.01 on [0.025, 0.15]: jumps at ends +0.0008, +0.0001
+
+== 5. kernels (campaign K_h, K_th from cross_re_kernels.npz):  m_M = -0.0002, n_M = -0.0530
+     u      M_h  M_h,inv      K_h  x_cp,h |     M_th M_th,inv     K_th M_th/K_th
+ 0.005   0.8617   0.7874   8.4092  0.3975 |  -0.5374  -0.1959  -0.4871    +1.103
+ 0.010   0.8729   0.7893   5.5272  0.3421 |  -0.3469  -0.1954  -0.4599    +0.754
+ 0.020   0.8888   0.7932   3.7147  0.2607 |  -0.2380  -0.1944  -0.4273    +0.557
+ 0.050   0.9081   0.8046   2.3994  0.1215 |  -0.1618  -0.1916  -0.3620    +0.447
+ 0.100   0.9056   0.8228   2.0211  0.0519 |  -0.1425  -0.1870  -0.2745    +0.519
+ 0.200   0.8722   0.8569   2.1047  0.0856 |  -0.1492  -0.1785  -0.1332    +1.120
+ 0.300   0.8421   0.8881   2.3494  0.1416 |  -0.1602  -0.1707  -0.0295    +5.438
+ 0.500   0.8166   0.9434   2.7892  0.2072 |  -0.1699  -0.1568  +0.0926    -1.835
+ 1.000   0.8483   1.0513   3.3605  0.2476 |  -0.1584  -0.1299  +0.1637    -0.968
+ 2.000   0.9283   1.1906   3.7608  0.2532 |  -0.1377  -0.0950  +0.2291    -0.601
+ 3.000   0.9768   1.2764   3.9640  0.2536 |  -0.1269  -0.0736  +0.2813    -0.451
+ 5.000   1.0282   1.3745   4.1818  0.2541 |  -0.1138  -0.0491  +0.3387    -0.336
+10.000   1.0749   1.4713   4.3799  0.2546 |  -0.0980  -0.0249  +0.4064    -0.241
+20.000   1.1001   1.5241   4.4873  0.2548 |  -0.0851  -0.0117  +0.4644    -0.183
+39.900   1.1113   1.5489   4.5350  0.2550 |  -0.0786  -0.0055  +0.4820    -0.163
+
+== 6. held-out predictions: none at this Re (no PR1-x25 / PK2-x50 runs)

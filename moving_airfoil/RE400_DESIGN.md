@@ -64,3 +64,13 @@
     Passes (~1 %).
   - Moment kernels (analysis/moment/re400): m_M -0.0002, n_M -0.0520, C_m held-out HR0.5 7.5e-5, M_h(39.9) 1.1954,
     x_cp(39.9) 0.2532, M_th(39.9) -0.0699.
+
+## 2026-12-26 02:00: Re 200/300/400 added to the findings report and the paper draft
+- analysis/cross_re: cross_re_kernels.py (6 Re, new ordered plasma palette), findings_numbers.py -> findings_numbers.txt (every
+  quoted number at six Re), findings_figs.py; moment figures (analysis/moment) regenerated; FINDINGS.tex/.pdf updated (11 pp).
+  Backups: *_2026-12-18.bak, findings_figs_2026-12-19.py.bak, figs_findings_2026-12-24.bak/, FINDINGS_2026-12-26_pre6re.tex.bak.
+- reports/kernels_paper: paper_figs.py (6 Re; blind/drag-tilt figures stay Re 100/500/1000), main.tex updated (22 pp; no moment
+  kernels). Backups: paper_figs_2026-12-20.py.bak, figs_2026-12-pre6re.bak/, main_before_6re.tex.bak.
+- Out-of-sample check: u_min law from Re 100/500/1000 (3.22 Re^-0.614, in the plan before the runs) predicted 0.1245/0.0970/0.0813,
+  measured 0.1241/0.0967/0.0811.
+- Dense early fields (HS0.01, PS0.01-x50 at Re 200/300/400) are still decomposed (209 times in processor dirs), not reconstructed.
