@@ -1,0 +1,36 @@
+FoamFile { format ascii; class dictionary; location "constant"; object dynamicMeshDict; }
+
+// Mid-chord pitch ramp (PITCH_DESIGN.md), inertial frame: the whole mesh rotates rigidly about the pivot.
+//   theta(t) = dA * S((t - t0)/Tp),  S = smootherstep x^3(6x^2 - 15x + 10),  nose UP.
+// Twin of the plate-frame plunge ramp with the same dA, Tp, t0 (v(t) = tan(theta) there).
+// sixDoFMotion: rotation = XYZ Euler angles, read in DEGREES (units::degrees, v14 sixDoFMotion.C).
+// Sign: negative yaw about +z = nose up against the fixed +x freestream (as Sept/eldredgeramp).  CHECKED with
+// moveMesh before any run (see PITCH_DESIGN.md §6).
+
+mover
+{
+    type            motionSolver;
+    motionSolver    solidBody;
+    libs            ("libpointMeshMovers.so");
+    cellZone        internal;
+
+    solidBodyMotionFunction sixDoFMotion;
+
+    CofG        (0.5 0 0);              // pivot: mid-chord (plate spans x = 0..1)
+    translation constant (0 0 0);
+
+    rotation
+    {
+        type    coded;
+        name    smootherstepPitch;
+
+        code
+        #{
+            const scalar dAdeg = 0.5;                                   // pitch amplitude, DEGREES
+            const scalar Tp = 1, t0 = 0.1;                              // ramp time and start, c/U
+            const scalar xr = min(max((x - t0)/Tp, 0.0), 1.0);
+            const scalar S  = xr*xr*xr*(6*xr*xr - 15*xr + 10);
+            return vector(0, 0, -dAdeg*S);
+        #};
+    }
+}

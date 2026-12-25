@@ -1,0 +1,42 @@
+FoamFile { format ascii; class dictionary; location "constant"; object dynamicMeshDict; }
+
+// Mid-chord pitch RATE STEP (PITCH_DESIGN.md run P3), inertial frame: the whole mesh rotates rigidly about the pivot.
+//   theta(t) = (dA/Tr) [F(t - t0) - F(t - t0 - Tr)],  F = integral of smootherstep (rise tau), as make_ratestep.sh:
+//   the pitch RATE is stepped to dA/Tr, held for Tr, stepped back to 0; theta ends at dA.  Nose UP.
+// Twin: the plate-frame plunge rate step R10 (ratestep/rs_da0.5_tau0.01: dA 0.5, tau 0.01, Tr 0.5, t0 0.1).
+// sixDoFMotion: rotation = XYZ Euler angles, read in DEGREES (units::degrees, v14 sixDoFMotion.C).
+// Sign: negative yaw about +z = nose up against the fixed +x freestream (checked for P1 with moveMesh).
+
+mover
+{
+    type            motionSolver;
+    motionSolver    solidBody;
+    libs            ("libpointMeshMovers.so");
+    cellZone        internal;
+
+    solidBodyMotionFunction sixDoFMotion;
+
+    CofG        (0.5 0 0);              // pivot: mid-chord (plate spans x = 0..1)
+    translation constant (0 0 0);
+
+    rotation
+    {
+        type    coded;
+        name    rateStepPitch;
+
+        code
+        #{
+            const scalar dAdeg = 0.5;                                   // final pitch angle, DEGREES
+            const scalar t0 = 0.1, tau = 0.01, Tr = 0.5;                // start, rise time, hold time, c/U
+            auto F = [&](const scalar u) -> scalar
+            {
+                if (u <= 0) return 0;
+                if (u >= tau) return u - 0.5*tau;
+                const scalar X = u/tau;
+                return tau*X*X*X*X*(X*X - 3*X + 2.5);                  // integral of smootherstep
+            };
+            const scalar th = dAdeg/Tr*(F(x - t0) - F(x - t0 - Tr));
+            return vector(0, 0, -th);
+        #};
+    }
+}

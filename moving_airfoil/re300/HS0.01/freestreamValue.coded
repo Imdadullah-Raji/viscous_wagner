@@ -1,0 +1,23 @@
+freestreamValue
+{
+    type            timeFunction;
+    function
+    {
+        type            coded;
+        name            plungeFreestream;
+        code            #{
+            const scalar V  = tan(0.5*3.14159265358979324/180);   // U*tan(dA), dA = 0.5 deg  (RATE STEP)
+            const scalar Tp = 0.51, t0 = 0.1;   // Tp = Tr + tau: duration of the motion
+            const scalar tau = 0.01, Tr = 0.5;
+            auto F = [&](const scalar u) -> scalar
+            {
+                if (u <= 0) return 0;
+                if (u >= tau) return u - 0.5*tau;
+                const scalar X = u/tau;
+                return tau*X*X*X*X*(X*X - 3*X + 2.5);                // integral of smootherstep
+            };
+            const scalar w = V/Tr*(F(x - t0) - F(x - t0 - Tr));
+            return vector(1, w, 0);
+        #};
+    }
+}

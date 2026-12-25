@@ -1,0 +1,66 @@
+# Re 400 kernel campaign (kernels + 1 check; plan: ~/.claude/plans/cheerful-booping-glade.md, RE200/RE300_DESIGN.md)
+
+## 2026-12-25 07:05 static base
+- steady_re400/steady_aoa0 (mesh ell_scaled_nnu716_nmu210_re400; Oct 2026, 10000 it) extended 10000 -> 12000 with
+  OpenFOAM 14 (ell_re_scaling/re400_aoa0_ext.sh: extend_case.sh + run_batch.sh ONLY="0", 6 ranks).
+  C_D 0.1611464775698 -> 0.1611464760139; |dC_D| over the last 1000 it 3.3e-10; C_L -1.0e-11.  Converged.
+- The other 12 angles (6000 it, all with End) are extended 6000 -> 12000 at the end of the local chain.
+
+## 2026-12-25 07:12 cases built
+- re400/: scripts copied from re300 (md5 identical); `./build_cases.sh 400 <steady_aoa0>` -> frame_base (nu 2.5e-3),
+  HR0.05/0.1/0.2/0.5/1, HS0.005/0.01/0.02, PS0.01-x50, PR1-x50, PR0.5-x50.
+- diff vs re300: only fields (0/U, p, phi incl. boundary value lists), nu, decomposeParDict; 0/U and 0/p boundary
+  structure identical (value lists stripped).
+- moveMesh check (scratch, ascii) to t = 0.6: PR1-x50 -0.2500000 deg, PS0.01-x50 -0.4950000 deg; rigid to 1.3e-10,
+  angle spread 1.7e-9 deg.  Same as Re 300.
+- Decomposed: HR* 8 (decompose_coded.sh), HS* 6 (decompose_coded.sh), PS/PR 8 (decomposePar).  Coded farfield block
+  (value list excluded) identical on every processor and identical to re300.
+
+## 2026-12-25 07:20 distributed and launched (user: "build Re400 cases and distribute the workload")
+- md5 of transferred files match: machine B 867, cfd-test 292 (+144 for HR0.1, moved later).  READY files created.
+- Split = the Re 300 one (Re 300 times: machine B 8.7 h, cfd-test 9.3 h, local ~10 h; x ~1.54 at Re 400):
+  - machine B $REMOTE_B_DIR/ztp_re400 (started by ../ztp_re300/after_re300b.sh after the Re 300 checks; chain_B.pid):
+    HR1 -> HR0.5 -> HR0.2 -> PS0.01-x50 (dense 0.0025 on [0.1, 0.6]) -> PR1-x50.
+  - cfd-test /home/raji/cases/ztp_re400 (8 oversubscribed; ../ztp_re300/after_re300.sh after PR0.5-x50-dt2; then
+    after_chain2.sh): HR0.05 -> PR0.5-x50, then HR0.1.
+    (HR0.1 was first queued on machine B on a wrong speed ratio; moved back to cfd-test at 07:18 before anything of Re 400 ran.)
+  - local re400/local_master.sh (local_master.pid): HS0.01 (dense) -> HS0.005 -> HS0.02 -> static extension of the
+    12 other angles 6000 -> 12000 (6 ranks).
+- Estimated finish (Re 300 x 1.54, +-30 %): machine B ~21:00, cfd-test ~22:00, local ~22:15.
+- Still to do afterwards: Re 400 time-step check (HR0.5-dt2 + PR0.5-x50-dt2) and PS0.01-x50-monchk splice run.
+
+## 2026-12-25 16:34: local power outage, restart
+- Local host lost power ~15:40 (rebooted 15:56). HS0.01 (dense) had finished at 11:30. HS0.005 died at t = 0.5646;
+  last write t = 0.55 complete on all 6 processors. machine B and cfd-test unaffected.
+- local_master.sh relaunched 16:33 (user instruction). The chain re-ran HS0.01's last 200 steps (1.10 -> 1.11: the run end
+  1.11 is not on the 0.05 write grid, so the last write is 1.10). Its forceCoeffs rows are bit-identical to the original;
+  the duplicate moved to HS0.01/postProcessing/forceCoeffs_dup_rerun_1.1_after_outage. Old logs: *.attempt_163401/163542,
+  HS0.0{1,05}.series.log.pre_outage.
+- HS0.005 resumed from 0.55 at 16:35. Local ETA now ~01:30 (HS0.005 -> HS0.02 -> statics).
+
+## 2026-12-25 23:10: all Re 400 transients done; checks launched (user: "run the checks on 400 on the idle machines")
+- machine B chain complete 21:51 (HR1 HR0.5 HR0.2 PS0.01-x50 PR1-x50); cfd-test 22:56 local (HR0.05 PR0.5-x50 HR0.1);
+  local HS0.01/0.005/0.02 done; no NaN/fatal. Local static extension running (0.5-4 deg done at 22:54).
+- machine B `ztp_re400/check_B.sh` (copy of re400/check_B.sh, md5 54da8af4): HR0.5-dt2 (copy of HR0.5: 0, constant,
+  system, freestreamValue.coded, processor*/{0,constant,2}; t 2 -> 4, dt 6.25e-4) then PS0.01-x50-monchk (t = 0.65 state,
+  dynamicMeshDict.stageA -> dynamicMeshDict, points.unrotated -> points; t 0.65 -> 0.70 mover on).  Started 23:09.
+- cfd-test `ztp_re400/check_cfdtest.sh` (md5 b44afe6b): PR0.5-x50-dt2 (copy after stage B; constant points = rotated
+  t = 2 points, cmp checked), t 2 -> 4 at dt 6.25e-4, mover off, oversubscribed.  Started 23:10 local.
+
+## 2026-12-26 01:35: Re 400 pulled (cfd-test complete; machine B force histories staged, full machine B pull running); deconvolution
+- cfd-test ztp_re400 -> re400/results_cfdtest: md5 of 5397 files match.  machine B: full pull (pull_remote.sh re400 machine B,
+  ~9.5 GB) running; postProcessing + logs were rsynced first (separate rsync into the same results_B) so the
+  analysis could run.  The full pull's md5 check covers those files too.
+- POWER-OUTAGE ARTEFACT: HS0.005/postProcessing/forceCoeffs/0/forceCoeffs.dat ended in a partial line (t = 0.56462,
+  cut by the 15:40 power loss) -> loadtxt failed.  Original kept as forceCoeffs.dat.truncated_by_outage; only that
+  partial line removed.  The 585 rows on t in (0.55, 0.5646] in that file match the restart's 0.55 directory to 3e-11.
+- re400/analysis (as Re 300; STEADY 0.0422466093, C_L(2) 0.1684172962):
+  - Cross-convolution: worst HR0.1-HR1 1.5e-3 of peak (u < 0.5); <= 3.9e-4 for t >= 2.5.
+  - 5 ramps: LOO min 3.71e-4 at 1e-13, chosen 3.2e-12; blind HR0.5 rel rms 1.17e-4; m = 1.5754;
+    A_c(39.9) = 4.8438 vs static 4.8410 (+0.06 %).  A_c min 1.905 at u = 0.0816 (trend 3.22 Re^-0.614 -> 0.082).
+  - Pitch: splice off - on 8.7e-5; B(0.005) -0.3711, zero crossing u = 0.1794, B(39.9) 0.5705; lam_rel 0.1;
+    joint residual max 2.75e-4 (PR0.5) / 1.0e-4 (PR1).
+  - Hold dt check (dtcheck_re400.out): +0.19, -0.08, -0.84, -0.41, +0.01, -0.59, +0.12 % at t = 2.05 .. 4; max Co 1.50.
+    Passes (~1 %).
+  - Moment kernels (analysis/moment/re400): m_M -0.0002, n_M -0.0520, C_m held-out HR0.5 7.5e-5, M_h(39.9) 1.1954,
+    x_cp(39.9) 0.2532, M_th(39.9) -0.0699.
