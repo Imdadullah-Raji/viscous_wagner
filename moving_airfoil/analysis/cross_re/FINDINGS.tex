@@ -8,7 +8,7 @@
 \newcommand{\F}[1]{figs_findings/#1}  % repo copy: no extension, so the committed PNGs are used when the PDFs are absent
 \title{Viscous indicial kernels of a flat plate at $Re = 100$ to $1000$:\\ findings to date}
 \date{20 December 2026 (updated: drag-tilt term, $Re$ 100 blind tests; 24 December: moment kernels, Section~\ref{sec:moment};
-26 December: $Re$ 200, 300 and 400 added)}
+26 December: $Re$ 200, 300 and 400 added; mechanism of the minimum, Section~\ref{sec:mech})}
 \author{}
 \begin{document}
 \maketitle
@@ -24,7 +24,8 @@ the plunge kernel $A = m\,\delta + \Ac$ and the mid-chord pitch kernel $B$; invi
 $\Ac$ comes from five plunge ramps deconvolved together, with the earliest times read directly from plunge rate steps;
 $B$ from a pitch rate step and two pitch ramps, each minus its plunge twin. The same set of runs and the same recipe are used at
 $Re$ = 100, 200, 300, 400, 500 and 1000 (blind tests only at 100, 500 and 1000). The pitching moment about mid-chord has two kernels of
-its own, recovered from the same runs (Section~\ref{sec:moment}). Uncertain or provisional results are in the appendix.
+its own, recovered from the same runs (Section~\ref{sec:moment}). Section~\ref{sec:mech} takes the early minimum apart with the flow fields of the
+$Re$ 200--400 rate steps. Uncertain or provisional results are in the appendix.
 
 \paragraph{Axes and the drag-tilt term.} $\Ac$ is built from plunge lift taken normal to the \emph{relative} wind (wind axes); for
 pitch, rotating the plate and rotating the inflow are the same, so $B$ is axis-free. For a motion that translates mid-chord, the lift in
@@ -115,6 +116,91 @@ $Re$ 1000 & 0.047 & 1.768 & 0.341 & 0.467\\
   to the final value is larger at lower $Re$ (0.24, 0.21, 0.19, 0.18, 0.18, 0.16).
 \item \textbf{Recovery.} After the dip, $\Ac/A_\infty$ depends little on $Re$ in plain convective time: 0.742 to 0.709
   at $u = 1$ and 0.926 to 0.911 at $u = 5$ over $Re$ 100--1000. The dip runs on a viscous clock, the recovery on the convective one.
+\end{itemize}
+
+\section{Inside the minimum: plate, wake and trailing edge ($Re$ 200, 300, 400)}\label{sec:mech}
+The plunge rate step with $\tau = 0.01$ was run at $Re$ 200, 300 and 400 with full flow fields every 0.0025 for
+$0 \le u \le 0.5$. The input is a ramp in $w$ at constant $\dot w_0$, so every field differentiated in time and divided by
+$\dot w_0$ is the field of the \emph{step problem} (a unit step in $w$), whose force is the kernel. Everything in this section is in
+plate-normal axes, $K_n = \Ac + C_{D,0}$ (the drag tilt; measured $-0.2397$, $-0.1902$, $-0.1618$ against $C_{D,0}$ = 0.2391, 0.1896, 0.1612).
+The clock is $s = u/u_{\min}$. Curves start at $u = 0.02$; earlier times lie inside the input rise and the 0.02 differentiation window.
+
+\paragraph{Load along the chord.} With $\ell(x,u) = \frac{2}{\dot w_0}\,\partial_t\bigl(p_{\rm lower}-p_{\rm upper}\bigr)$ from the wall
+pressure, $K_n = \int_0^1 \ell\,dx$ (the integrated wall pressure matches the force record to 0.3\,\%). By Lighthill's relation this is
+also the first moment of the vorticity flux leaving the wall, so ``vorticity generated at the wall'' is the load itself, not a separate
+mechanism.
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{\F{F3d_load}}
+\caption{Step load per chord region against $s$ (top) and cumulative load along the chord at several $s$ (bottom; end value $K_n$,
+a falling stretch is negative local load).}\label{fig:load}\end{figure}
+\begin{itemize}
+\item The leading 10\,\% of the chord carries a nearly constant 1.12--1.17 from $s = 0.75$ on, at all three $Re$.
+\item Between $s = 0.25$ and 1 the fall is spread over the chord: $0$--$0.1$: $-0.12$ to $-0.15$; $0.1$--$0.5$: $-0.35$ to $-0.37$;
+  $0.5$--$0.9$: $-0.24$ to $-0.29$; $0.9$--$1$: $-0.15$ to $-0.19$.
+\item At the minimum the rear half carries zero or negative load: $0.5$--$0.9$: $+0.02$, $-0.06$, $-0.11$; $0.9$--$1$: $-0.10$,
+  $-0.13$, $-0.16$ ($Re$ 200, 300, 400).
+\end{itemize}
+
+\paragraph{Plate term and wake term.} The force is the rate of change of the vorticity moment; taken about the trailing edge,
+\begin{equation*}
+C_n = 2\,\frac{d}{dt}\int (x-1)\,\omega'\,dA, \qquad K_n = 2B + 2W + R,
+\end{equation*}
+where $2B$ is the contribution of the vorticity on the plate ($-0.5 \le x \le 1$) and $2W$ that of the near wake ($1 < x \le 2$),
+both over $|y| \le 1$, and $R$ is the remainder outside this box. With the trailing edge as origin, vorticity crossing $x = 1$ carries
+zero weight, so $W$ grows only as shed vorticity moves downstream, $W = \Gamma_w U_w$, with $U_w$ the mean streamwise speed of the shed
+vorticity. Inviscidly $U_w = U_\infty$ and $2B = 2\pi\phi - 2\Gamma_w$, with $\Gamma_w$ from Wagner's integral equation (it reproduces the
+exact $\phi$ to five digits). Integrals use the circulation of each cell from its face velocities, which sums exactly over any region.
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{\F{F3b_impulse}}
+\caption{$K_n = 2B + 2W + R$ against $s$; dashed: the same split for inviscid Wagner at the same $u$.}\label{fig:BW}\end{figure}
+\begin{center}\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccccc}\toprule
+ & \multicolumn{3}{c}{$2B$} & \multicolumn{3}{c}{$2W$} & $\Gamma_w$ at $s=1$ & $U_w$ at $s=1$\\
+ & $s=0.25$ & $s=1$ & inviscid, $s=1$ & $s=0.25$ & $s=1$ & inviscid, $s=1$ & viscous / inviscid & \\\midrule
+$Re$ 200 & 2.46 & 1.17 & 1.94 & 0.77 & 0.98 & 1.39 & 0.610 / 0.693 & 0.80\\
+$Re$ 300 & 2.31 & 1.18 & 2.06 & 0.76 & 0.98 & 1.23 & 0.531 / 0.615 & 0.92\\
+$Re$ 400 & 2.35 & 1.20 & 2.15 & 0.74 & 0.91 & 1.12 & 0.474 / 0.558 & 0.96\\
+\bottomrule\end{tabular}\end{center}
+\begin{itemize}
+\item \textbf{The dip is in the plate term.} $2W$ rises monotonically from the start. $2B$ falls to 1.17--1.20 by $s = 1$ and then holds at
+  1.03--1.24; inviscidly it falls only to 1.94--2.15 over the same $u$ and keeps decaying.
+\item \textbf{The recovery is the wake term.} From $s = 1$ to 3, $2W$ gains 0.46--0.50 while $2B$ changes by $-0.14$ to $+0.03$.
+\item \textbf{The viscous wake is weaker and slower.} The shed circulation equals Wagner's at $s = 0.25$ and is 12--15\,\% lower at $s = 1$;
+  it moves at $U_w$ = 0.80--0.96\,$U_\infty$ at $s = 1$ and 0.75--0.85\,$U_\infty$ at $s = 3$.
+\item $R$ stays within $\pm0.12$ at $Re$ 300 and 400 and reaches 0.26 at $Re$ 200 late (appendix A.7).
+\end{itemize}
+
+\paragraph{Shedding and the plate vorticity.} Integrated over $|y| \le 1$, the step vorticity on the plate forms a negative group at the
+leading edge (strength $\Gamma_- \approx -1.05$ to $-1.3$, centroid $X_- \approx 0.10$) and a positive group at the trailing edge
+($\Gamma_+$: 0.78 to 0.27, centroid $X_+ \approx 0.85$). Kelvin's theorem holds in the data to within 0.05:
+$\dot\Gamma_- + \dot\Gamma_+ = -\dot\Gamma_w$. Splitting $2B$ by group,
+\begin{equation*}
+2B = \underbrace{2\dot\Gamma_-(X_--1)}_{A_1} + \underbrace{2\Gamma_-\dot X_-}_{A_2} + \underbrace{2\dot\Gamma_+(X_+-1)}_{A_3} + \underbrace{2\Gamma_+\dot X_+}_{A_4}.
+\end{equation*}
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{\F{F3c_bound}}
+\caption{$2B$ split by the sign of the plate vorticity: build-up of the negative group ($A_1$), aft motion of its centroid ($A_2$),
+release of the positive group ($A_3$), motion of its centroid ($A_4$).}\label{fig:A14}\end{figure}
+\begin{itemize}
+\item From $s = 0.25$ to 1, $2B$ falls by 1.13--1.28: $A_1$ $-0.70$ to $-0.83$ ($\approx 63\,\%$), $A_3$ $-0.38$ to $-0.44$ ($\approx 35\,\%$),
+  $A_2$ $-0.24$ to $-0.27$ ($\approx 21\,\%$), $A_4$ $+0.21$ to $+0.30$.
+\item The shedding rate $\dot\Gamma_w$ falls from 4.3, 4.6, 5.0 at $s = 0.25$ to 2.1, 2.4, 2.7 at $s = 1$ ($Re$ 200, 300, 400), at 75--80\,\%
+  of the inviscid rate throughout. Up to $s = 1$, 18--24\,\% of it is supplied by the growth of the negative group and the rest by emptying
+  the positive group; by $s = 3$ the leading-edge share is 37--49\,\%. Because the lever about the trailing edge is 0.9 at the leading edge
+  and 0.13 at the trailing edge, the leading-edge part dominates $2B$.
+\item The negative group stays at the leading edge: $X_- = 0.095$--0.098 at $s = 1$, moving aft at 0.02--0.05\,$U_\infty$. Its aft motion
+  ($A_2$) keeps growing after the minimum ($-0.19$ to $-0.27$ at $s = 3$) instead of reversing.
+\item The upper and lower halves contribute equally to within 5\,\% (symmetric base flow).
+\end{itemize}
+
+\paragraph{Trailing-edge pressure jump.} Near the trailing edge the step load behaves as $\ell \simeq C_{TE}/\sqrt{1-x}$ from $1-x \approx 10^{-3}$
+down to the last wall face ($\approx 10^{-5}$). $C_{TE} > 0$ means flow round the edge from the lower side (circulation lagging the
+Kutta value), $C_{TE} = 0$ the Kutta condition, $C_{TE} < 0$ overshoot.
+\begin{figure}[h]\centering\includegraphics[width=\linewidth]{\F{F3e_TE}}
+\caption{(a) $C_{TE}$ (mean of $\ell\sqrt{1-x}$ over $3\times10^{-5} \le 1-x \le 3\times10^{-4}$) against $s$. (b) $\ell\sqrt{1-x}$ approaching the
+trailing edge, $Re$ 300.}\label{fig:te}\end{figure}
+\begin{itemize}
+\item \textbf{$C_{TE}$ collapses on $s$.} It falls from $+0.3$--0.4 at $s = 0.25$, crosses zero at $s$ = 1.04, 1.00, 0.98 ($Re$ 200, 300, 400),
+  is most negative ($-0.046$ to $-0.051$) at $s = 2.0$, and returns to zero at $s = 5.5$ ($Re$ 400; the other runs end earlier).
+\item The trailing edge thus first satisfies the Kutta condition at the time of the kernel minimum, at all three $Re$. Inviscid theory imposes
+  it from $u = 0^+$, and its kernel has no minimum. The interpretation is in appendix A.7.
 \end{itemize}
 
 \section{Pitch kernel}
@@ -386,5 +472,25 @@ solver's level was still moving by $\sim10^{-5}$ per unit time at $t = 40$. Freq
 \item The checks on the quarter-chord ramp and the sinusoid were made after the kernels, on runs not used to build them; the data repairs above
   were settled after the first scores and moved them by at most 0.5\,\% of the peak. The $Re$ 500 sinusoid again has the largest
   time-domain error, as for the lift.
+\end{itemize}
+\paragraph{A.7 Mechanism of the minimum, provisional parts.}
+\begin{itemize}
+\item \textbf{Interpretation (not proven).} Until $s \approx 1$ the viscous trailing edge has not reached the Kutta condition; the plate sheds
+  fast to catch up, mostly by releasing its trailing-edge positive vorticity, and the slowing of that shedding is the fall of the plate
+  term. Once the Kutta condition is reached the wake term carries the lift up. The evidence is the timing ($C_{TE} = 0$ at
+  $s$ = 0.98--1.04 at three $Re$), not a causal test. The coincidence drifts with $Re$: the zero-crossing time scales as $Re^{-0.70}$ against $Re^{-0.61}$ for
+  $u_{\min}$ (in the band used; $-0.73$ and $-0.79$ in the wider bands), so it may not hold at $Re$ 100 or 1000; a run that changes the trailing-edge condition (geometry, or a more viscous edge
+  region at fixed $Re$) would test it: $u_{\min}$ should move with the zero of $C_{TE}$.
+\item The proposal that the fall is negative leading-edge vorticity convected away is secondary: it is $A_2$, about a fifth of the fall of $2B$
+  (a quarter of the net fall of $K_n$), it does not reverse after the minimum, and no negative vorticity is shed into the wake in this window.
+  $A_2$ is the motion of a centroid: it includes new negative vorticity appearing further aft, not only transport.
+\item The $C_{TE}$ band lies inside the viscous trailing-edge region (the triple-deck streamwise length $Re^{-3/8}c$ is 0.11--0.14\,c here), so $C_{TE}$ measures the local edge pressure
+  jump, not an inviscid singularity strength. Measured further out ($3\times10^{-4}$--$3\times10^{-3}$) the zero comes at $s$ = 0.83--0.94.
+\item The impulse closes only in a near box: in the step problem the old base wake moves past the plate at unit speed, which leaves
+  column-cancelling vorticity lobes all the way to the outlet; their discrete residue is weighted by $x$. Over boxes from $|y| \le 0.5$ to
+  $|y| \le 3$, $2B$ stays at 1.17--1.21 (at $u_{\min}$, $Re$ 200) while $2B + 2W$ varies 1.96--2.15 against $K_n = 2.24$.
+\item The group split depends on how cell circulation is assigned to $x$: centroid binning and spreading over the cell's extent differ by up to
+  0.15 in $A_1$, $A_2$ at $s = 0.25$ and less later; the binned $2B$ is within 0.06 of the cell-based value.
+\item Only $Re$ 200--400 have the dense fields; the same analysis at $Re$ 100 and 1000 needs new rate-step runs with field output.
 \end{itemize}
 \end{document}

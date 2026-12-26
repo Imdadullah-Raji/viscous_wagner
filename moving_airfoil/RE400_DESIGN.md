@@ -74,3 +74,27 @@
 - Out-of-sample check: u_min law from Re 100/500/1000 (3.22 Re^-0.614, in the plan before the runs) predicted 0.1245/0.0970/0.0813,
   measured 0.1241/0.0967/0.0811.
 - Dense early fields (HS0.01, PS0.01-x50 at Re 200/300/400) are still decomposed (209 times in processor dirs), not reconstructed.
+
+## 2026-12-26 07:20: dense early fields reconstructed (Re 200/300/400, user request)
+- `recon_dense.sh <case> <coded>` (+ `recon_swap.py`), driven by `recon_dense_all.sh`: `reconstructPar -time 0.1:0.6`,
+  201 times each, all fields (U, U_0, p, phi, Cp, wallShearStress; pitch also polyMesh/points, meshPhi, Uf, Vc0).
+- HS0.01 (local re{200,300,400}/HS0.01): coded farfield block stripped byte-exactly from processor*/t/U for the
+  reconstruction, originals moved back (md5 check: 1206/1206 bitwise), coded block re-inserted into every root t/U.
+- PS0.01-x50 (re{200,300,400}/results_B/PS0.01-x50): reconstructed mesh is a rigid rotation, angle = rate-step
+  formula to 6e-14 deg at all 201 times.
+- Processor dirs kept (they also hold t = 0, 0.05 and 0.65-1.11).
+
+## 2026-12-26 08:00: coherent-structure sheets of the plunge rate step HS0.01, Re 200 and 300 (user request)
+Plan: ~/.claude/plans/cheerful-booping-glade.md.  Code, caches and figures: `analysis/coherent/` (README.md there).
+- Clock s = u/u_min (u = t - t0 - tau/2); panels s = 0.1 ... 3.9; input constant from s_tau = 0.040 / 0.052.
+- Disturbance u' = U - U_base - (0, w) (lab frame), omega', Q' from a least-squares cell gradient (`foammesh.py`):
+  foamPostProcess v14 here runs grad/mag/vorticity/writeCellCentres but writes no file (strace: no open for write).
+- FTLE of the total velocity (flowkit.ftle) through `plate_field.py` (no interpolation through the plate); Delta FTLE vs base.
+- Also reconstructed t = 0.05 in re{200,300}/HS0.01 (pre-onset drift check: <= 4e-6 in the view box).
+- 2026-12-26: added full-velocity sheets (D) and FTLE-ridge sheets (E, X_compare_E); ridges move <= 0.003 c (95th pct) by s = 3.9 at dA = 0.5 deg.
+- 2026-12-26: plain disturbance-field sheets P_{omega,u,v} and x-s diagrams X_xs (fig_plain.py).
+- 2026-12-26: Re 400 cache, zoomed one-range omega'/w sheets (Z_*), circulation budget G_circ/circ.npz: total ~0, LE x<0.1 holds ~-0.7w at all s (no pile-up beyond w), rear-half +vorticity sheds into the wake.
+- 2026-12-26: decomposition plan for K_h(u) via vortex impulse written to analysis/coherent/PLAN_lift_decomposition.md (not started).
+- 2026-12-26: kernel decomposition built (coherent/decomp.py, figs D1-D4, outcome in coherent/PLAN_lift_decomposition.md): dip is in the bound term (slower LE build-up ~63 %, slower TE release ~35 %, negative vorticity moving aft ~21 %, positive centroid term -21 %), rise is the wake term; wall-generation split of the original plan is identically the lift (Lighthill), replaced.
+- 2026-12-26: TE pressure jump (coherent/fig_te.py, D5_TE): near-edge step load ~ C_TE/sqrt(1-x); C_TE collapses on s and crosses zero (Kutta) at s = 1.04/1.00/0.98 (Re 200/300/400) = kernel minimum; overshoot to -0.05 at s = 2.
+- 2026-12-26: hypothesis register (H1-H4, T&R, Graham) added at the top of analysis/coherent/PLAN_lift_decomposition.md; first look: TE Kutta-crossing time ~Re^-0.70 vs u_min ~Re^-0.61. FINDINGS A.7: TE-region scale corrected to Re^-3/8 c, drift caveat added.

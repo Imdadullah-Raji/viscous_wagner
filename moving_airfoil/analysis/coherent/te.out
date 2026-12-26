@@ -1,0 +1,10 @@
+Re 200 band (3e-05, 0.0003): C_TE zero at s = [np.float64(1.038)], minimum -0.046 at s = 1.99
+Re 200 band (0.0001, 0.001): C_TE zero at s = [np.float64(1.01)], minimum -0.047 at s = 1.97
+Re 200 band (0.0003, 0.003): C_TE zero at s = [np.float64(0.935)], minimum -0.052 at s = 1.87
+Re 300 band (3e-05, 0.0003): C_TE zero at s = [np.float64(0.999)], minimum -0.050 at s = 2.02
+Re 300 band (0.0001, 0.001): C_TE zero at s = [np.float64(0.963)], minimum -0.051 at s = 1.99
+Re 300 band (0.0003, 0.003): C_TE zero at s = [np.float64(0.87)], minimum -0.057 at s = 1.86
+Re 400 band (3e-05, 0.0003): C_TE zero at s = [np.float64(0.975), np.float64(5.529)], minimum -0.051 at s = 2.03
+Re 400 band (0.0001, 0.001): C_TE zero at s = [np.float64(0.935), np.float64(5.507)], minimum -0.053 at s = 1.97
+Re 400 band (0.0003, 0.003): C_TE zero at s = [np.float64(0.828), np.float64(5.435)], minimum -0.061 at s = 1.85
+saved D5_TE
