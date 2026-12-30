@@ -98,3 +98,29 @@ Plan: ~/.claude/plans/cheerful-booping-glade.md.  Code, caches and figures: `ana
 - 2026-12-26: kernel decomposition built (coherent/decomp.py, figs D1-D4, outcome in coherent/PLAN_lift_decomposition.md): dip is in the bound term (slower LE build-up ~63 %, slower TE release ~35 %, negative vorticity moving aft ~21 %, positive centroid term -21 %), rise is the wake term; wall-generation split of the original plan is identically the lift (Lighthill), replaced.
 - 2026-12-26: TE pressure jump (coherent/fig_te.py, D5_TE): near-edge step load ~ C_TE/sqrt(1-x); C_TE collapses on s and crosses zero (Kutta) at s = 1.04/1.00/0.98 (Re 200/300/400) = kernel minimum; overshoot to -0.05 at s = 2.
 - 2026-12-26: hypothesis register (H1-H4, T&R, Graham) added at the top of analysis/coherent/PLAN_lift_decomposition.md; first look: TE Kutta-crossing time ~Re^-0.70 vs u_min ~Re^-0.61. FINDINGS A.7: TE-region scale corrected to Re^-3/8 c, drift caveat added.
+- 2026-12-30: collaborator's dense restarts (U every 0.0025, t 0.1-0.4, forces kept), cases built by scratch mk_restart.py
+  (copy case + per-rank t = 0.1 state; endTime 0.4, writeInterval 0.0025):
+  local chain (dense_chain_local.sh, pid file): ratestep/rs_da0.5_tau0.005_w0.0025 (Re 500, tau 0.005, restarted from the
+  tau = 0.01 pre-onset t = 0.1 state, tau/Tp edited in processor*/0.1/U + fvModels + 0/U + coded; dt 5e-5 [the original
+  tau 0.005 run used 2.5e-5: dCl 0.6 % lower mid-rise, 0.05 % at rise end]) -> rs_da0.5_tau0.01_W2_w0.0025 -> re100/HS0.01_w0.0025.
+  machine B: ztp_re1000/HS0.01_w0.0025 (8 ranks; forces match the original run to 2e-11), then ztp_ratestep/
+  rs_da0.5_tau0.01_E1120_w0.0025 (staged, NOT started; from t = 0, dt 5e-5 instead of 4e-5 so writes land on the 0.0025 grid,
+  331,520 cells, ~4.5 h). Re 200/300/400 HS0.01 dense archives (U t 0.1-0.6) sent to machine B ztp_re{200,300,400}/, md5 OK.
+- 2026-12-30 16:00-17:10: machine B Re 1000 dense restart COMPLETE 15:59 (121 writes, no nan/fatal); E1120 started on machine B 16:00
+  (phase 2 from 16:24). Re 1000 pulled to re1000/HS0.01_w0.0025_B, U reconstructed locally (strip/restore trick, processor U
+  md5 restored; machine B-built dynamicCode .so does not load locally), forces vs original HS0.01: |dCl| <= 7.6e-11 over 6001 steps.
+  machine B processor dirs of ztp_re1000/HS0.01_w0.0025 deleted after pull. Archive re1000_HS0.01_w0.0025_U_t0.1-0.4.tar.gz
+  (670 MB, md5 ddf42520700bdcbf5da64bf71ef3859c) -> machine B ztp_re1000/, md5 OK.
+  Local tau 0.005 COMPLETE 16:11; vs original cfd-test tau 0.005 (dt 2.5e-5): Cl -0.60 % at t 0.1025, <= 0.01 % for t >= 0.11.
+  Archive ratestep/rs_da0.5_tau0.005_w0.0025_U_t0.1-0.4.tar.gz (450 MB, md5 94ac064d9c4089254464edea6b8d174a) -> machine B
+  ztp_ratestep/, md5 OK. Local chain now on W2.
+- 2026-12-30 18:43: local chain ALL DONE. W2 (vs original W2: |dCl| <= 4.5e-10, 6001 steps) and Re 100 (vs re100/HS0.01: |dCl| <= 1.8e-11)
+  reconstructed (U only, strip/restore), archives -> machine B, md5 OK:
+  ztp_ratestep/rs_da0.5_tau0.01_W2_w0.0025_U_t0.1-0.4.tar.gz (517 MB, 900a8dfc72e540016382e6282815564c),
+  ztp_re100/re100_HS0.01_w0.0025_U_t0.1-0.4.tar.gz (203 MB, b1d22daa30718e70dd6502bd95cc766a). E1120 on machine B at t 0.304 (19:26).
+- 2026-12-30 20:49: E1120 COMPLETE on machine B (no nan/fatal). machine B link fell to ~64 KB/s, so the pull was stopped (partial local
+  copy ratestep/rs_da0.5_tau0.01_E1120_w0.0025_B holds only constant/system/forces). On the user's go, U reconstructed ON machine B
+  (tools/recon_B.sh + tools/recon_swap.py in $REMOTE_B_DIR/, single core, 15 s; processor U md5 restored). Forces vs the
+  earlier E1120 run (ratestep_B/rs_da0.5_tau0.01_E1120_partial, dt 5e-5): |dCl| <= 1.2e-10 over 8001 steps; vs E800 delivery
+  +0.35 % at t 0.105, <= 0.01 % for t >= 0.2. Archive built on machine B: ztp_ratestep/rs_da0.5_tau0.01_E1120_w0.0025_U_t0.1-0.4.tar.gz
+  (934 MB, md5 a167da2fdf64ff2e7cf5dc6227fc004d). E1120 processor dirs (3.9 GB, the only copy of p/phi) still on machine B.
