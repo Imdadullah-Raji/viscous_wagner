@@ -1,0 +1,34 @@
+saved Zp_omega_th_re200
+  Re 200 s 0.1 : |omega'/theta| 99.5 pct  1936.5   rate part 99.5 pct   23.82
+  Re 200 s 0.25: |omega'/theta| 99.5 pct   817.7   rate part 99.5 pct   25.03
+  Re 200 s 0.5 : |omega'/theta| 99.5 pct   404.0   rate part 99.5 pct   24.73
+  Re 200 s 0.75: |omega'/theta| 99.5 pct   263.2   rate part 99.5 pct   22.80
+  Re 200 s 1   : |omega'/theta| 99.5 pct   196.8   rate part 99.5 pct   20.63
+  Re 200 s 1.5 : |omega'/theta| 99.5 pct   135.5   rate part 99.5 pct   17.35
+  Re 200 s 2   : |omega'/theta| 99.5 pct   104.0   rate part 99.5 pct   15.81
+  Re 200 s 3   : |omega'/theta| 99.5 pct    71.6   rate part 99.5 pct   15.46
+  Re 200 s 3.9 : |omega'/theta| 99.5 pct    58.7   rate part 99.5 pct   15.36
+saved Zp_omega_th_re300
+  Re 300 s 0.1 : |omega'/theta| 99.5 pct  2659.7   rate part 99.5 pct   25.70
+  Re 300 s 0.25: |omega'/theta| 99.5 pct  1052.1   rate part 99.5 pct   24.40
+  Re 300 s 0.5 : |omega'/theta| 99.5 pct   558.4   rate part 99.5 pct   26.36
+  Re 300 s 0.75: |omega'/theta| 99.5 pct   373.3   rate part 99.5 pct   26.75
+  Re 300 s 1   : |omega'/theta| 99.5 pct   283.2   rate part 99.5 pct   26.09
+  Re 300 s 1.5 : |omega'/theta| 99.5 pct   200.1   rate part 99.5 pct   23.69
+  Re 300 s 2   : |omega'/theta| 99.5 pct   160.3   rate part 99.5 pct   22.03
+  Re 300 s 3   : |omega'/theta| 99.5 pct   113.8   rate part 99.5 pct   20.33
+  Re 300 s 3.9 : |omega'/theta| 99.5 pct    90.5   rate part 99.5 pct   19.93
+saved Zp_omega_th_re400
+  Re 400 s 0.1 : |omega'/theta| 99.5 pct  3757.1   rate part 99.5 pct   30.45
+  Re 400 s 0.25: |omega'/theta| 99.5 pct  1206.0   rate part 99.5 pct   23.82
+  Re 400 s 0.5 : |omega'/theta| 99.5 pct   689.8   rate part 99.5 pct   26.00
+  Re 400 s 0.75: |omega'/theta| 99.5 pct   480.3   rate part 99.5 pct   27.80
+  Re 400 s 1   : |omega'/theta| 99.5 pct   368.4   rate part 99.5 pct   28.62
+  Re 400 s 1.5 : |omega'/theta| 99.5 pct   258.9   rate part 99.5 pct   28.22
+  Re 400 s 2   : |omega'/theta| 99.5 pct   209.7   rate part 99.5 pct   27.03
+  Re 400 s 3   : |omega'/theta| 99.5 pct   156.3   rate part 99.5 pct   25.43
+  Re 400 s 3.9 : |omega'/theta| 99.5 pct   125.9   rate part 99.5 pct   24.83
+rate-part range 20.0
+saved Zp_omega_rate_re200
+saved Zp_omega_rate_re300
+saved Zp_omega_rate_re400

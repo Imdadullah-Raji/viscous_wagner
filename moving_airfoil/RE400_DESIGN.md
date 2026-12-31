@@ -124,3 +124,8 @@ Plan: ~/.claude/plans/cheerful-booping-glade.md.  Code, caches and figures: `ana
   earlier E1120 run (ratestep_B/rs_da0.5_tau0.01_E1120_partial, dt 5e-5): |dCl| <= 1.2e-10 over 8001 steps; vs E800 delivery
   +0.35 % at t 0.105, <= 0.01 % for t >= 0.2. Archive built on machine B: ztp_ratestep/rs_da0.5_tau0.01_E1120_w0.0025_U_t0.1-0.4.tar.gz
   (934 MB, md5 a167da2fdf64ff2e7cf5dc6227fc004d). E1120 processor dirs (3.9 GB, the only copy of p/phi) still on machine B.
+- 2026-12-31: pitch trailing-edge singularity strength (analysis/coherent/pitch_te.py, fig_pitch_te.py -> figs/D6_pitchTE; register O2):
+  C_TE,B follows the 3/4-chord rule 0.25 C_TE,h through phase A, zero at s 1.08-1.21; B = 0.25 K_h (has the dip) + monotone chord-wide deficit.
+  Note: in the Re 200-400 meshes the patch named plate_upper is the LOWER side (owner cells at y < 0).
+- 2026-12-31: pitch disturbance-vorticity sheets Zp_omega_{th,rate}_re{200,300,400} (analysis/coherent/pitch_vort.py, README).
+  PlateTri wall-side bug (patch names swapped) fixed; latent, no figure changed.

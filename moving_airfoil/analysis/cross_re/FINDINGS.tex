@@ -8,7 +8,8 @@
 \newcommand{\F}[1]{figs_findings/#1}  % repo copy: no extension, so the committed PNGs are used when the PDFs are absent
 \title{Viscous indicial kernels of a flat plate at $Re = 100$ to $1000$:\\ findings to date}
 \date{20 December 2026 (updated: drag-tilt term, $Re$ 100 blind tests; 24 December: moment kernels, Section~\ref{sec:moment};
-26 December: $Re$ 200, 300 and 400 added; mechanism of the minimum, Section~\ref{sec:mech})}
+26 December: $Re$ 200, 300 and 400 added; mechanism of the minimum, Section~\ref{sec:mech};
+31 December: phase labels A--D of the plunge kernel, Section~\ref{sec:dip}; trailing-edge singularity strength $C_{TE}$ named)}
 \author{}
 \begin{document}
 \maketitle
@@ -89,7 +90,16 @@ inviscid & 3.16 & 3.22 & 3.29 & 3.49 & 3.77 & 4.21 & 4.76 & 5.50 & 6.20\\
   against 1.634 inviscid: viscosity adds early lift, more at lower $Re$.
 \end{itemize}
 
-\section{The early minimum of the plunge kernel}
+\section{The early minimum of the plunge kernel}\label{sec:dip}
+\paragraph{Phase labels.} For reference the plunge kernel is split into four phases, always written ``phase~A'' etc.\ (the bare
+letters $A$ and $B$ are kernels in this report):
+\begin{itemize}
+\item \textbf{phase~A}: the early high transient: $\Ac$ starts above Wagner's kernel and falls steeply, down to phase~B;
+\item \textbf{phase~B}: the minimum, taken as the band $\Ac < 1.05\,A_{\min}$, which spans $u/u_{\min}$ = 0.63--1.59 at every $Re$;
+\item \textbf{phase~C}: the intermediate rise after the minimum;
+\item \textbf{phase~D}: the slow tail towards the static lift slope.
+\end{itemize}
+The A/B boundary is fixed by the 5\,\% band; the C/D boundary is not pinned yet.
 \begin{figure}[h]\centering\includegraphics[width=\linewidth]{\F{F3_dip}}
 \caption{(a) $\Ac$ divided by its minimum against $u/u_{\min}$. (b) Position of the minimum; solid: power-law fit to the six
 $Re$, dotted: $Re^{-1/2}$ through $Re$ 500. (c) $\Ac$ divided by its final value for $u \ge 0.2$.}\label{fig:dip}\end{figure}
@@ -191,15 +201,18 @@ release of the positive group ($A_3$), motion of its centroid ($A_4$).}\label{fi
 \end{itemize}
 
 \paragraph{Trailing-edge pressure jump.} Near the trailing edge the step load behaves as $\ell \simeq C_{TE}/\sqrt{1-x}$ from $1-x \approx 10^{-3}$
-down to the last wall face ($\approx 10^{-5}$). $C_{TE} > 0$ means flow round the edge from the lower side (circulation lagging the
+down to the last wall face ($\approx 10^{-5}$). We call $C_{TE} = \lim_{x\to c}\ell\,\sqrt{1-x/c}$ the \emph{trailing-edge singularity
+strength}: in thin-aerofoil form $\ell = P(x)/\sqrt{(x/c)(1-x/c)}$ with $P$ smooth, the Kutta condition is $P(c) = 0$, and $C_{TE} = P(c)$
+(the measured analogue of the singularity strength $B_s$ of Taha \& Rezaei 2019, up to normalisation). $C_{TE} > 0$ means flow round the edge from the lower side (circulation lagging the
 Kutta value), $C_{TE} = 0$ the Kutta condition, $C_{TE} < 0$ overshoot.
 \begin{figure}[h]\centering\includegraphics[width=\linewidth]{\F{F3e_TE}}
 \caption{(a) $C_{TE}$ (mean of $\ell\sqrt{1-x}$ over $3\times10^{-5} \le 1-x \le 3\times10^{-4}$) against $s$. (b) $\ell\sqrt{1-x}$ approaching the
 trailing edge, $Re$ 300.}\label{fig:te}\end{figure}
 \begin{itemize}
-\item \textbf{$C_{TE}$ collapses on $s$.} It falls from $+0.3$--0.4 at $s = 0.25$, crosses zero at $s$ = 1.04, 1.00, 0.98 ($Re$ 200, 300, 400),
+\item \textbf{The trailing-edge singularity strength collapses on $s$.} It falls from $+0.3$--0.4 at $s = 0.25$, crosses zero at $s$ = 1.04, 1.00, 0.98 ($Re$ 200, 300, 400),
   is most negative ($-0.046$ to $-0.051$) at $s = 2.0$, and returns to zero at $s = 5.5$ ($Re$ 400; the other runs end earlier).
-\item The trailing edge thus first satisfies the Kutta condition at the time of the kernel minimum, at all three $Re$. Inviscid theory imposes
+\item The trailing edge thus first satisfies the Kutta condition at the time of the kernel minimum (the middle of phase~B), at all three $Re$:
+  phase~A runs with the circulation lagging the Kutta value, phase~C with a small overshoot. Inviscid theory imposes
   it from $u = 0^+$, and its kernel has no minimum. The interpretation is in appendix A.7.
 \end{itemize}
 
@@ -484,8 +497,8 @@ solver's level was still moving by $\sim10^{-5}$ per unit time at $t = 40$. Freq
 \item The proposal that the fall is negative leading-edge vorticity convected away is secondary: it is $A_2$, about a fifth of the fall of $2B$
   (a quarter of the net fall of $K_n$), it does not reverse after the minimum, and no negative vorticity is shed into the wake in this window.
   $A_2$ is the motion of a centroid: it includes new negative vorticity appearing further aft, not only transport.
-\item The $C_{TE}$ band lies inside the viscous trailing-edge region (the triple-deck streamwise length $Re^{-3/8}c$ is 0.11--0.14\,c here), so $C_{TE}$ measures the local edge pressure
-  jump, not an inviscid singularity strength. Measured further out ($3\times10^{-4}$--$3\times10^{-3}$) the zero comes at $s$ = 0.83--0.94.
+\item The $C_{TE}$ band lies inside the viscous trailing-edge region (the triple-deck streamwise length $Re^{-3/8}c$ is 0.11--0.14\,c here), so $C_{TE}$ is the strength of the $1/\sqrt{1-x}$
+  behaviour measured inside that region, not the outer inviscid singularity strength itself. Measured further out ($3\times10^{-4}$--$3\times10^{-3}$) the zero comes at $s$ = 0.83--0.94.
 \item The impulse closes only in a near box: in the step problem the old base wake moves past the plate at unit speed, which leaves
   column-cancelling vorticity lobes all the way to the outlet; their discrete residue is weighted by $x$. Over boxes from $|y| \le 0.5$ to
   $|y| \le 3$, $2B$ stays at 1.17--1.21 (at $u_{\min}$, $Re$ 200) while $2B + 2W$ varies 1.96--2.15 against $K_n = 2.24$.

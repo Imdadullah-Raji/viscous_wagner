@@ -68,3 +68,26 @@ See PLAN_lift_decomposition.md (Outcome) for definitions and results.  Run order
 cases' postProcessing/surfaces and forceCoeffs; ~5 min per Re) -> fig_decomp.py.  Figures: D1_impulse (K_n = 2B + 2W + R
 vs inviscid), D2_bound (A1-A4 sign split of 2B), D3_load (step load by chord region, cumulative chordwise load),
 D4_xs (column vorticity of the step problem gamma_s(x, s)).  Table: decomp.out.
+
+## Added 2026-12-31: pitch disturbance vorticity (pitch_vort.py), and a latent side bug fixed
+- Data: re{200,300,400}/results_B/PS0.01-x50 dense fields (moving mesh, rigid nose-up rotation about x = c/2; checked
+  points(t) = R(theta) points(0) to 1e-14; same mesh cell for cell as HS0.01). U is absolute; rotated into plate axes, cells
+  at their theta = 0 positions; disturbance = each run minus its own t = 0.1 base; gradient with the plate value
+  (0, -thetadot (x - 1/2)). Checks: Grad reproduces the HS cache omega' to 1e-7; omega'(t0) = 0; sum omega' dA ~ 1e-5 of
+  sum |omega'| dA (Kelvin; |omega'| is dominated by the old base wake tilting in plate coordinates, far downstream).
+- Zp_omega_th_re{r}: omega'/theta(t), same +-120 c^-1 range and contours as Z_omega_w (theta in place of w/U).
+  Early panels saturate: theta ~ thetadot0 u is small while the rate part is constant.
+- Zp_omega_rate_re{r}: (omega'_pitch - omega'_plunge)/thetadot0, the field of the kernel B; one range +-20 for all panels and Re.
+- Side bug: PlateTri placed wall nodes by patch order, and the patch named plate_upper is the LOWER side in these meshes.
+  Fixed (side from the owner cell; plate_field.py, callers pass wall_own). Latent only: the affected triangles lie below the
+  first cell centres (|y| < ~5e-4) and no plotting grid point falls in them (Z_omega_w_re300 at s = 1: 0 of 451801 points
+  change), and FTLE used wall value 0 on both sides. No figure needed regenerating.
+
+## Pitch-rate impulse split (2026-12-31)
+`pitch_impulse.py` -> `pitch_impulse_re{r}.npz`, `pitch_impulse.out`: B = T (vorticity ahead of the TE) + Rot (attached boundary-layer
+vorticity turned with the plate, = -4 int delta*) + Shed (remainder, vorticity behind the TE); also T by region (LE < 0.1, plate, TE).
+`pitch_impulse_inv.py` -> `pitch_impulse_inv.npz`: inviscid (Wagner) bound-sheet T per region.  `pitch_impulse_sign.py` -> sign split.
+`fig_pitch_impulse.py` -> `figs/D7_pitch_impulse`.  Findings: PLAN_lift_decomposition.md, Observation O3.
+`pitch_impulse_origin.py` -> `pitch_impulse_origin.out`: the same regional split for impulse origins x0 = 1 ... 0 (the
+leading-edge share depends on the origin: register O3, correction).  `pitch_load_regions.py` -> `pitch_load_regions.out`:
+the pitch-rate load by chord region against a crude inviscid estimate (register O2/O3).
