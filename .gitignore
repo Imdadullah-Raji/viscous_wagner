@@ -13,3 +13,6 @@ __pycache__/
 
 # Local agent handover note (unredacted; never commit)
 HANDOVER.md
+
+# private reference collection (copyrighted PDFs and notes): local only
+references/
