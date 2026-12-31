@@ -1,5 +1,11 @@
 # Moving plate: plunge ramps and the viscous indicial function
 
+> **Since December this folder covers six Reynolds numbers (100–1000) and a second kernel for pitch.** For the current
+> state read [`../STATUS.md`](../STATUS.md) and `analysis/cross_re/FINDINGS.tex`. Each Re has its own folder
+> (`re100/`, `re200/`, `re300/`, `re400/`, `re1000/`; Re 500 is the original set described below), run names follow
+> [`NAMING.md`](NAMING.md), and the flow-field analysis and hypothesis register are in `analysis/coherent/`.
+> The rest of this page describes the original Re 500 plunge study and is kept as written.
+
 This folder holds the zero-thickness plate at Re 500, mesh E800 (168 000 cells), set into motion. Five plunge
 ramps raise the effective incidence from 0 to 0.5° over $T_p$ = 0.05, 0.1, 0.2, 0.5 and 1 convective time. Their
 lift histories are deconvolved into **one indicial function**, $A(t) = m\,\delta(t) + A_c(t)$: the viscous

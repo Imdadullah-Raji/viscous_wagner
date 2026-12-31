@@ -7,7 +7,7 @@ S. T. M. Dawson (2021), *Improved Approximation to the Wagner Function by Sparse
 Nonlinear Dynamics*.
 
 2D laminar CFD with OpenFOAM (Foundation), on three symmetric sections at Re = 100–2000, and a
-zero-thickness plate at Re = 200–900:
+zero-thickness plate (steady at Re = 200–900, in motion at Re = 100–1000):
 
 | body | thickness t/c | section |
 |---|---|---|
@@ -16,7 +16,32 @@ zero-thickness plate at Re = 200–900:
 | flat plate | **0.023** (2.3 % of chord) | stadium: flat sides with semicircular leading and trailing edges of radius 0.0115c, overall length c = 1 (after the Eldredge & Wang plate) |
 | zero-thickness plate | 0 | a line of length c, meshed as an internal baffle on a confocal elliptic grid (`static_airfoil/zero_thickness_plate/`) |
 
-## Where it stands: the steady baseline
+## Where it stands
+
+**[`STATUS.md`](STATUS.md)** sorts every result by how far it can be trusted: established, measured but dependent on
+bookkeeping, hypotheses, and proposed tests. In short (2026-12-31):
+
+- **A two-input linear model holds at 0.5° from Re 100 to 1000.** For a zero-thickness plate the lift is
+  `C_L = m ẇ0 + K_h * ẇ0 + K_θ * θ̈`, with a plunge kernel K_h and a mid-chord pitch kernel K_θ deconvolved from CFD at
+  six Re. Of six blind tests written before the runs (Re 100, 500, 1000), four pass. The Re 500 sinusoid fails only the
+  time-domain rule. The Re 100 quarter-chord miss is a quasi-steady drag-tilt term, not a kernel error.
+- **The viscous kernels are not Wagner's.**
+  - K_h starts above Wagner's, falls to a minimum well below it, and recovers to the static slope.
+  - K_θ starts *negative*: an early pitch rate lowers the lift. Pitch about mid-chord is not plunge at the ¾-chord
+    point.
+- **The minimum of K_h is one shape at every Re** on the clock s = u/u_min, with u_min ≈ 3.2 Re^−0.61. That law was
+  fixed before the Re 200–400 runs and predicted them to 0.3 %. The frequency response changes character at
+  k·u_min ≈ 0.3.
+- **Mechanism: open.** Flow fields at Re 200–400 show the viscous trailing edge reaching the Kutta condition at
+  s ≈ 1, but that is a coincidence in time, not a causal test. Regional attributions of the pitch-kernel deficit
+  (for example "the leading edge carries it") depend on the impulse origin and axes, and are not causes.
+  The register of hypotheses and tests is
+  [`moving_airfoil/analysis/coherent/PLAN_lift_decomposition.md`](moving_airfoil/analysis/coherent/PLAN_lift_decomposition.md).
+
+The full results, with figures, are in
+[`moving_airfoil/analysis/cross_re/FINDINGS.tex`](moving_airfoil/analysis/cross_re/FINDINGS.tex).
+
+### The steady baseline
 
 A step response has to be measured against the steady state it settles to, so the first task is
 the steady lift curve.
@@ -92,10 +117,25 @@ The commit history follows the research decisions in order.
    - **Paper draft:** `moving_airfoil/reports/paper/`.
 
 7. **December: resolving t → 0, and pitch.**
-   - Wall-refined meshes F1 and F2 at dt = 1e-6 read the kernel down to t = 3e-4
-     (`moving_airfoil/EARLY_RESOLVE_DESIGN.md`). F2 is still running.
+   - Wall-refined meshes F1 and F2 at dt = 1e-6 resolve the kernel's value only down to t ≈ 1.5e-3, not 3e-4. Below
+     that the t → 0 limit is open (`moving_airfoil/EARLY_RESOLVE_DESIGN.md` §7).
    - **Pitch about mid-chord** against its plunge twin. Early in the ramp the pitch carries less lift than the
      twin, where the inviscid three-quarter-chord rule requires more (`moving_airfoil/PITCH_EARLY_REPORT.md`).
+
+8. **Mid–late December: six Reynolds numbers.** The same run set and recipe at Re 1000, 100, 200, 300 and 400, beside
+   Re 500 (`moving_airfoil/NAMING.md`, `RE{1000,100,200,300,400}_DESIGN.md`).
+   - Two kernels: K_h (plunge) and K_θ (mid-chord pitch).
+   - Blind tests at Re 100 and 1000.
+   - A moving-mesh check of plunge.
+   - Moment kernels (`moving_airfoil/analysis/moment/`).
+   - A note on why the linear model is justified (`moving_airfoil/reports/linearity_note/`).
+   - The cross-Re results (`moving_airfoil/analysis/cross_re/`).
+9. **26–31 December: inside the minimum.**
+   - Dense flow fields of the rate steps.
+   - Vorticity sheets, impulse decompositions and the trailing-edge pressure jump, for plunge and pitch
+     (`moving_airfoil/analysis/coherent/`).
+   - Dense restarts for a collaborator.
+   - This step ended with a correction: the regional split of the pitch deficit depends on the bookkeeping (`STATUS.md` §2).
 
 Where each idea and hypothesis came from (the user, ChatGPT, Claude) is in
 [`HYPOTHESIS_PROVENANCE.md`](HYPOTHESIS_PROVENANCE.md).
@@ -113,7 +153,12 @@ plate_case/           thick flat plate: plate_mesher.py, run_sweep.py, run_batch
 moving_airfoil/       zero-thickness plate in plunge and pitch: case drivers, sample_cases/, analysis/
                       (deconvolution into the viscous indicial function, blind predictions),
                       matrix*/ (plunge ramps), ratestep*/ (rate steps), domain/ (R = 100, 300),
-                      linrange/ (2-8 deg), pitch/, reports/ (early kernel, paper)
+                      linrange/ (2-8 deg), pitch/, reports/ (early kernel, paper, linearity note,
+                      Taha & Rezaei note); re100/ re200/ re300/ re400/ re1000/ (one campaign per Re:
+                      cases, results_cfdtest/ and results_B/ from the remote machines, analysis/);
+                      analysis/cross_re/ (six-Re kernels, FINDINGS.tex), analysis/moment/,
+                      analysis/coherent/ (flow-field analysis, hypothesis register)
+STATUS.md             what is established, conditional, hypothetical, proposed
 ```
 
 Folders named `matrix_B/` and `ratestep_B/` hold runs from the second machine ("machine B").

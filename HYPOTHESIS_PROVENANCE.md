@@ -82,3 +82,30 @@ Paths are under `static_airfoil/`.
 | The added-mass weight should equal the inviscid value | the user's question; Claude Code (Claude Opus 5.5) gave the potential-flow argument and tested it with fixed-m refits | 2026-10-31 | report §10 |
 
 Paths are under `moving_airfoil/analysis/` unless given.
+
+
+## Six Reynolds numbers and the minimum (December 2026)
+
+The hypothesis register (`moving_airfoil/analysis/coherent/PLAN_lift_decomposition.md`) records the source of each
+hypothesis H1–H5. This table collects those attributions and the decisions behind them.
+
+| idea | source | date | record |
+|---|---|---|---|
+| Repeat the full deconvolution at Re 1000, then 100, then the intermediate Re 200, 300 and 400 | the user | 2026-12-13 to 12-24 | `RE*_DESIGN.md` |
+| A descriptive run-naming convention (motion letters plus parameters) | the user | 2026-12-13 | `NAMING.md` |
+| Compare the minima scaled by their final value and by their own depth; frequency responses across Re | the user (question); the collapse on u/u_min was found by Claude Code | 2026-12-18 | `RE100_DESIGN.md`; `analysis/cross_re/FINDINGS.tex` §4 |
+| Check that moving the mesh and tilting the inflow give the same plunge | Claude Code; run on the user's go | 2026-12-19 | `RE100_DESIGN.md`; `re100/results_cfdtest/HR1-ALE` |
+| Which theorem, if any, guarantees linearity about a base flow; a separate mathematical note | the user | 2026-12-24 | `reports/linearity_note/` |
+| Moment kernels about mid-chord only; other pivots as an added plunge | the user | 2026-12-24 | `analysis/moment/` |
+| H1: the fall is negative LE vorticity carried away. H1b: the rise is TE vorticity convected downstream. H1c: the negative vorticity at s = 3 cannot come from the boundary layer | the user | 2026-12-26 | `analysis/coherent/PLAN_lift_decomposition.md` |
+| H2: the minimum is the viscous TE relaxing to the Kutta condition | Claude Code | 2026-12-26 | `analysis/coherent/PLAN_lift_decomposition.md` |
+| H3: Taha & Rezaei's TE singularity as a reduced-order model of the Kutta lag | the user | 2026-12-26 | `analysis/coherent/PLAN_lift_decomposition.md` |
+| H4: −0.61 is an effective exponent, a blend of LE creep and Kutta relaxation | the user | 2026-12-26 | `analysis/coherent/PLAN_lift_decomposition.md` |
+| H5: the early excess is the diffusive wall layer | Claude Code | 2026-12-30 | `analysis/coherent/PLAN_lift_decomposition.md` |
+| Phase labels A–D of the plunge kernel; a name for C_TE ("trailing-edge singularity strength", after Taha & Rezaei's B_s) | the user asked; Claude Code proposed the name | 2026-12-31 | `analysis/cross_re/FINDINGS.tex` §4–5 |
+| The ¾-rule breakdown of the pitch kernel comes mostly from the leading edge | the user (observation from the vorticity sheets) | 2026-12-31 | register (as above), O3 |
+| Impulse split of the pitch deficit (T, Rot, Shed) to test it | Claude Code | 2026-12-31 | register (as above), O3 |
+| Is the LE attribution causal, and is the boundary-layer rotation physical or a frame effect? | the user | 2026-12-31 | register, O3 CORRECTION |
+| Origin-dependence test (the LE share is not invariant) and the input-location superposition test P7 | Claude Code | 2026-12-31 | register, O3; `../STATUS.md` |
+
+Paths in this table are under `moving_airfoil/`.
